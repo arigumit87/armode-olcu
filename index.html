@@ -101,7 +101,9 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .cizust{display:flex;gap:8px;align-items:center}
 .cizust b{font:700 18px var(--font-baslik);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .cizust input{flex:1;min-width:0;font:inherit;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;padding:7px 10px}
-#cizSvg{width:100%;flex:1 1 200px;min-height:200px;background-color:#f7f5ee;background-image:radial-gradient(#b3b0a4 1.2px,transparent 1.6px);background-size:20px 20px;border:1px solid #d6d2c4;border-radius:14px;touch-action:none;display:block}
+#cizSvg{width:1000px;height:800px;display:block;touch-action:none}
+#cizWrap{flex:1 1 200px;min-height:200px;overflow:auto;position:relative;border:1px solid #d6d2c4;border-radius:14px;background-color:#f7f5ee;background-image:radial-gradient(#b3b0a4 1.2px,transparent 1.6px);background-size:20px 20px;-webkit-overflow-scrolling:touch}
+.ic.on{background:var(--lazer-acik);border-color:var(--lazer)}
 #cizSvg text{font-family:var(--font-sayi);font-size:12px;fill:#1d211f}
 #cizList{max-height:22vh;overflow:auto}
 .cizalt{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
@@ -140,9 +142,9 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 <div class="toast" id="toast"></div>
 <div id="rapor"></div>
 <div class="ciz" id="ciz">
-  <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı (ör. Salon)"><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
+  <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı (ör. Salon)"><button class="btn kucuk ic" id="cizPan" aria-label="Kaydır">✋</button><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
   <div class="not" id="cizIpucu"></div>
-  <svg id="cizSvg" aria-label="Çizim alanı"><g id="cizG"></g></svg>
+  <div id="cizWrap"><svg id="cizSvg" aria-label="Çizim alanı" width="1000" height="800"><g id="cizG"></g></svg></div>
   <div class="alanlar" id="cizList"></div>
   <div id="cizDuvar" class="cizduvar"></div>
   <div class="cizalt"><button class="btn" id="cizTemiz">Temizle</button><button class="btn ana" id="cizBitir">Odayı oluştur</button></div>
@@ -428,11 +430,11 @@ function pSet(mm){
   var n=null;
   for(var j=P.sel+1;j<P.segs.length;j++){if(P.segs[j].mm==null){n=j;break}}
   P.sel=n;pHepsi()}
-function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,cur:null,hist:[],fut:[],cmPerPx:3,items:[],h:null};$('cizAd').value='';$('ciz').classList.add('ac');pHepsi()}
+function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,cur:null,hist:[],fut:[],cmPerPx:3,items:[],h:null,pan:false};$('cizAd').value='';$('ciz').classList.add('ac');pHepsi();$('cizWrap').scrollLeft=150;$('cizWrap').scrollTop=100}
 (function(){
   var svg=$('cizSvg');
   function nk(e){var r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
-  svg.addEventListener('pointerdown',function(e){if(P.closed){toast('Oda kapandı. Geri al ile düzeltebilirsiniz');return}
+  svg.addEventListener('pointerdown',function(e){if(P.pan)return;if(P.closed){toast('Oda kapandı. Geri al ile düzeltebilirsiniz');return}
     P.cur=[nk(e)];try{svg.setPointerCapture(e.pointerId)}catch(x){}renderP()});
   svg.addEventListener('pointermove',function(e){if(!P.cur)return;P.cur.push(nk(e));renderP()});
   function bitir(){
@@ -444,9 +446,13 @@ function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,c
     var yat=Math.abs(dx)>=Math.abs(dy),dir=yat?(dx>0?'E':'W'):(dy>0?'S':'N'),len=Math.max(20,Math.round((yat?Math.abs(dx):Math.abs(dy))/10)*10);
     if(!P.start)P.start={x:Math.round(a.x/10)*10,y:Math.round(a.y/10)*10};
     pSnap();var pp=pPts(),e0=pp[pp.length-1],sx=yat?(dx>0?len:-len):0,sy=yat?0:(dy>0?len:-len);
-    if(P.segs.length>=2&&Math.abs(e0.x+sx-P.start.x)<30&&Math.abs(e0.y+sy-P.start.y)<30){
-      sx=P.start.x-e0.x;sy=P.start.y-e0.y;P.closed=true;
-      dir=Math.abs(sx)>=Math.abs(sy)?(sx>=0?'E':'W'):(sy>=0?'S':'N')}
+    var cl=false;
+    if(P.segs.length>=2){
+      if(yat&&Math.abs(e0.y-P.start.y)<40&&(P.start.x-e0.x)*dx>0&&Math.abs(P.start.x-e0.x)>=20){cl=true;sx=P.start.x-e0.x;sy=0}
+      else if(!yat&&Math.abs(e0.x-P.start.x)<40&&(P.start.y-e0.y)*dy>0&&Math.abs(P.start.y-e0.y)>=20){cl=true;sx=0;sy=P.start.y-e0.y}
+      else if(Math.abs(e0.x+sx-P.start.x)<30&&Math.abs(e0.y+sy-P.start.y)<30){cl=true;sx=P.start.x-e0.x;sy=P.start.y-e0.y}
+    }
+    if(cl){P.closed=true;dir=Math.abs(sx)>=Math.abs(sy)?(sx>=0?'E':'W'):(sy>=0?'S':'N')}
     if(!sx&&!sy){renderP();return}
     P.segs.push({dir:dir,dx:sx,dy:sy,mm:null});P.sel=P.segs.length-1;pHepsi()}
   svg.addEventListener('pointerup',bitir);
@@ -455,6 +461,7 @@ function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,c
   $('cizAd').addEventListener('input',function(){P.ad=this.value});
   $('cizKapat').onclick=function(){P.open=false;$('ciz').classList.remove('ac')};
   $('cizUndo').onclick=pUndo;$('cizRedo').onclick=pRedo;
+  $('cizPan').onclick=function(){P.pan=!P.pan;this.classList.toggle('on',P.pan);$('cizSvg').style.touchAction=P.pan?'auto':'none'};
   $('cizTemiz').onclick=function(){pSnap();P.segs=[];P.start=null;P.closed=false;P.sel=null;pHepsi()};
   $('cizBitir').onclick=function(){
     if(!P.closed||P.segs.length<3)return;
@@ -592,7 +599,7 @@ function pDuvar(){
   var el=$('cizDuvar');if(!el)return;
   if(P.sel==null||!P.segs[P.sel]){el.innerHTML='<div class="not">Çizdiğiniz bir duvara dokunun. Burada kiriş, kolon, pencere, kapı ekleyebilir ve ön yüzü görebilirsiniz.</div>';return}
   var n=P.sel+1,o=pTemp();S.cw=n;
-  var h='<div class="ogebas"><b>Duvar '+n+'</b></div>'+cephe(o)+
+  var h='<div class="ogebas"><b>Duvar '+n+'</b><button class="btn kucuk" data-pdel="1">Duvarı sil</button></div>'+cephe(o)+
     '<div class="tipler">'+['kiris','kolon','pencere','kapi'].map(function(t){return '<button data-pyeni="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div>'+
     '<div class="sl"><span class="e">Oda yüksekliği (cm)</span><input data-ph="1" inputmode="decimal" value="'+(P.h?cm(P.h):'')+'"></div>';
   (P.items||[]).forEach(function(it,i){if(it.wall!==n)return;
@@ -601,6 +608,9 @@ function pDuvar(){
   el.innerHTML=h}
 $('cizDuvar').addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t||P.sel==null)return;
+  if(t.dataset.pdel){var k=P.sel;pSnap();P.segs.splice(k,1);
+    P.items=(P.items||[]).filter(function(it){return it.wall!==k+1}).map(function(it){if(it.wall>k+1)it.wall=it.wall-1;return it});
+    P.closed=false;P.sel=null;if(!P.segs.length)P.start=null;pHepsi();return}
   if(t.dataset.pyeni){var ty=t.dataset.pyeni,it={t:ty,wall:P.sel+1};TIPLER[ty].alanlar.forEach(function(a){it[a[0]]=null});P.items=P.items||[];P.items.push(it);pDuvar();return}
   if(t.dataset.pisil!=null){P.items.splice(+t.dataset.pisil,1);pDuvar()}});
 $('cizDuvar').addEventListener('change',function(e){
