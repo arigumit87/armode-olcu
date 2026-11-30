@@ -133,6 +133,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .skar button{width:60px;height:42px;font-size:12px;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:13px}
 .skar button.on{border-color:var(--lazer);background:var(--lazer-acik)}
 .mic{position:fixed;left:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart);font-size:24px}
+.mic.ses{bottom:calc(214px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px;left:15px}
 .mic.on{background:var(--lazer);animation:mp 1.2s infinite}
 @keyframes mp{50%{box-shadow:0 0 0 10px rgba(47,210,122,.25)}}
 .mictxt{position:fixed;left:70px;bottom:calc(162px + env(safe-area-inset-bottom));z-index:40;max-width:60vw;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;display:none}
@@ -171,7 +172,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 </div></div>
 <div class="perde" id="perde"><div class="sayfa" id="sayfa"></div></div>
 <div class="toast" id="toast"></div>
-<button id="mic" class="mic" aria-label="Sesli komut">🎤</button><div id="micTxt" class="mictxt"></div>
+<button id="micSes" class="mic ses" aria-label="Ses seç">🔊</button><button id="mic" class="mic" aria-label="Sesli komut">🎤</button><div id="micTxt" class="mictxt"></div>
 <div id="rapor"></div>
 <div class="sk" id="sk">
  <div class="skust"><button class="btn kucuk" id="skKapatB">Kapat</button><button class="btn kucuk ic" id="skGeri" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="skIleri" aria-label="İleri al">↷</button><button class="btn kucuk" id="skOlcu">Ölç</button><button class="btn kucuk" id="skUst">Üst</button><button class="btn kucuk" id="skBirles">Birleştir</button><button class="btn kucuk" id="skGorunum">3B</button><span class="skt" id="skTxt"></span></div>
@@ -953,7 +954,10 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
   $('skBirles').onclick=function(){$('cizKapa').onclick();skCiz();skInsp()};
   $('skOlcu').onclick=function(){SK.labels=!SK.labels;skCiz()};
 })();
-var V={on:false,rec:null,speaking:false,ac:null};
+var V={on:false,rec:null,speaking:false,ac:null,ses:(function(){try{return localStorage.getItem('armode_ses')||''}catch(x){return ''}})()};
+function vSesler(){var l=[];try{l=window.speechSynthesis.getVoices().filter(function(v){return /^tr/i.test(v.lang)})}catch(x){}
+  function sk(v){var n=v.name.toLowerCase(),c=0;if(/neural|natural|online|wavenet|google/.test(n))c+=3;if(/yelda|emel|filiz|ahmet|cem|tolga|seda/.test(n))c+=1;if(!v.localService)c+=1;return -c}
+  return l.sort(function(a,b){return sk(a)-sk(b)})}
 function vTr(t){return String(t).toLocaleLowerCase('tr').replace(/[.!?]+$/,'').trim()}
 var VN={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50,'altmış':60,'yetmiş':70,'seksen':80,'doksan':90};
 function vSayi(t){var tk=t.split(/\s+/),out=[],i=0;
@@ -965,7 +969,7 @@ function vSayi(t){var tk=t.split(/\s+/),out=[],i=0;
   return out.join(' ')}
 function vBip(ok){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;V.ac=V.ac||new A();var o=V.ac.createOscillator(),g=V.ac.createGain();o.connect(g);g.connect(V.ac.destination);o.frequency.value=ok?880:300;g.gain.value=.15;o.start();o.stop(V.ac.currentTime+(ok?.12:.25))}catch(x){}}
 function vSoyle(m,ok){vBip(ok!==false);$('micTxt').textContent=m;$('micTxt').style.display='block';
-  try{if(window.speechSynthesis){V.speaking=true;try{V.rec&&V.rec.stop()}catch(x){}var u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';u.onend=u.onerror=function(){V.speaking=false;if(V.on)vBasla()};window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}}catch(x){V.speaking=false}}
+  try{if(window.speechSynthesis&&V.ses!=='bip'){V.speaking=true;try{V.rec&&V.rec.stop()}catch(x){}var u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';u.rate=1.05;var vl=vSesler(),vv=vl.filter(function(v){return v.name===V.ses})[0]||vl[0];if(vv)u.voice=vv;u.onend=u.onerror=function(){V.speaking=false;if(V.on)vBasla()};window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}}catch(x){V.speaking=false}}
 function vTipler(t){var r=null;t.split(/\s+/).forEach(function(w){if(r)return;if(/^kiri[sş]/.test(w))r='kiris';else if(/^kolon/.test(w))r='kolon';else if(/^kap[ıi]/.test(w))r='kapi';else if(/^pencere/.test(w))r='pencere';else if(/^diş/.test(w))r='dis';else if(/^niş/.test(w))r='nis';else if(/^boru/.test(w))r='boru'});return r}
 function vAlan(t,ty){
   if(/derin|arkadan|öne|geri/.test(t))return 'der';
@@ -1033,6 +1037,9 @@ function vBasla(){if(!V.on||V.speaking)return;var SR=window.SpeechRecognition||w
     V.rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){V.on=false;$('mic').classList.remove('on');toast('Mikrofon izni gerekli')}};
     V.rec.onend=function(){if(V.on&&!V.speaking)setTimeout(vBasla,250)};
     V.rec.start()}catch(x){}}
+$('micSes').onclick=function(){var l=vSesler().map(function(v){return v.name}).concat(['bip']),i=l.indexOf(V.ses);i=(i+1)%l.length;V.ses=l[i];try{localStorage.setItem('armode_ses',V.ses)}catch(x){}
+  if(V.ses==='bip'){vBip(true);toast('Ses: yalnızca bip')}else{toast('Ses: '+V.ses+' ('+(i+1)+'/'+l.length+')');try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Duvar 1, 250 santimetre yapıldı');u.lang='tr-TR';u.rate=1.05;var v=vSesler().filter(function(x){return x.name===V.ses})[0];if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(x){}}};
+try{window.speechSynthesis.onvoiceschanged=function(){}}catch(x){}
 $('mic').onclick=function(){V.on=!V.on;this.classList.toggle('on',V.on);if(V.on){vBip(true);vBasla();toast('Dinliyorum. Örn: duvar 1 genişlik 250')}else{try{V.rec&&V.rec.stop()}catch(x){}$('micTxt').style.display='none'}};
 render();
 </script>
