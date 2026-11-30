@@ -119,8 +119,13 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .skust{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--kart);border-bottom:1px solid var(--cizgi)}
 .skust .skt{font-size:12px;color:var(--soluk);flex:1 1 140px}
 #skS{flex:1 1 auto;width:100%;min-height:0;touch-action:none;display:block}
-.skar{position:absolute;left:8px;top:96px;display:flex;flex-direction:column;gap:8px}
-.skar button{width:64px;height:52px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:13px}
+.skar{position:absolute;left:6px;top:100px;display:flex;flex-direction:column;gap:5px}
+.skin{background:var(--kart);border-top:1px solid var(--cizgi);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:36vh;overflow:auto}
+.skin .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skin label{display:flex;flex-direction:column;font-size:11px;color:var(--soluk);gap:2px}
+.skin input{font:600 17px var(--font-sayi);border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:6px 8px;width:100%}
+.skin .bsl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.skar button{width:60px;height:42px;font-size:12px;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:13px}
 .skar button.on{border-color:var(--lazer);background:var(--lazer-acik)}
 .ghost{position:fixed;z-index:20;pointer-events:none;background:var(--lazer);color:#0b1f14;border-radius:10px;padding:8px 12px;font:600 14px var(--font-govde);transform:translate(-50%,-130%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .cizalt{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
@@ -159,9 +164,10 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 <div class="toast" id="toast"></div>
 <div id="rapor"></div>
 <div class="sk" id="sk">
- <div class="skust"><button class="btn kucuk" id="skKapatB">Kapat</button><button class="btn kucuk ic" id="skGeri" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="skIleri" aria-label="İleri al">↷</button><button class="btn kucuk" id="skOlcu">Ölç</button><button class="btn kucuk" id="skGorunum">Görünüm</button><span class="skt" id="skTxt"></span></div>
+ <div class="skust"><button class="btn kucuk" id="skKapatB">Kapat</button><button class="btn kucuk ic" id="skGeri" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="skIleri" aria-label="İleri al">↷</button><button class="btn kucuk" id="skOlcu">Ölç</button><button class="btn kucuk" id="skUst">Üst</button><button class="btn kucuk" id="skBirles">Birleştir</button><button class="btn kucuk" id="skGorunum">3B</button><span class="skt" id="skTxt"></span></div>
  <svg id="skS" aria-label="3B sahne"></svg>
- <div class="skar" id="skAr"><button data-t="seç" class="on">Seç</button><button data-t="itçek">İt/Çek</button><button data-t="taşı">Taşı</button></div>
+ <div class="skar" id="skAr"><button data-t="seç" class="on">Seç</button><button data-t="çiz">Duvar çiz</button><button data-t="itçek">İt/Çek</button><button data-t="taşı">Taşı</button><button data-t="kolon">+ Kolon</button><button data-t="kiris">+ Kiriş</button><button data-t="pencere">+ Pencere</button><button data-t="kapi">+ Kapı</button><button data-t="sil">Sil</button></div>
+ <div id="skIn" class="skin"></div>
 </div>
 <div class="ciz" id="ciz">
   <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı"><button class="btn kucuk" id="cizSk">3B</button><button class="btn kucuk ic" id="cizPan" aria-label="Kaydır">✋</button><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
@@ -496,7 +502,7 @@ function openCiz(ei){P={edit:null,open:true,ad:'',segs:[],start:null,closed:fals
   $('cizList').addEventListener('click',function(e){var t=e.target.closest('.alan');if(!t||e.target.tagName==='INPUT')return;P.sel=+t.dataset.p;pHepsi()});
   $('cizAd').addEventListener('input',function(){P.ad=this.value});
   $('cizKapat').onclick=function(){P.open=false;$('ciz').classList.remove('ac')};
-  $('cizSk').onclick=function(){if(P.segs.length<1){toast('Önce duvar çizin');return}skAc()};
+  $('cizSk').onclick=function(){skAc()};
   $('cizUndo').onclick=pUndo;$('cizRedo').onclick=pRedo;
   $('cizPan').onclick=function(){P.pan=!P.pan;this.classList.toggle('on',P.pan);$('cizSvg').style.touchAction=P.pan?'auto':'none'};
   $('cizKapa').onclick=function(){if(P.closed||P.segs.length<2)return;pSnap();var pp=pPts(),e=pp[pp.length-1],dx=P.start.x-e.x,dy=P.start.y-e.y;
@@ -770,6 +776,7 @@ function skScene(){
     var w1={x:nx,y:ny,z:0},w2={x:-nx,y:-ny,z:0};
     var r=[at(0,t1),at(L,t1),at(L,-t2),at(0,-t2)];
     boxAdd(F,r,0,Hu,'w'+k,[{type:'t1',w:w1},null,{type:'t2',w:w2},null],{type:'h',w:nz},'#ebe7da',{seg:k});
+    F.forEach(function(f){if(f.key==='w'+k+'s0')f.plane={ux:ux,uy:uy,u0:0};if(f.key==='w'+k+'s2')f.plane={ux:ux,uy:uy,u0:Math.round(L*U)}});
     walls.push({mid:{x:(r[0].x+r[1].x)/2,y:(r[0].y+r[1].y)/2,z:Hu},len:Math.round(L*U)});
     P.items.forEach(function(it,ix){if(it.wall!==k+1)return;
       var bf=BF[it.t],bot=(bf&&it[bf]!=null?it[bf]:0)/U,top=bot+((it.yuk||0)/U),d0=(it.off||0)/U,d1=d0+((it.gen||0)/U),c=COL[it.t]||'#888',meta={ix:ix,ux:ux,uy:uy};
@@ -782,13 +789,16 @@ function skScene(){
 function skCiz(fit){
   var sv=$('skS');if(!sv||!$('sk').classList.contains('ac'))return;
   var W=sv.clientWidth||360,H=sv.clientHeight||500;sv.setAttribute('viewBox','0 0 '+W+' '+H);
-  var sc=skScene(),F=sc.faces,f=fit||skFit(F,W,H);
+  var sc=skScene(),F=sc.faces,base={pts:[{x:0,y:0,z:0},{x:600,y:0,z:0},{x:600,y:450,z:0},{x:0,y:450,z:0}]},f=fit||skFit(F.concat([base]),W,H);
   F.forEach(function(q){q.sp=q.pts.map(function(p){return skT(p,f)});q.dd=q.pts.reduce(function(t,p){return t+skProj(p).d},0)/q.pts.length});
   F.sort(function(a,b){return a.dd-b.dd});
   SK.fit=f;SK.faces=F;SK.U=sc.U;
   var g='';
+  for(var gi=0;gi<=600;gi+=100/3){var a1=skT({x:gi,y:0,z:0},f),a2=skT({x:gi,y:450,z:0},f);g+='<line x1="'+a1.x.toFixed(1)+'" y1="'+a1.y.toFixed(1)+'" x2="'+a2.x.toFixed(1)+'" y2="'+a2.y.toFixed(1)+'" stroke="#d3cfc2" stroke-width=".7"/>'}
+  for(var gj=0;gj<=450;gj+=100/3){var b1=skT({x:0,y:gj,z:0},f),b2=skT({x:600,y:gj,z:0},f);g+='<line x1="'+b1.x.toFixed(1)+'" y1="'+b1.y.toFixed(1)+'" x2="'+b2.x.toFixed(1)+'" y2="'+b2.y.toFixed(1)+'" stroke="#d3cfc2" stroke-width=".7"/>'}
   F.forEach(function(q){var on=SK.sel!=null&&q.key===SK.sel;g+='<polygon points="'+q.sp.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ')+'" fill="'+q.c+'" fill-opacity="'+(q.opening?'.6':'1')+'" stroke="'+(on?'#2fd27a':'#5d625f')+'" stroke-width="'+(on?3:.8)+'"/>'});
   if(SK.labels)sc.walls.forEach(function(w){var p=skT(w.mid,f);g+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y-8).toFixed(1)+'" text-anchor="middle" style="font:600 14px var(--font-sayi);fill:#1d211f;paint-order:stroke;stroke:#fff;stroke-width:4px">'+cm(w.len)+'</text>'});
+  if(SK.D&&SK.D.kind==='draw'&&SK.D.pv){var q1=skT({x:SK.D.pv[0],y:SK.D.pv[1],z:0},f),q2=skT({x:SK.D.pv[2],y:SK.D.pv[3],z:0},f);g+='<line x1="'+q1.x+'" y1="'+q1.y+'" x2="'+q2.x+'" y2="'+q2.y+'" stroke="#2fd27a" stroke-width="4" stroke-linecap="round"/>'}
   sv.innerHTML=g}
 function skIn(poly,x,y){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if((a.y>y)!=(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
 function skHit(x,y){var r=$('skS').getBoundingClientRect(),px=x-r.left,py=y-r.top,i,q;for(i=SK.faces.length-1;i>=0;i--){q=SK.faces[i];if(q.meta&&q.meta.ix!=null&&skIn(q.sp,px,py))return q}for(i=SK.faces.length-1;i>=0;i--){q=SK.faces[i];if(skIn(q.sp,px,py))return q}return null}
@@ -803,8 +813,32 @@ function skMV(D,dx,dy){var it=P.items[D.meta.ix],f=D.fit,vx=skVec({x:D.ux,y:D.uy
   var a=(dx*vz.y-dy*vz.x)/det,b=(vx.x*dy-vx.y*dx)/det;
   it.off=Math.max(0,Math.round((D.off0+a*D.U)/10)*10);
   var bf=BF[it.t];if(bf){var nb=Math.max(0,Math.round((D.bot0+b*D.U)/10)*10);it[bf]=nb;it.yuk=Math.max(10,D.top0-nb)}}
-function skHint(){var m={'seç':'Yüzeye dokunun. Boşlukta sürükleyince döner.','itçek':'Yüzeyi sürükleyerek itin veya çekin.','taşı':'Kolon, kiriş veya pencereyi sürükleyin.'};$('skTxt').textContent=m[SK.tool]||''}
-function skAc(){P.v3=P.v3||{yaw:-0.7,pitch:0.55,z:1};P.v3.z=P.v3.z||1;SK.sel=null;$('sk').classList.add('ac');skHint();skCiz()}
+function skGround(e){var r=$('skS').getBoundingClientRect(),f=SK.fit,px=e.clientX-r.left,py=e.clientY-r.top,o=skT({x:0,y:0,z:0},f),vx=skVec({x:1,y:0,z:0},f),vy=skVec({x:0,y:1,z:0},f),det=vx.x*vy.y-vx.y*vy.x||1,dx=px-o.x,dy=py-o.y;return {x:(dx*vy.y-dy*vy.x)/det,y:(vx.x*dy-vx.y*dx)/det}}
+function skDef(t){var H=P.h||2600;return {kolon:{gen:300,der:200,kot:0,yuk:H},kiris:{gen:2000,der:200,kot:H-300,yuk:300},pencere:{gen:1200,alt:900,yuk:1200},kapi:{gen:900,yuk:2100}}[t]}
+function skPlace(h,e,t){var pl=h.plane;if(!pl||h.meta.seg==null){toast('Duvar yüzüne dokunun');return}
+  var f=SK.fit,r=$('skS').getBoundingClientRect(),sp0=h.sp[0],dx=(e.clientX-r.left)-sp0.x,dy=(e.clientY-r.top)-sp0.y,vx=skVec({x:pl.ux,y:pl.uy,z:0},f),vz=skVec({x:0,y:0,z:1},f),det=vx.x*vz.y-vx.y*vz.x||1,a=(dx*vz.y-dy*vz.x)/det,u=pl.u0+a*SK.U;
+  pSnap();var it={t:t,wall:h.meta.seg+1};TIPLER[t].alanlar.forEach(function(x){it[x[0]]=null});var d=skDef(t);for(var k in d)it[k]=d[k];
+  var L=Math.hypot(P.segs[h.meta.seg].dx,P.segs[h.meta.seg].dy)*SK.U;it.off=Math.max(0,Math.min(Math.round((u-it.gen/2)/10)*10,Math.max(0,L-it.gen)));
+  P.items.push(it);SK.selMeta={ix:P.items.length-1};SK.sel='o'+(P.items.length-1);if(t==='kolon'||t==='kiris')SK.sel='i'+(P.items.length-1)+'t';
+  pHepsi();toast(TIPLER[t].ad+' eklendi');skCiz();skInsp()}
+function skDel(m){if(!m)return;pSnap();
+  if(m.ix!=null){P.items.splice(m.ix,1)}
+  else if(m.seg!=null){var k=m.seg;P.segs.splice(k,1);P.items=P.items.filter(function(it){return it.wall!==k+1}).map(function(it){if(it.wall>k+1)it.wall--;return it});P.closed=false;P.sel=null;if(!P.segs.length)P.start=null}
+  SK.sel=null;SK.selMeta=null;pHepsi();skCiz();skInsp()}
+function skInsp(){var el=$('skIn'),m=SK.selMeta,h='';
+  if(m&&m.ix!=null&&P.items[m.ix]){var it=P.items[m.ix];h='<div class="bsl"><span>'+TIPLER[it.t].ad+' · duvar '+it.wall+'</span><button class="btn kucuk" data-sdel="1">Sil</button></div><div class="g">'+TIPLER[it.t].alanlar.map(function(a){return '<label>'+a[1]+' (cm)<input inputmode="decimal" data-sf="'+a[0]+'" value="'+(it[a[0]]!=null?cm(it[a[0]]):'')+'"></label>'}).join('')+'</div>'}
+  else if(m&&m.seg!=null&&P.segs[m.seg]){var q=P.segs[m.seg],ct=(P.t||200)/2;h='<div class="bsl"><span>Duvar '+(m.seg+1)+'</span><button class="btn kucuk" data-sdel="1">Duvarı sil</button></div><div class="g"><label>Uzunluk (cm)<input inputmode="decimal" data-sw="len" value="'+(q.mm!=null?cm(q.mm):'')+'"></label><label>Oda yüksekliği (cm)<input inputmode="decimal" data-sw="h" value="'+cm(P.h||2600)+'"></label><label>İç kalınlık (cm)<input inputmode="decimal" data-sw="t1" value="'+cm(q.t1!=null?q.t1:ct)+'"></label><label>Dış kalınlık (cm)<input inputmode="decimal" data-sw="t2" value="'+cm(q.t2!=null?q.t2:ct)+'"></label></div>'}
+  else h='<div class="not">Seç: yüzeye dokunun. Duvar çiz: parmağı sürükleyin. + Kolon/Kiriş/Pencere/Kapı: duvar yüzüne dokunun. Sonra ölçüyü buradan yazın.</div>';
+  el.innerHTML=h}
+$('skIn').addEventListener('click',function(e){if(e.target.closest('[data-sdel]'))skDel(SK.selMeta)});
+$('skIn').addEventListener('change',function(e){var t=e.target,v=parseFloat(String(t.value).replace(',','.')),m=SK.selMeta;if(isNaN(v)||!m)return;var mm=Math.round(v*10);pSnap();
+  if(t.dataset.sf&&m.ix!=null){P.items[m.ix][t.dataset.sf]=mm}
+  else if(t.dataset.sw&&m.seg!=null){var q=P.segs[m.seg],f=t.dataset.sw;
+    if(f==='len'){q.mm=mm;var Lp=Math.hypot(q.dx,q.dy);if(Lp>0){var k2=(mm/(10*(P.cmPerPx||3)))/Lp;q.dx=Math.round(q.dx*k2);q.dy=Math.round(q.dy*k2)}}
+    else if(f==='h')P.h=mm;else q[f]=mm}
+  pHepsi();skCiz();skInsp()});
+function skHint(){var m={'seç':'Yüzeye dokunun. Boşlukta sürükleyince döner.','çiz':'Zemine parmağı sürükleyerek duvar çizin.','itçek':'Yüzeyi sürükleyerek itin veya çekin.','taşı':'Kolon, kiriş veya pencereyi sürükleyin.','kolon':'Kolon koymak için duvar yüzüne dokunun.','kiris':'Kiriş koymak için duvar yüzüne dokunun.','pencere':'Pencere koymak için duvar yüzüne dokunun.','kapi':'Kapı koymak için duvar yüzüne dokunun.','sil':'Silmek için yüzeye dokunun.'};$('skTxt').textContent=m[SK.tool]||''}
+function skAc(){P.v3=P.v3||{yaw:-0.7,pitch:0.55,z:1};P.v3.z=P.v3.z||1;SK.sel=null;SK.selMeta=null;if(!P.segs.length){P.v3.yaw=0;P.v3.pitch=1.5}$('sk').classList.add('ac');skHint();skInsp();skCiz()}
 function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=null;pHepsi()}
 (function(){
   var sv=$('skS');
@@ -816,7 +850,8 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
     if(ids.length>2)return;
     var hit=skHit(e.clientX,e.clientY);
     var D={cx:e.clientX,cy:e.clientY,yaw:P.v3.yaw,pitch:P.v3.pitch,fit:SK.fit,hit:hit,moved:false,kind:'orb',snapped:false};
-    if(hit&&SK.tool==='seç')D.kind='sel';
+    if(SK.tool==='çiz'){D.kind='draw';D.g0=skGround(e)}
+    else if(hit&&SK.tool==='seç')D.kind='sel';
     else if(hit&&SK.tool==='itçek'&&hit.axis){var bs=skBase(hit);D.kind='pp';D.axis=hit.axis;D.meta=hit.meta;D.b=bs.b;D.off0=bs.off0;D.gen0=bs.gen0;D.U=SK.U}
     else if(hit&&SK.tool==='taşı'&&hit.meta.ix!=null){var it=P.items[hit.meta.ix],bf=BF[it.t];D.kind='mv';D.meta=hit.meta;D.U=SK.U;D.ux=hit.meta.ux;D.uy=hit.meta.uy;D.off0=it.off||0;D.bot0=bf&&it[bf]!=null?it[bf]:0;D.top0=D.bot0+(it.yuk||0)}
     SK.D=D});
@@ -826,21 +861,31 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
     if(SK.pinch&&ids.length===2){var a=SK.ptr[ids[0]],b=SK.ptr[ids[1]];P.v3.z=Math.max(0.4,Math.min(4,SK.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/SK.pinch.d));skCiz();return}
     var D=SK.D;if(!D||ids.length>1)return;
     var dx=e.clientX-D.cx,dy=e.clientY-D.cy;if(!D.moved&&Math.hypot(dx,dy)<6)return;D.moved=true;
+    if(D.kind==='draw'){var g1=skGround(e),pe=pPts(),en=pe.length?pe[pe.length-1]:{x:Math.round(D.g0.x/10)*10,y:Math.round(D.g0.y/10)*10},ddx=g1.x-D.g0.x,ddy=g1.y-D.g0.y,yt=Math.abs(ddx)>=Math.abs(ddy),ln=Math.max(20,Math.round((yt?Math.abs(ddx):Math.abs(ddy))/10)*10);D.en=en;D.dxs=yt?(ddx>0?ln:-ln):0;D.dys=yt?0:(ddy>0?ln:-ln);D.pv=[en.x,en.y,en.x+D.dxs,en.y+D.dys];skCiz(D.fit);return}
     if(D.kind==='orb'){P.v3.yaw=D.yaw+dx*0.01;P.v3.pitch=Math.max(0.05,Math.min(1.5,D.pitch+dy*0.01));skCiz();return}
     if(D.kind==='pp'){if(!D.snapped){pSnap();D.snapped=true}skPP(D,dx,dy);skCiz(D.fit);return}
     if(D.kind==='mv'){if(!D.snapped){pSnap();D.snapped=true}skMV(D,dx,dy);skCiz(D.fit);return}});
   function bitir(e){delete SK.ptr[e.pointerId];var ids=Object.keys(SK.ptr);if(ids.length<2)SK.pinch=null;
     var D=SK.D;if(!D||ids.length>0)return;SK.D=null;
-    if(!D.moved){if(SK.tool==='seç')SK.sel=D.hit?D.hit.key:null;skCiz();return}
+    if(D.kind==='draw'){if(D.moved&&D.pv&&(D.dxs||D.dys)){pSnap();if(!P.start)P.start={x:Math.round(D.en.x),y:Math.round(D.en.y)};
+        var dr=D.dxs?(D.dxs>0?'E':'W'):(D.dys>0?'S':'N');P.segs.push({dir:dr,dx:D.dxs,dy:D.dys,mm:null});P.sel=P.segs.length-1;SK.selMeta={seg:P.sel};SK.sel='w'+P.sel+'s0';pHepsi();skCiz();skInsp();toast('Duvar eklendi. Uzunluğu aşağıya yazın')}
+      else skCiz();return}
+    if(!D.moved){var tl=SK.tool,h=D.hit;
+      if(tl==='seç'||tl==='itçek'||tl==='taşı'){SK.sel=h?h.key:null;SK.selMeta=h?(h.meta.ix!=null?{ix:h.meta.ix}:{seg:h.meta.seg}):null;if(SK.selMeta&&SK.selMeta.seg!=null)P.sel=SK.selMeta.seg;skInsp()}
+      else if(tl==='sil'){if(h)skDel(h.meta.ix!=null?{ix:h.meta.ix}:{seg:h.meta.seg});return}
+      else if(h)skPlace(h,{clientX:D.cx,clientY:D.cy},tl);
+      skCiz();return}
     if(D.kind==='sel')SK.sel=D.hit?D.hit.key:null;
     if(D.kind==='pp'||D.kind==='mv')renderP();
     skCiz()}
   sv.addEventListener('pointerup',bitir);sv.addEventListener('pointercancel',bitir);
-  document.querySelectorAll('#skAr button').forEach(function(b){b.onclick=function(){SK.tool=b.dataset.t;document.querySelectorAll('#skAr button').forEach(function(x){x.classList.toggle('on',x===b)});skHint()}});
+  document.querySelectorAll('#skAr button').forEach(function(b){b.onclick=function(){SK.tool=b.dataset.t;if(SK.tool==='çiz'){P.v3.yaw=0;P.v3.pitch=1.5;skCiz()}document.querySelectorAll('#skAr button').forEach(function(x){x.classList.toggle('on',x===b)});skHint()}});
   $('skKapatB').onclick=skKapat;
   $('skGeri').onclick=function(){pUndo();skCiz()};
   $('skIleri').onclick=function(){pRedo();skCiz()};
   $('skGorunum').onclick=function(){P.v3={yaw:-0.7,pitch:0.55,z:1};skCiz()};
+  $('skUst').onclick=function(){P.v3.yaw=0;P.v3.pitch=1.5;skCiz()};
+  $('skBirles').onclick=function(){$('cizKapa').onclick();skCiz();skInsp()};
   $('skOlcu').onclick=function(){SK.labels=!SK.labels;skCiz()};
 })();
 render();
