@@ -101,11 +101,19 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .cizust{display:flex;gap:8px;align-items:center}
 .cizust b{font:700 18px var(--font-baslik);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .cizust input{flex:1;min-width:0;font:inherit;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;padding:7px 10px}
-#cizSvg{width:1000px;height:800px;display:block;touch-action:none}
-#cizWrap{flex:1 1 200px;min-height:200px;overflow:auto;position:relative;border:1px solid #d6d2c4;border-radius:14px;background-color:#f7f5ee;background-image:radial-gradient(#b3b0a4 1.2px,transparent 1.6px);background-size:20px 20px;-webkit-overflow-scrolling:touch}
+#cizSvg{display:block;touch-action:none}
+#cizWrap{flex:1 1 auto;min-height:0;overflow:auto;position:relative;border:1px solid #d6d2c4;border-radius:14px;background-color:#f7f5ee;background-image:radial-gradient(#b3b0a4 1.2px,transparent 1.6px);background-size:20px 20px;-webkit-overflow-scrolling:touch}
 .ic.on{background:var(--lazer-acik);border-color:var(--lazer)}
 #cizSvg text{font-family:var(--font-sayi);font-size:12px;fill:#1d211f}
-#cizList{max-height:22vh;overflow:auto}
+#cizList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#cizBox{position:relative;flex:1 1 auto;min-height:52vh;display:flex;flex-direction:column}
+.zm{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:4px}
+.zm button{width:38px;height:38px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);font-size:20px}
+.zm span{font:600 12px var(--font-sayi);min-width:44px;text-align:center}
+.cizpal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cizpal button{touch-action:none;border:1px solid var(--lazer);background:var(--lazer-acik);border-radius:10px;padding:9px 2px;font-size:13px;color:var(--yazi)}
+.alanlar .alan{padding:6px 8px;gap:0}.alanlar .alan .e{font-size:11px}.alanlar .alan .d{font-size:15px}.alanlar .alan.sec{grid-column:span 2}.alanlar .alan.sec input{font-size:16px}
+.ghost{position:fixed;z-index:20;pointer-events:none;background:var(--lazer);color:#0b1f14;border-radius:10px;padding:8px 12px;font:600 14px var(--font-govde);transform:translate(-50%,-130%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .cizalt{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
 .btn:disabled{opacity:.45}
 .cizduvar{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -144,7 +152,8 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 <div class="ciz" id="ciz">
   <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı (ör. Salon)"><button class="btn kucuk ic" id="cizPan" aria-label="Kaydır">✋</button><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
   <div class="not" id="cizIpucu"></div>
-  <div id="cizWrap"><svg id="cizSvg" aria-label="Çizim alanı" width="1000" height="800"><g id="cizG"></g></svg></div>
+  <div class="cizpal" id="cizPal"><button data-drag="kiris">+ Kiriş</button><button data-drag="kolon">+ Kolon</button><button data-drag="pencere">+ Pencere</button><button data-drag="kapi">+ Kapı</button></div>
+  <div id="cizBox"><div id="cizWrap"><svg id="cizSvg" aria-label="Çizim alanı" viewBox="0 0 1000 800" width="1600" height="1280"><g id="cizG"></g></svg></div><div class="zm"><button id="cizZm" aria-label="Uzaklaştır">−</button><span id="cizZv">160%</span><button id="cizZp" aria-label="Yakınlaştır">+</button></div></div>
   <div class="alanlar" id="cizList"></div>
   <div id="cizDuvar" class="cizduvar"></div>
   <div class="cizalt"><button class="btn" id="cizTemiz">Temizle</button><button class="btn ana" id="cizBitir">Odayı oluştur</button></div>
@@ -277,6 +286,7 @@ function cephe(o){
   var g='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="var(--yazi)" stroke-width="2.5"/>';
   o.items.filter(function(i){return i.wall===S.cw}).forEach(function(i){
     var xx=x0+(i.off||0)*s,ww=(i.gen||0)*s,bt=(i.kot||0),hh=(i.yuk!=null?i.yuk:(HH-bt));
+    if(i.gen==null){g+='<line x1="'+xx+'" y1="'+y0+'" x2="'+xx+'" y2="'+(y0+h)+'" stroke="var(--uyari)" stroke-width="2" stroke-dasharray="4 3"/>';return}
     if(i.t==='pencere'){var yy=y0+h-((i.alt||0)+(i.yuk||0))*s;g+='<rect x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+((i.yuk||0)*s)+'" fill="none" stroke="var(--mavi)" stroke-width="2"/>'}
     else if(i.t==='kapi'){var kh=(i.yuk||0)*s;g+='<rect x="'+xx+'" y="'+(y0+h-kh)+'" width="'+ww+'" height="'+kh+'" fill="none" stroke="var(--uyari)" stroke-width="2"/>'}
     else if(i.t==='kolon'||i.t==='dis'||i.t==='kiris'){g+='<rect x="'+xx+'" y="'+(y0+h-(bt+hh)*s)+'" width="'+ww+'" height="'+(hh*s)+'" fill="'+(i.t==='kiris'?'var(--mavi)':'var(--soluk)')+'" opacity=".6"/>'}
@@ -404,11 +414,13 @@ var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');
 
 var P={open:false,ad:'',segs:[],start:null,closed:false,sel:null,cur:null};
 function pPts(){var p=[],c=P.start;if(!c)return p;p.push({x:c.x,y:c.y});P.segs.forEach(function(q){c={x:c.x+q.dx,y:c.y+q.dy};p.push(c)});return p}
+function pZoom(f){P.z=Math.max(0.8,Math.min(3,(P.z||1.6)*f));var s=$('cizSvg');s.setAttribute('width',Math.round(1000*P.z));s.setAttribute('height',Math.round(800*P.z));$('cizZv').textContent=Math.round(P.z*100)+'%'}
 function renderP(){
   var p=pPts(),g='';
   P.segs.forEach(function(q,k){var a=p[k],b=p[k+1],on=k===P.sel,dik=q.dx===0;
     g+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+(on?'var(--lazer)':'#1d211f')+'" stroke-width="'+(on?4.5:3)+'" stroke-linecap="round"/>';
     g+='<text x="'+((a.x+b.x)/2+(dik?10:0))+'" y="'+((a.y+b.y)/2+(dik?4:-9))+'" text-anchor="'+(dik?'start':'middle')+'">'+(k+1)+' · '+(q.mm!=null?cm(q.mm):'?')+'</text>'});
+  (P.items||[]).forEach(function(it,i){var k=it.wall-1;if(!P.segs[k]||!p[k+1])return;var a=p[k],b=p[k+1],L=Math.hypot(b.x-a.x,b.y-a.y)||1,u=(it.off||0)/(10*(P.cmPerPx||3)),x=a.x+(b.x-a.x)/L*u,y=a.y+(b.y-a.y)/L*u,col=it.t==='kapi'?'var(--uyari)':it.t==='pencere'?'var(--mavi)':it.t==='kiris'?'var(--mavi)':'#6b6f6c';g+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===P.itemSel?8:6)+'" fill="'+col+'" stroke="#fff" stroke-width="2"/>'});
   if(P.start)g+='<circle cx="'+P.start.x+'" cy="'+P.start.y+'" r="7" fill="'+(P.closed?'var(--lazer)':'none')+'" stroke="var(--lazer)" stroke-width="2.5"/>';
   if(P.cur&&P.cur.length>1)g+='<polyline fill="none" stroke="var(--lazer)" stroke-opacity=".55" stroke-width="2" points="'+P.cur.map(function(q){return q.x+','+q.y}).join(' ')+'"/>';
   $('cizG').innerHTML=g;
@@ -416,7 +428,7 @@ function renderP(){
   $('cizBitir').disabled=!(P.closed&&P.segs.length>=3)}
 function renderPL(){
   $('cizList').innerHTML=P.segs.map(function(q,k){var on=k===P.sel;
-    return '<div class="alan'+(on?' sec':'')+'" data-p="'+k+'"><span class="e">Duvar '+(k+1)+' '+OKT[q.dir]+'</span>'+(on?'<input id="pin" inputmode="decimal" placeholder="cm yaz" value="'+(q.mm!=null?cm(q.mm):'')+'"><span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':(q.mm==null?'<span class="d bos">—</span>':'<span class="d">'+cm(q.mm)+'<u>cm</u></span>'))+'</div>'}).join('');
+    return '<div class="alan'+(on?' sec':'')+'" data-p="'+k+'"><span class="e">'+(k+1)+' '+OKT[q.dir]+'</span>'+(on?'<input id="pin" inputmode="decimal" placeholder="cm" value="'+(q.mm!=null?cm(q.mm):'')+'">':(q.mm==null?'<span class="d bos">—</span>':'<span class="d">'+cm(q.mm)+'</span>'))+'</div>'}).join('');
   var i=$('pin');if(i){i.focus();i.select();var b=i.closest('.alan');if(b.scrollIntoView)b.scrollIntoView({block:'nearest'})}}
 function pHepsi(){renderP();renderPL();pDuvar()}
 function pSnap(){P.hist=P.hist||[];P.fut=[];P.hist.push(JSON.stringify({segs:P.segs,closed:P.closed,start:P.start}));if(P.hist.length>80)P.hist.shift()}
@@ -430,10 +442,10 @@ function pSet(mm){
   var n=null;
   for(var j=P.sel+1;j<P.segs.length;j++){if(P.segs[j].mm==null){n=j;break}}
   P.sel=n;pHepsi()}
-function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,cur:null,hist:[],fut:[],cmPerPx:3,items:[],h:null,pan:false};$('cizAd').value='';$('ciz').classList.add('ac');pHepsi();$('cizWrap').scrollLeft=150;$('cizWrap').scrollTop=100}
+function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,cur:null,hist:[],fut:[],cmPerPx:3,items:[],h:null,pan:false,z:1.6};$('cizAd').value='';$('ciz').classList.add('ac');pZoom(1);pHepsi();$('cizWrap').scrollLeft=150;$('cizWrap').scrollTop=100}
 (function(){
   var svg=$('cizSvg');
-  function nk(e){var r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+  function nk(e){var r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*800/r.height}}
   svg.addEventListener('pointerdown',function(e){if(P.pan)return;if(P.closed){toast('Oda kapandı. Geri al ile düzeltebilirsiniz');return}
     P.cur=[nk(e)];try{svg.setPointerCapture(e.pointerId)}catch(x){}renderP()});
   svg.addEventListener('pointermove',function(e){if(!P.cur)return;P.cur.push(nk(e));renderP()});
@@ -600,7 +612,7 @@ function pDuvar(){
   if(P.sel==null||!P.segs[P.sel]){el.innerHTML='<div class="not">Çizdiğiniz bir duvara dokunun. Burada kiriş, kolon, pencere, kapı ekleyebilir ve ön yüzü görebilirsiniz.</div>';return}
   var n=P.sel+1,o=pTemp();S.cw=n;
   var h='<div class="ogebas"><b>Duvar '+n+'</b><button class="btn kucuk" data-pdel="1">Duvarı sil</button></div>'+cephe(o)+
-    '<div class="tipler">'+['kiris','kolon','pencere','kapi'].map(function(t){return '<button data-pyeni="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div>'+
+    ''+
     '<div class="sl"><span class="e">Oda yüksekliği (cm)</span><input data-ph="1" inputmode="decimal" value="'+(P.h?cm(P.h):'')+'"></div>';
   (P.items||[]).forEach(function(it,i){if(it.wall!==n)return;
     h+='<div class="oge"><div class="ogebas"><b>'+TIPLER[it.t].ad+'</b><button class="btn kucuk" data-pisil="'+i+'">Sil</button></div>'+
@@ -616,7 +628,33 @@ $('cizDuvar').addEventListener('click',function(e){
 $('cizDuvar').addEventListener('change',function(e){
   var t=e.target;
   if(t.dataset.ph){var v=parseFloat(String(t.value).replace(',','.'));if(!isNaN(v))P.h=Math.round(v*10);pDuvar();return}
-  if(t.dataset.piv){var p=t.dataset.piv.split('|'),it=P.items[+p[0]],v2=parseFloat(String(t.value).replace(',','.'));if(it){it[p[1]]=isNaN(v2)?null:Math.round(v2*10);pDuvar()}}});
+  if(t.dataset.piv){var p=t.dataset.piv.split('|'),it=P.items[+p[0]],v2=parseFloat(String(t.value).replace(',','.'));if(it){it[p[1]]=isNaN(v2)?null:Math.round(v2*10);renderP();pDuvar()}}});
+function placeItem(t,k,off){P.items=P.items||[];var it={t:t,wall:k+1,off:off};TIPLER[t].alanlar.forEach(function(a){if(it[a[0]]===undefined)it[a[0]]=null});P.items.push(it);P.itemSel=P.items.length-1;P.sel=k;pHepsi();toast(TIPLER[t].ad+' duvar '+(k+1)+' üzerine eklendi')}
+(function(){
+  document.querySelectorAll('#cizPal button').forEach(function(b){
+    b.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      var tip=b.dataset.drag,x0=e.clientX,y0=e.clientY,mv=false,gh=document.createElement('div');
+      gh.className='ghost';gh.textContent=TIPLER[tip].ad;gh.style.left=x0+'px';gh.style.top=y0+'px';document.body.appendChild(gh);
+      try{b.setPointerCapture(e.pointerId)}catch(x){}
+      function mvf(ev){if(!mv&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6)mv=true;gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px'}
+      function upf(ev){
+        b.removeEventListener('pointermove',mvf);b.removeEventListener('pointerup',upf);b.removeEventListener('pointercancel',upf);gh.remove();
+        if(!P.segs.length){toast('Önce duvarı çizin');return}
+        if(!mv){if(P.sel==null){toast('Önce bir duvara dokunun');return}placeItem(tip,P.sel,0);return}
+        var r=$('cizSvg').getBoundingClientRect();
+        if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom){toast('Duvarın üstüne bırakın');return}
+        var vx=(ev.clientX-r.left)*1000/r.width,vy=(ev.clientY-r.top)*800/r.height,pp=pPts(),bi=-1,bd=1e9,bt=0;
+        P.segs.forEach(function(q,k){var a=pp[k],c=pp[k+1],L2=((c.x-a.x)*(c.x-a.x)+(c.y-a.y)*(c.y-a.y))||1,t=Math.max(0,Math.min(1,((vx-a.x)*(c.x-a.x)+(vy-a.y)*(c.y-a.y))/L2)),dd=Math.hypot(vx-(a.x+(c.x-a.x)*t),vy-(a.y+(c.y-a.y)*t));if(dd<bd){bd=dd;bi=k;bt=t}});
+        if(bi<0||bd>60){toast('Duvarın üstüne bırakın');return}
+        var Lmm=Math.hypot(pp[bi+1].x-pp[bi].x,pp[bi+1].y-pp[bi].y)*10*(P.cmPerPx||3);
+        placeItem(tip,bi,Math.round(bt*Lmm/10)*10);
+      }
+      b.addEventListener('pointermove',mvf);b.addEventListener('pointerup',upf);b.addEventListener('pointercancel',upf);
+    });
+  });
+  $('cizZm').onclick=function(){pZoom(0.8)};$('cizZp').onclick=function(){pZoom(1.25)};
+})();
 render();
 </script>
 </body>
