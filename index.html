@@ -992,15 +992,17 @@ function vDuvar(t){var walls=[],rest=t;
 function vEksik(C){if(P.open)return '';var o=oda(),m=[];if(!o.dirs)return '';o.len.forEach(function(v,k){if(v==null)m.push(k+1)});
   if(m.length)return 'Duvar '+m.join(' ve ')+' ölçüsü eksik.';
   if(!o.h){V.pend='h';return 'Oda yüksekliği kaç santimetre?'}return ''}
+function vOnay(msg,fn){V.onay=fn;vSoyle(msg+' Evet ya da hayır deyin.',false)}
 function vYeniOda(){if(P.open){vSoyle('Önce çizimi kapatın',false);return}
   S.odalar.push({ad:'Oda '+(S.odalar.length+1),dirs:['E','S','W','N'],len:[null,null,null,null],px:[100,80,100,80],h:null,t:200,th:[[null,null],[null,null],[null,null],[null,null]],items:[]});
   S.ri=S.odalar.length-1;S.sel=null;S.cw=1;S.gorunum='plan';render();vSoyle('Yeni oda açıldı. Duvar ölçülerini söyleyin. Örneğin duvar 1 ve duvar 3, 250.')}
 function vKomut(raw){
   var ORD={birinci:1,ikinci:2,üçüncü:3,dördüncü:4,beşinci:5,altıncı:6,yedinci:7,sekizinci:8,dokuzuncu:9,onuncu:10};
-  var t=vTr(raw).replace(/[a-zçğıöşü]+/g,function(w){return ORD[w]?String(ORD[w]):w});t=vSayi(t);
+  var t=vTr(raw).replace(/[a-zçğıöşü]+/g,function(w){return ORD[w]?String(ORD[w]):w});t=vSayi(t).replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2');
   var FIL={lütfen:1,şimdi:1,yap:1,yapar:1,mısın:1,misin:1,olsun:1,olarak:1,yaz:1,girer:1,gir:1,ayarla:1,et:1,bana:1,şu:1,bu:1,da:1,de:1,ki:1,hadi:1,tamamdır:1,için:1,şöyle:1,gibi:1,olacak:1,lazım:1};
   t=t.split(/\s+/).filter(function(w){return !FIL[w]}).join(' ');
   $('micTxt').textContent='“'+raw+'”';$('micTxt').style.display='block';
+  if(V.onay){var oy=V.onay;V.onay=null;if(/(evet|doğru|tamam|onay|aynen)/.test(t)){oy();return}if(/(hayır|yanlış|iptal|olmaz)/.test(t)){vSoyle('İptal edildi',false);return}}
   if(/(birleştir|bitiştir|birleştirelim|oda(yı)? kapat|uçları bağla)/.test(t)){if(P.open){$('cizKapa').click();if($('sk').classList.contains('ac')){skCiz();skInsp()}vSoyle('Duvarlar birleştirildi')}else vSoyle('Birleştirmek için çizim ekranı açık olmalı. Çizim aç deyin',false);return}
   if(/(çizim aç|oda çiz|çizime geç|duvar çiz)/.test(t)){if(!P.open){openCiz();vSoyle('Çizim açıldı. Duvarları kalemle çizin')}else vSoyle('Çizim zaten açık');return}
   if(/(3b|üç b|üç boyut|3 boyut)/.test(t)){if(/kapat|çık/.test(t)){if($('sk').classList.contains('ac')){skKapat();vSoyle('3B kapandı')}return}if(!P.open){vSoyle('Önce çizimi açın',false);return}skAc();vSoyle('3B açıldı');return}
@@ -1031,7 +1033,9 @@ function vKomut(raw){
     if(ekle&&D.arasi){var L=C.len(k)||3000;it2.off=Math.max(0,L-(it2.gen||0))}
     if(!P.open)S.gorunum='plan';vYenile();
     vSoyle(TIPLER[ty].ad+(ekle?' '+(wl.length>=2&&D.arasi?(wl[0]+1)+' ve '+(wl[1]+1)+'. duvar arasına eklendi':'eklendi'):'')+(say.length?(ekle?'. ':' ')+say.join(', ')+' santimetre'+(ekle?'':' yapıldı'):' ')+'.');return}
+  if(/yüksekli|yuksekli/.test(t)&&val!=null&&!wl.length&&(val>5000||val<1800)&&!V.gec){vOnay('Oda yüksekliği '+cm(val)+' santimetre mi?',function(){V.gec=true;try{vKomut(raw)}finally{V.gec=false}});return}
   if(/yüksekli|yuksekli/.test(t)&&val!=null&&!wl.length){C.snap&&C.snap();C.setH(val);V.pend=null;vYenile();vSoyle('Oda yüksekliği '+cm(val)+' santimetre yapıldı. '+vEksik(C));return}
+  if(wl.length&&val!=null&&(val>15000||val<200)&&!V.gec){var wv=val,wls=wl.slice();vOnay('Duvar '+wls.map(function(x){return x+1}).join(' ve ')+' '+cm(wv)+' santimetre mi?',function(){V.gec=true;try{vKomut(raw)}finally{V.gec=false}});return}
   if(wl.length&&val!=null){C.snap&&C.snap();var done=[],o2=P.open?null:oda();
     wl.forEach(function(w){if(C.wallSet(w,val)){if(done.indexOf(w+1)<0)done.push(w+1);if(o2&&o2.dirs&&o2.dirs.length===4){var op=(w+2)%4;if(o2.len[op]==null){o2.len[op]=val;if(done.indexOf(op+1)<0)done.push(op+1)}}}});done.sort();
     V.last=null;if(!done.length){vSoyle('Duvar yok',false);return}vYenile();vSoyle((done.length>1?'Duvar '+done.join(' ve '):'Duvar '+done[0])+' '+cm(val)+' santimetre yapıldı. '+vEksik(C));return}
