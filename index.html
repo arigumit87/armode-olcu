@@ -999,6 +999,7 @@ function vYeniOda(){if(P.open){vSoyle('Önce çizimi kapatın',false);return}
 function vKomut(raw){
   var ORD={birinci:1,ikinci:2,üçüncü:3,dördüncü:4,beşinci:5,altıncı:6,yedinci:7,sekizinci:8,dokuzuncu:9,onuncu:10};
   var t=vTr(raw).replace(/[a-zçğıöşü]+/g,function(w){return ORD[w]?String(ORD[w]):w});t=vSayi(t).replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2');
+  t=t.replace(/duvar\s*([1-9])(\d{2,3})(?!\d)/g,'duvar $1 $2');
   var FIL={lütfen:1,şimdi:1,yap:1,yapar:1,mısın:1,misin:1,olsun:1,olarak:1,yaz:1,girer:1,gir:1,ayarla:1,et:1,bana:1,şu:1,bu:1,da:1,de:1,ki:1,hadi:1,tamamdır:1,için:1,şöyle:1,gibi:1,olacak:1,lazım:1};
   t=t.split(/\s+/).filter(function(w){return !FIL[w]}).join(' ');
   $('micTxt').textContent='“'+raw+'”';$('micTxt').style.display='block';
