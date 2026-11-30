@@ -164,7 +164,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
  <div class="skar" id="skAr"><button data-t="seç" class="on">Seç</button><button data-t="itçek">İt/Çek</button><button data-t="taşı">Taşı</button></div>
 </div>
 <div class="ciz" id="ciz">
-  <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı (ör. Salon)"><button class="btn kucuk ic" id="cizPan" aria-label="Kaydır">✋</button><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
+  <div class="cizust"><b>Oda oluştur</b><input id="cizAd" placeholder="Oda adı"><button class="btn kucuk" id="cizSk">3B</button><button class="btn kucuk ic" id="cizPan" aria-label="Kaydır">✋</button><button class="btn kucuk ic" id="cizUndo" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="cizRedo" aria-label="İleri al">↷</button><button class="btn kucuk" id="cizKapat">Kapat</button></div>
   <div class="not" id="cizIpucu"></div>
   <div class="cizpal" id="cizPal"><button data-drag="kiris">+ Kiriş</button><button data-drag="kolon">+ Kolon</button><button data-drag="pencere">+ Pencere</button><button data-drag="kapi">+ Kapı</button></div>
   <div id="cizBox"><div id="cizWrap"><svg id="cizSvg" aria-label="Çizim alanı" viewBox="0 0 1000 800" width="1600" height="1280"><g id="cizG"></g></svg></div><div class="zm"><button id="cizZm" aria-label="Uzaklaştır">−</button><span id="cizZv">160%</span><button id="cizZp" aria-label="Yakınlaştır">+</button></div></div>
@@ -489,6 +489,7 @@ function openCiz(){P={open:true,ad:'',segs:[],start:null,closed:false,sel:null,c
   $('cizList').addEventListener('click',function(e){var t=e.target.closest('.alan');if(!t||e.target.tagName==='INPUT')return;P.sel=+t.dataset.p;pHepsi()});
   $('cizAd').addEventListener('input',function(){P.ad=this.value});
   $('cizKapat').onclick=function(){P.open=false;$('ciz').classList.remove('ac')};
+  $('cizSk').onclick=function(){if(P.segs.length<1){toast('Önce duvar çizin');return}skAc()};
   $('cizUndo').onclick=pUndo;$('cizRedo').onclick=pRedo;
   $('cizPan').onclick=function(){P.pan=!P.pan;this.classList.toggle('on',P.pan);$('cizSvg').style.touchAction=P.pan?'auto':'none'};
   $('cizTemiz').onclick=function(){pSnap();P.segs=[];P.start=null;P.closed=false;P.sel=null;pHepsi()};
@@ -665,8 +666,7 @@ function room3d(){
   return '<div class="not" style="margin:0 0 4px">Parmakla çevirin · duvar kalınlığı '+cm(P.t||200)+'</div><svg id="v3" viewBox="0 0 340 300" style="width:100%;height:auto;touch-action:none;display:block;background:var(--kart);border-radius:12px">'+g+'</svg>'}
 function pDuvar(){
   var el=$('cizDuvar');if(!el)return;
-  var tog='<div class="tipler tg"><button data-view="on" class="'+(P.view!=='3b'?'on':'')+'">Ön yüz</button><button data-view="3b" class="'+(P.view==='3b'?'on':'')+'">3B düzenle</button></div>';
-  if(P.view==='3b'){el.innerHTML=tog+'<div id="edBox">'+room3d()+'</div>';return}
+  var tog='';
   if(P.sel==null||!P.segs[P.sel]){el.innerHTML=tog+'<div class="not">Çizdiğiniz bir duvara dokunun. Ön yüzde öğelerin kenarlarını sürükleyerek ölçüsünü değiştirirsiniz.</div>';return}
   var n=P.sel+1,o=pTemp();S.cw=n;
   var h=tog+'<div class="ogebas"><b>Duvar '+n+'</b><button class="btn kucuk" data-pdel="1">Duvarı sil</button></div><div id="edBox">'+ed(o)+'</div>'+
