@@ -116,13 +116,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzdock{gap:5px}.yzdock .btn{padding:6px 10px;font-size:13px}.yzsatir .btn{flex:0 0 38px;padding:6px 0;font-size:17px}.yzsatir input{font-size:17px;padding:6px 8px}.yzchips .sekme{padding:4px 9px;font-size:12px}.yzdock summary{font-size:12px}
 .yzkp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.yzkp button{height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;font:700 18px var(--font-sayi);padding:0}.yzkp button:active{background:var(--cizgi)}.yzkp .ok{grid-column:span 2;background:var(--lazer);color:#fff;border-color:var(--lazer)}
 .yzik{display:flex;gap:5px;overflow-x:auto}.yzik button{flex:0 0 auto;width:40px;height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 8.5px var(--font-baslik)}.yzik button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}.yzik button.on{background:var(--lazer);color:#fff;border-color:var(--lazer)}
-body:has(.yz.ac) .mic{left:auto;right:14px;bottom:auto;top:64px;width:42px;height:42px;font-size:19px}
-body:has(.yz.ac) .mic.ses{left:auto;right:64px;bottom:auto;top:66px;width:38px;height:38px;font-size:16px}
 
-body:has(.perde.ac) .mic{left:auto;right:12px;bottom:auto;top:14px}
-body:has(.perde.ac) .mic.ses{left:auto;right:17px;bottom:auto;top:78px}
-body:has(.ciz.kb) .mic{left:auto;right:12px;bottom:auto;top:calc(var(--vvh,100vh)*.4)}
-body:has(.ciz.kb) .mic.ses{left:auto;right:17px;bottom:auto;top:calc(var(--vvh,100vh)*.4 - 56px)}
 .ciz.kb #cizIpucu,.ciz.kb #cizPal,.ciz.kb .cizalt{display:none}
 .ciz.kb #cizBox{min-height:0;flex:1 1 0}
 .ciz.kb #cizList{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scroll-snap-type:x proximity}
@@ -167,11 +161,6 @@ body:has(.ciz.kb) .mic.ses{left:auto;right:17px;bottom:auto;top:calc(var(--vvh,1
 .skin .bsl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
 .skar button{width:60px;height:42px;font-size:12px;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:13px}
 .skar button.on{border-color:var(--lazer);background:var(--lazer-acik)}
-.mic{position:fixed;left:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart);font-size:24px}
-.mic.ses{bottom:calc(214px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px;left:15px}
-.mic.on{background:var(--lazer);animation:mp 1.2s infinite}
-@keyframes mp{50%{box-shadow:0 0 0 10px rgba(47,210,122,.25)}}
-.mictxt{position:fixed;left:70px;bottom:calc(162px + env(safe-area-inset-bottom));z-index:40;max-width:60vw;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;display:none}
 .ghost{position:fixed;z-index:20;pointer-events:none;background:var(--lazer);color:#0b1f14;border-radius:10px;padding:8px 12px;font:600 14px var(--font-govde);transform:translate(-50%,-130%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .cizalt{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
 .btn:disabled{opacity:.45}
@@ -208,7 +197,6 @@ body:has(.ciz.kb) .mic.ses{left:auto;right:17px;bottom:auto;top:calc(var(--vvh,1
 </div></div>
 <div class="perde" id="perde"><div class="sayfa" id="sayfa"></div></div>
 <div class="toast" id="toast"></div>
-<button id="micSes" class="mic ses" aria-label="Ses seç">🔊</button><button id="mic" class="mic" aria-label="Sesli komut">🎤</button><div id="micTxt" class="mictxt"></div>
 <div id="rapor"></div>
 <div class="sk" id="sk">
  <div class="skust"><button class="btn kucuk" id="skKapatB">Kapat</button><button class="btn kucuk ic" id="skGeri" aria-label="Geri al">↶</button><button class="btn kucuk ic" id="skIleri" aria-label="İleri al">↷</button><button class="btn kucuk" id="skOlcu">Ölç</button><button class="btn kucuk" id="skUst">Üst</button><button class="btn kucuk" id="skBirles">Birleştir</button><button class="btn kucuk" id="skGorunum">3B</button><span class="skt" id="skTxt"></span></div>
@@ -1170,110 +1158,6 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
   $('skBirles').onclick=function(){$('cizKapa').onclick();skCiz();skInsp()};
   $('skOlcu').onclick=function(){SK.labels=!SK.labels;skCiz()};
 })();
-var V={on:false,rec:null,speaking:false,ac:null,ses:(function(){try{return localStorage.getItem('armode_ses')||''}catch(x){return ''}})()};
-function vSesler(){var l=[];try{l=window.speechSynthesis.getVoices().filter(function(v){return /^tr/i.test(v.lang)})}catch(x){}
-  function sk(v){var n=v.name.toLowerCase(),c=0;if(/neural|natural|online|wavenet|google/.test(n))c+=3;if(/yelda|emel|filiz|ahmet|cem|tolga|seda/.test(n))c+=1;if(!v.localService)c+=1;return -c}
-  return l.sort(function(a,b){return sk(a)-sk(b)})}
-function vTr(t){return String(t).toLocaleLowerCase('tr').replace(/[.!?]+$/,'').trim()}
-var VN={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50,'altmış':60,'yetmiş':70,'seksen':80,'doksan':90};
-function vSayi(t){var tk=t.split(/\s+/),out=[],i=0;
-  while(i<tk.length){var w=tk[i];if(VN[w]!==undefined||w==='yüz'||w==='bin'){var tot=0,cur=0,any=false;
-      while(i<tk.length&&(VN[tk[i]]!==undefined||tk[i]==='yüz'||tk[i]==='bin'||tk[i]==='buçuk')){var x=tk[i];
-        if(x==='yüz')cur=(cur||1)*100;else if(x==='bin'){tot+=(cur||1)*1000;cur=0}else if(x==='buçuk'){cur+=0.5}else cur+=VN[x];any=true;i++}
-      out.push(String(tot+cur).replace('.',','));continue}
-    out.push(w);i++}
-  return out.join(' ')}
-function vBip(ok){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;V.ac=V.ac||new A();var o=V.ac.createOscillator(),g=V.ac.createGain();o.connect(g);g.connect(V.ac.destination);o.frequency.value=ok?880:300;g.gain.value=.15;o.start();o.stop(V.ac.currentTime+(ok?.12:.25))}catch(x){}}
-function vSoyle(m,ok){vBip(ok!==false);$('micTxt').textContent=m;$('micTxt').style.display='block';
-  try{if(window.speechSynthesis&&V.ses!=='bip'){V.speaking=true;try{V.rec&&V.rec.stop()}catch(x){}var u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';u.rate=1.05;var vl=vSesler(),vv=vl.filter(function(v){return v.name===V.ses})[0]||vl[0];if(vv)u.voice=vv;u.onend=u.onerror=function(){V.speaking=false;if(V.on)vBasla()};window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}}catch(x){V.speaking=false}}
-function vTipler(t){var r=null;t.split(/\s+/).forEach(function(w){if(r)return;if(/^kiri[sş]/.test(w))r='kiris';else if(/^kolon/.test(w))r='kolon';else if(/^kap[ıi]/.test(w))r='kapi';else if(/^pencere/.test(w))r='pencere';else if(/^diş/.test(w))r='dis';else if(/^niş/.test(w))r='nis';else if(/^boru/.test(w))r='boru'});return r}
-function vAlan(t,ty){
-  if(/derin|arkadan|öne|geri/.test(t))return 'der';
-  if(/soldan|mesafe|sol/.test(t))return 'off';
-  if(/parapet|alt\b|alttan|yerden|kot/.test(t))return ty==='pencere'?'alt':'kot';
-  if(/kalınlı|kalinli/.test(t))return 'yuk';
-  if(/yüksekli|yuksekli|boy\b/.test(t)){if(ty==='kiris'&&!/boy\s/.test(t))return 'kot';return 'yuk'}
-  if(/genişli|genisli|\ben\b|uzunlu|boyu|boy\b/.test(t))return 'gen';
-  return null}
-var VAD={gen:'genişliği',der:'derinliği',off:'soldan mesafesi',kot:'yerden yüksekliği',alt:'alt yüksekliği',yuk:'yüksekliği'};
-function vCtx(){if(P.open)return {items:P.items=P.items||[],h:function(){return P.h},setH:function(v){P.h=v},n:P.segs.length,len:function(k){var q=P.segs[k];return q?(q.mm!=null?q.mm:Math.round(Math.hypot(q.dx,q.dy)*10*(P.cmPerPx||3))):null},wallSet:function(k,mm){if(k===P.segs.length){var ds=['E','S','W','N'],pv=P.segs.length?P.segs[P.segs.length-1].dir:null,d=V.dirw||(pv?ds[(ds.indexOf(pv)+1)%4]:'E'),L=Math.max(5,Math.round(mm/(10*(P.cmPerPx||3)))),dx=d==='E'?L:d==='W'?-L:0,dy=d==='S'?L:d==='N'?-L:0;if(!P.start)P.start={x:300,y:300};pSnap();P.segs.push({dir:d,dx:dx,dy:dy,mm:mm});P.sel=P.segs.length-1;return true}var q=P.segs[k];if(!q)return false;q.mm=mm;var Lp=Math.hypot(q.dx,q.dy);if(Lp>0){var f=(mm/(10*(P.cmPerPx||3)))/Lp;q.dx=Math.round(q.dx*f);q.dy=Math.round(q.dy*f)}return true},sel:function(){return P.sel},snap:pSnap};
-  var o=oda();return {items:o.items,h:function(){return o.h},setH:function(v){o.h=v},n:nWall(o),len:function(k){return o.dirs?o.len[k]:null},wallSet:function(k,mm){if(!o.dirs||k<0||k>=o.dirs.length)return false;o.len[k]=mm;return true},sel:function(){return S.cw?S.cw-1:0},snap:function(){}}}
-function vYenile(){if($('sk').classList.contains('ac')){if(P.open)pHepsi();skCiz();skInsp()}else if(P.open)pHepsi();else render()}
-function vEkle(ty,k,C){var it={t:ty,wall:k+1},H=C.h()||2600,L=C.len(k)||3000,d={kolon:{gen:300,der:200,kot:0,yuk:H},kiris:{gen:L,off:0,der:200,kot:H-300,yuk:300},pencere:{gen:1200,alt:900,yuk:1200},kapi:{gen:900,yuk:2100}}[ty]||{};
-  TIPLER[ty].alanlar.forEach(function(a){it[a[0]]=null});it.off=0;for(var x in d)it[x]=d[x];C.snap&&C.snap();C.items.push(it);return C.items.length-1}
-function vDuvar(t){var walls=[],rest=t;
-  rest=rest.replace(/duvar(?:lar)?\s*(\d+(?:\s*(?:ve|,)\s*\d+)*)/g,function(m,g){g.split(/\D+/).forEach(function(n){if(n&&+n<=30)walls.push(+n-1)});return ' '});
-  rest=rest.replace(/(\d+(?:\s*\.?\s*(?:ve|,)\s*\d+)*)\s*\.?\s*duvar(?:lar)?(?:ı|i|u|ü)?/g,function(m,g){var ok=true,tmp=[];g.split(/\D+/).forEach(function(n){if(n){if(+n>30)ok=false;else tmp.push(+n-1)}});if(!ok)return m;tmp.forEach(function(x){walls.push(x)});return ' '});
-  var u=[];walls.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});return {walls:u,rest:rest,arasi:/aras[ıi]/.test(t)}}
-function vEksik(C){if(P.open)return '';var o=oda(),m=[];if(!o.dirs)return '';o.len.forEach(function(v,k){if(v==null)m.push(k+1)});
-  if(m.length)return 'Duvar '+m.join(' ve ')+' ölçüsü eksik.';
-  if(!o.h){V.pend='h';return 'Oda yüksekliği kaç santimetre?'}return ''}
-function vOnay(msg,fn){V.onay=fn;vSoyle(msg+' Evet ya da hayır deyin.',false)}
-function vYeniOda(){if(P.open){vSoyle('Önce çizimi kapatın',false);return}
-  S.odalar.push({ad:'Oda '+(S.odalar.length+1),dirs:['E','S','W','N'],len:[null,null,null,null],px:[100,80,100,80],h:null,t:200,th:[[null,null],[null,null],[null,null],[null,null]],items:[]});
-  S.ri=S.odalar.length-1;S.sel=null;S.cw=1;S.gorunum='plan';render();vSoyle('Yeni oda açıldı. Duvar ölçülerini söyleyin. Örneğin duvar 1 ve duvar 3, 250.')}
-function vKomut(raw){
-  var ORD={birinci:1,ikinci:2,üçüncü:3,dördüncü:4,beşinci:5,altıncı:6,yedinci:7,sekizinci:8,dokuzuncu:9,onuncu:10};
-  var t=vTr(raw).replace(/[a-zçğıöşü]+/g,function(w){return ORD[w]?String(ORD[w]):w});t=vSayi(t).replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2');
-  t=t.replace(/duvar\s*([1-9])(\d{2,3})(?!\d)/g,'duvar $1 $2');
-  var FIL={lütfen:1,şimdi:1,yap:1,yapar:1,mısın:1,misin:1,olsun:1,olarak:1,yaz:1,girer:1,gir:1,ayarla:1,et:1,bana:1,şu:1,bu:1,da:1,de:1,ki:1,hadi:1,tamamdır:1,için:1,şöyle:1,gibi:1,olacak:1,lazım:1};
-  t=t.split(/\s+/).filter(function(w){return !FIL[w]}).join(' ');
-  $('micTxt').textContent='“'+raw+'”';$('micTxt').style.display='block';
-  if(V.onay){var oy=V.onay;V.onay=null;if(/(evet|doğru|tamam|onay|aynen)/.test(t)){oy();return}if(/(hayır|yanlış|iptal|olmaz)/.test(t)){vSoyle('İptal edildi',false);return}}
-  if(/(birleştir|bitiştir|birleştirelim|oda(yı)? kapat|uçları bağla)/.test(t)){if(P.open){$('cizKapa').click();if($('sk').classList.contains('ac')){skCiz();skInsp()}V.pend='h';vSoyle('Duvarlar birleştirildi. Oda yüksekliği '+cm(P.h||2600)+' santimetre. Değiştirmek için yükseklik söyleyin, tamamsa oda oluştur deyin.')}else vSoyle('Birleştirmek için çizim ekranı açık olmalı. Çizim aç deyin',false);return}
-  if(/(çizim aç|oda çiz|çizime geç|duvar çiz)/.test(t)){yuruyus();vSoyle('Oda girişi açıldı. Yönü seçip ölçüyü yazın');return}
-  if(/(3b|üç b|üç boyut|3 boyut)/.test(t)){if(/kapat|çık/.test(t)){if($('sk').classList.contains('ac')){skKapat();vSoyle('3B kapandı')}return}if(!P.open){vSoyle('Önce çizimi açın',false);return}skAc();vSoyle('3B açıldı');return}
-  if(/(ileri al|yinele)/.test(t)){if(P.open){pRedo();vYenile();vSoyle('İleri alındı')}return}
-  if(/(yakınlaş|yaklaş|büyüt)/.test(t)){if($('sk').classList.contains('ac')){P.v3.z=Math.min(4,(P.v3.z||1)*1.3);skCiz()}else if(P.open)pZoom(1.3);vSoyle('Yakınlaştırıldı');return}
-  if(/(uzaklaş|küçült)/.test(t)){if($('sk').classList.contains('ac')){P.v3.z=Math.max(.4,(P.v3.z||1)/1.3);skCiz()}else if(P.open)pZoom(0.77);vSoyle('Uzaklaştırıldı');return}
-  if(/(üst görünüm|plan görünüm)/.test(t)){if($('sk').classList.contains('ac')){$('skUst').click()}else{S.gorunum='plan';if(!P.open)render()}vSoyle('Üst görünüm');return}
-  var an=vTr(raw).match(/oda adı\s+(.+)$/);if(an&&!P.open){oda().ad=an[1].replace(/^./,function(c){return c.toLocaleUpperCase('tr')});render();vSoyle('Oda adı '+oda().ad+' yapıldı');return}
-  if(/(yeni oda|oda aç|oda ekle|başka oda)/.test(t)&&!/duvar/.test(t)){yuruyus();vSoyle('Yeni oda. Yönü seçip ölçüyü yazın');return}
-  if(/kaydet/.test(t)){if(P.open){if($('cizBitir').disabled)vSoyle('Oda henüz kapanmadı. Duvarı birleştir deyin',false);else{$('cizBitir').click();vSoyle('Oda kaydedildi')}}else{try{kaydet()}catch(x){}vSoyle('Ölçüler kaydedildi')}return}
-  if(P.open&&/(oluştur|bitir|tamam)/.test(t)&&!/\d/.test(t)){if(!$('cizBitir').disabled){$('cizBitir').click();vSoyle('Oda oluşturuldu')}else vSoyle('Oda henüz kapanmadı',false);return}
-  if(/geri al/.test(t)){if(P.open){pUndo();vYenile();vSoyle('Geri alındı')}else vSoyle('Geri alınacak bir şey yok',false);return}
-  if(/^(sonraki|atla|ileri)$/.test(t)){if(!P.open){var k0=hzHedef();if(k0){S.sel=hzSonraki(k0);render()}}vSoyle('Sonraki ölçü');return}
-  V.dirw=/sağa/.test(t)?'E':/sola/.test(t)?'W':/(yukarı|ileri)/.test(t)?'N':/(aşağı|geri)/.test(t)?'S':null;
-  var C=vCtx(),ty=vTipler(t),D=vDuvar(t),wl=D.walls,t2=D.rest.replace(/santimetre|santim|\bcm\b/g,' ').replace(/\.(?=\s|$)/g,' ');
-  var nm=t2.match(/(\d+(?:[.,]\d+)?)\s*(metre|milimetre|mm|m)?(?=\s|$)/),val=nm?Math.round(parseFloat(nm[1].replace(',','.'))*(nm[2]==='metre'||nm[2]==='m'?1000:nm[2]?1:10)):null,bare=/^\s*\d+(?:[.,]\d+)?\s*(?:metre|milimetre|mm|m)?\s*$/.test(t2);
-  var ekle=/\b(ekle|koy|yerleştir|çiz)\b|\bvar\b|oluştur/.test(t);if(/köşe/.test(t))D.arasi=true;
-  if(ty){
-    var pairs=[],re=/([a-zçğıöşü]+)\s*(\d+(?:[.,]\d+)?)/g,m;
-    while((m=re.exec(t2))){var f=vAlan(m[1],ty);if(f)pairs.push([f,Math.round(parseFloat(m[2].replace(',','.'))*10)])}
-    if(/\bsil\b/.test(t)&&!ekle){var li=-1;C.items.forEach(function(it,i){if(it.t===ty)li=i});if(li<0){vSoyle(TIPLER[ty].ad+' yok',false);return}C.snap&&C.snap();C.items.splice(li,1);vYenile();vSoyle(TIPLER[ty].ad+' silindi');return}
-    if(!ekle&&!pairs.length&&!/\bsil\b/.test(t))ekle=true;
-    var idx=-1,k=wl.length?wl[0]:C.sel();
-    if(ekle){if(k<0||k>=C.n){vSoyle('Duvar '+(k+1)+' yok',false);return}idx=vEkle(ty,k,C)}
-    else{if(typeof SK!=='undefined'&&SK.selMeta&&SK.selMeta.ix!=null&&C.items[SK.selMeta.ix]&&C.items[SK.selMeta.ix].t===ty)idx=SK.selMeta.ix;if(idx<0)C.items.forEach(function(it,i){if(it.t===ty&&(!wl.length||it.wall===wl[0]+1))idx=i});
-      if(idx<0){vSoyle(TIPLER[ty].ad+' yok. Önce '+TIPLER[ty].ad.toLowerCase()+' ekle deyin',false);return}
-      if(!pairs.length){vSoyle('Hangi ölçü? Genişlik, yükseklik veya derinlik deyin',false);return}C.snap&&C.snap()}
-    var it2=C.items[idx],say=[];pairs.forEach(function(pr){it2[pr[0]]=pr[1];autoOlcu(it2,pr[0],C.h());say.push(VAD[pr[0]]+' '+cm(pr[1]))});
-    if(ekle&&D.arasi){var L=C.len(k)||3000;it2.off=Math.max(0,L-(it2.gen||0))}
-    if(!P.open)S.gorunum='plan';vYenile();
-    vSoyle(TIPLER[ty].ad+(ekle?' '+(wl.length>=2&&D.arasi?(wl[0]+1)+' ve '+(wl[1]+1)+'. duvar arasına eklendi':'eklendi'):'')+(say.length?(ekle?'. ':' ')+say.join(', ')+' santimetre'+(ekle?'':' yapıldı'):' ')+'.');return}
-  if(/yüksekli|yuksekli/.test(t)&&val!=null&&!wl.length&&(val>5000||val<1800)&&!V.gec){vOnay('Oda yüksekliği '+cm(val)+' santimetre mi?',function(){V.gec=true;try{vKomut(raw)}finally{V.gec=false}});return}
-  if(/yüksekli|yuksekli/.test(t)&&val!=null&&!wl.length){C.snap&&C.snap();C.setH(val);V.pend=null;vYenile();vSoyle('Oda yüksekliği '+cm(val)+' santimetre yapıldı. '+vEksik(C));return}
-  if(wl.length&&val!=null&&(val>15000||val<200)&&!V.gec){var wv=val,wls=wl.slice();vOnay('Duvar '+wls.map(function(x){return x+1}).join(' ve ')+' '+cm(wv)+' santimetre mi?',function(){V.gec=true;try{vKomut(raw)}finally{V.gec=false}});return}
-  if(wl.length&&val!=null){C.snap&&C.snap();var done=[],o2=P.open?null:oda();
-    wl.forEach(function(w){if(C.wallSet(w,val)){if(done.indexOf(w+1)<0)done.push(w+1);if(o2&&o2.dirs&&o2.dirs.length===4){var op=(w+2)%4;if(o2.len[op]==null){o2.len[op]=val;if(done.indexOf(op+1)<0)done.push(op+1)}}}});done.sort();
-    V.last=null;if(!done.length){vSoyle(P.open?'Önce duvar '+(P.segs.length+1)+' ölçüsünü söyleyin':'Duvar yok',false);return}vYenile();vSoyle((done.length>1?'Duvar '+done.join(' ve '):'Duvar '+done[0])+' '+cm(val)+' santimetre yapıldı. '+vEksik(C));return}
-  if(wl.length&&val==null){V.last={w:wl,ts:Date.now()};vSoyle('Duvar '+wl.map(function(x){return x+1}).join(' ve ')+' ölçüsü kaç santimetre?',true);return}
-  if(val!=null&&bare){
-    if(V.pend==='h'){if(P.open){P.h=val;V.pend=null;vYenile()}else{oda().h=val;V.pend=null;render()}vSoyle('Oda yüksekliği '+cm(val)+' santimetre yapıldı.');return}
-    if(V.last&&Date.now()-V.last.ts<20000){C.snap&&C.snap();var d2=[];V.last.w.forEach(function(w){if(C.wallSet(w,val))d2.push(w+1)});V.last=null;vYenile();vSoyle('Duvar '+d2.join(' ve ')+' '+cm(val)+' santimetre yapıldı. '+vEksik(C));return}
-    if(P.open){if(P.sel!=null){pSet(val);vSoyle(cm(val)+' santimetre')}else vSoyle('Önce duvar seçin',false);return}
-    var kh=hzHedef();if(kh){setv(kh,val);S.sel=hzSonraki(kh);render();vSoyle(hzEtiket(kh)+' '+cm(val)+' santimetre yapıldı')}else vSoyle('Tüm ölçüler girildi',false);return}
-  if(/\d|duvar|kiri|kolon|kap[ıi]|pencere|oda|yüksek/.test(t))vSoyle('Anlayamadım. Örnek: duvar 1 ve duvar 3, 250 santimetre',false);else{vBip(false)}}
-function vBasla(){if(!V.on||V.speaking)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){V.on=false;$('mic').classList.remove('on');toast('Bu tarayıcıda ses tanıma yok');return}
-  try{V.rec=new SR();V.rec.lang='tr-TR';V.rec.continuous=true;V.rec.interimResults=false;
-    V.rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)vKomut(e.results[i][0].transcript)}};
-    V.rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){V.on=false;$('mic').classList.remove('on');toast('Mikrofon izni gerekli')}};
-    V.rec.onend=function(){if(V.on&&!V.speaking)setTimeout(vBasla,250)};
-    V.rec.start()}catch(x){}}
-$('micSes').onclick=function(){var l=vSesler().map(function(v){return v.name}).concat(['bip']),i=l.indexOf(V.ses);i=(i+1)%l.length;V.ses=l[i];try{localStorage.setItem('armode_ses',V.ses)}catch(x){}
-  if(V.ses==='bip'){vBip(true);toast('Ses: yalnızca bip')}else{toast('Ses: '+V.ses+' ('+(i+1)+'/'+l.length+')');try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Duvar 1, 250 santimetre yapıldı');u.lang='tr-TR';u.rate=1.05;var v=vSesler().filter(function(x){return x.name===V.ses})[0];if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(x){}}};
-try{window.speechSynthesis.onvoiceschanged=function(){}}catch(x){}
-$('mic').onclick=function(){V.on=!V.on;this.classList.toggle('on',V.on);if(V.on){vBip(true);vBasla();toast('Dinliyorum. Örn: duvar 1 genişlik 250')}else{try{V.rec&&V.rec.stop()}catch(x){}$('micTxt').style.display='none'}};
 render();
 
 (function(){var c=$('ciz'),pd=$('perde'),vv=window.visualViewport;
