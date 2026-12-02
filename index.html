@@ -90,7 +90,7 @@ select{font:inherit;border:1px solid var(--cizgi);background:var(--bg);color:var
 textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:10px;padding:10px;resize:vertical}
 
 .alt-cubuk{position:fixed;left:0;right:0;bottom:0;background:var(--kart);border-top:1px solid var(--cizgi);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.alt-cubuk div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alt-cubuk div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
 .perde.ac{display:flex}
 .sayfa{background:var(--kart);width:100%;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px;max-height:85%;overflow:auto;display:flex;flex-direction:column;gap:10px}
@@ -202,8 +202,9 @@ body:has(.ciz.kb) .mic.ses{left:auto;right:17px;bottom:auto;top:calc(var(--vvh,1
 <body>
 <div class="app" id="app"></div>
 <div class="alt-cubuk"><div>
-  <button class="btn" id="bOzet">Rapor / PDF</button>
-  <button class="btn ana" id="bAktar">Kaydet / Paylaş</button>
+  <button class="btn ana" id="bKaydet">Kaydet</button>
+  <button class="btn" id="bAktar">Paylaş</button>
+  <button class="btn" id="bOzet">PDF</button>
 </div></div>
 <div class="perde" id="perde"><div class="sayfa" id="sayfa"></div></div>
 <div class="toast" id="toast"></div>
@@ -650,6 +651,7 @@ function sayfa(b,icerik,kopya){$('sayfa').innerHTML='<h3>'+b+'</h3>'+icerik+'<di
   $('kopya').onclick=function(){try{navigator.clipboard.writeText(kopya).then(function(){toast('Kopyalandı')},function(){toast('Kopyalanamadı')})}catch(x){toast('Kopyalanamadı')}}}
 $('bOzet').onclick=rapor;
 $('bAktar').onclick=paylas;
+$('bKaydet').onclick=function(){kaydet();toast('Kaydedildi'+(S.dosya?' · '+S.dosya:''))};
 $('perde').addEventListener('click',function(e){if(e.target===this)this.classList.remove('ac')});
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1800)}
 
