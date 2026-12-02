@@ -546,7 +546,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 00:55';
+var SURUM='03.12 01:05';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -836,7 +836,7 @@ function lzEtiket(){var b=$('yuLz');if(b){b.textContent=bagli?'Lazer ✓':'Lazer
 function render(){try{lzEtiket()}catch(x){}
   var o=oda(),h='';
   if(S.giris){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button></div>';
-    h+='<div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Seçili müşteri: <b>'+(S.dosya||'Adsız')+'</b></div><button class="btn ana" id="bGiris" style="margin-bottom:8px">Devam: '+(S.dosya||'Adsız')+'</button><br><button class="btn" id="bDosya">Müşteri seç / ekle</button></div>'+'<div class="kart"><h2>Hızlı başlangıç</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">'+
+    h+='<div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Seçili müşteri: <b>'+(S.dosya||'Adsız')+'</b></div><button class="btn ana" id="bGiris" style="margin-bottom:8px">Devam: '+(S.dosya||'Adsız')+'</button><br><button class="btn" id="bYuru" style="margin-bottom:8px">+ Yeni oda</button><br><button class="btn" id="bDosya">Müşteri seç / ekle</button></div>'+'<div class="kart"><h2>Hızlı başlangıç</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">'+
     '<li><b>Müşteri seç:</b> yukarıdaki "Müşteri seç / ekle" düğmesinden ad ekle ya da seç. Sonra Devam. Ölçüler ve SketchUp\'a giden dosya seçili müşteriye aittir.</li>'+
     '<li><b>+ Yeni oda:</b> duvar ölçüsünü yaz, yön okuna bas (↑ ← ↓ →, üstten görünüşe göre). Peş peşe devam et, sonunda Bitir.</li>'+
     '<li><b>Eleman ekle:</b> kiriş, kolon, pencere, kapı, tesisat ikonlarına dokun. Ölçüleri soldan veya sağdan girebilirsin.</li>'+
@@ -884,7 +884,7 @@ document.addEventListener('click',function(e){
   else if(t.dataset.sil!=null){oda().items.splice(+t.dataset.sil,1);S.sel=null}
   else if(t.id==='bBaglan'){baglan();return}
   else if(t.id==='bBenzet'){benzet();return}
-  else if(t.id==='bYuru'){yuruyus();return}
+  else if(t.id==='bYuru'){S.giris=false;yuruyus();return}
   else if(t.id==='hzAtla'){var kk=hzHedef();if(kk)S.sel=hzSonraki(kk)}
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
   else if(t.id==='bTema'){temaDegis();return}
