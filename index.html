@@ -73,6 +73,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.ana{background:var(--lazer);border-color:var(--lazer);color:#06210f;font-weight:600}
 .btn.kucuk{padding:6px 10px;font-size:13px}
 
+#skp2{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--kart);border-top:1px solid var(--cizgi);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(4,1fr);gap:6px}
+#skp2.ac{display:grid}#skp2 button{height:42px;font:600 19px var(--font-sayi);border:1px solid var(--cizgi);border-radius:10px;background:var(--bg);color:var(--yazi)}
+#skp2 button.ok{background:var(--lazer);border-color:var(--lazer);color:#06210f;font-size:15px}
 .ust h1{cursor:pointer}
 .fblok{margin-top:6px}.fsat{display:flex;gap:8px;align-items:flex-start;margin-top:6px;flex-wrap:wrap}
 .fsat img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--cizgi);cursor:zoom-in}
@@ -556,7 +559,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 02:20';
+var SURUM='03.12 02:40';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -815,7 +818,7 @@ function fotoKucult(file){return new Promise(function(ok,hata){var u=URL.createO
   im.onload=function(){var M=1000,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.6))};
   im.onerror=function(){URL.revokeObjectURL(u);hata()};im.src=u})}
 function fotoBlok(k){var d=fotoDizi(k,false);
-  return '<div class="fblok"><div class="ogebas"><b style="font-size:13px">Fotoğraf'+(d.length?' ('+d.length+')':'')+'</b><label class="btn kucuk" style="cursor:pointer">📷 Ekle<input type="file" accept="image/*" multiple data-ff="'+k+'" style="display:none"></label></div>'+
+  return '<div class="fblok"><div class="ogebas"><b style="font-size:13px">Fotoğraf'+(d.length?' ('+d.length+')':'')+'</b><span style="display:flex;gap:6px"><label class="btn kucuk" style="cursor:pointer">📷 Çek<input type="file" accept="image/*" capture="environment" data-ff="'+k+'" style="display:none"></label><label class="btn kucuk" style="cursor:pointer">🖼 Galeri<input type="file" accept="image/*" multiple data-ff="'+k+'" style="display:none"></label></span></div>'+
     d.map(function(x,i){return '<div class="fsat"><img src="'+x.d+'" data-fbuy="1" alt="Fotoğraf"><div class="fyan"><input data-fnot="'+k+'|'+i+'" placeholder="Not (ör. kiriş burada)" value="'+String(x.n||'').replace(/"/g,'&quot;')+'"><button class="btn kucuk" data-fsil="'+k+'|'+i+'">Sil</button></div></div>'}).join('')+'</div>'}
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.ff)return;var k=t.dataset.ff,fl=[].slice.call(t.files||[]);if(!fl.length)return;toast('Fotoğraf hazırlanıyor…');
   Promise.all(fl.map(fotoKucult)).then(function(L){var d=fotoDizi(k,true);L.forEach(function(u){d.push({d:u,n:''})});kaydet();duvarSayfa(S.cw);toast(L.length+' fotoğraf eklendi')}).catch(function(){toast('Fotoğraf okunamadı')})});
@@ -834,7 +837,27 @@ function duvarSayfa(n){
       TIPLER[it.t].alanlar.map(function(a){return '<div class="sl"><span class="e">'+a[1]+'</span><input inputmode="decimal" data-iv="'+i+'|'+a[0]+'" value="'+(it[a[0]]!=null?cm(it[a[0]]):'')+'"></div>'}).join('')+fotoBlok('i:'+i)+'</div>'});
   h+='<div class="dsatir" style="margin-top:10px"><button class="btn" id="dvIptal">Kapat</button><button class="btn ana" id="dvOn">Tamam, ön yüzü aç</button></div>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac');
+  [].forEach.call($('sayfa').querySelectorAll('[data-dl],[data-hk],[data-iv]'),function(i){i.setAttribute('inputmode','none')});
 }
+
+/* ---- Duvar sayfası: küçük sayı tuşları (telefon klavyesi yerine) ---- */
+(function(){var kp=document.createElement('div');kp.id='skp2';
+  kp.innerHTML=['1','2','3','⌫','4','5','6','İleri','7','8','9','.','⌄','0',',','✓'].map(function(k){return '<button type="button" data-k="'+k+'"'+(k==='İleri'||k==='✓'?' class="ok"':'')+'>'+k+'</button>'}).join('');
+  document.body.appendChild(kp);var cur=null;
+  function ok(el){return el&&el.matches&&el.matches('#sayfa [data-dl],#sayfa [data-hk],#sayfa [data-iv]')}
+  function ac(el){cur=el;el._taze=true;kp.classList.add('ac');$('sayfa').style.paddingBottom='250px';setTimeout(function(){try{el.scrollIntoView({block:'center'})}catch(x){}},50)}
+  function kapat(){cur=null;kp.classList.remove('ac');var sy=$('sayfa');if(sy)sy.style.paddingBottom=''}
+  document.addEventListener('focusin',function(e){if(ok(e.target))ac(e.target)});
+  document.addEventListener('focusout',function(e){if(ok(e.target))setTimeout(function(){if(!ok(document.activeElement))kapat()},120)});
+  kp.addEventListener('pointerdown',function(e){e.preventDefault()});
+  function liste(){return [].slice.call($('sayfa').querySelectorAll('[data-dl],[data-hk],[data-iv]'))}
+  kp.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!cur)return;var k=b.dataset.k,el=cur;
+    if(k==='⌄'){el.blur();kapat();return}
+    if(k==='⌫'){el.value=el._taze?'':el.value.slice(0,-1);el._taze=false;return}
+    if(k==='✓'||k==='İleri'){var ix=liste().indexOf(el);el.dispatchEvent(new Event('change',{bubbles:true}));
+      if(k==='İleri'){var L=liste();if(L[ix+1])L[ix+1].focus();else kapat()}else{kapat()}return}
+    var c=k===','?'.':k;if(el._taze){el.value='';el._taze=false}if(c==='.'&&el.value.indexOf('.')>=0)return;el.value+=c});
+})();
 var MV={x:0,y:0,z:1,k:''},MP={},MS=null;
 function mvSvg(){return document.querySelector('#app svg.cizim')}
 function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!==kk){MV={x:0,y:0,z:1,k:kk}}
@@ -879,7 +902,7 @@ function render(){try{lzEtiket()}catch(x){}
   h+=geriAlHtml();h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
   h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?plan(o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
      '<div class="not">Mavi pencere · turuncu kapı · dolu gri kolon/diş · kesikli kiriş · mavi noktalı niş · yeşil nokta boru</div></div>';
-  h+='<div class="kart"><h2>📷 Fotoğraflar</h2><div class="not" style="margin-bottom:8px">Duvarı seç, açılan sayfada "📷 Ekle" ile fotoğraf çek. Kiriş, kolon gibi elemanların kendi fotoğraf bölümü de aynı sayfada.</div><div class="tipler">'+Array.apply(null,{length:nWall(o)}).map(function(_,k){var c=((o.wf||{})[k+1]||[]).length+o.items.reduce(function(t,it){return t+(it.wall===k+1?(it.f||[]).length:0)},0);return '<button data-wall="'+(k+1)+'">📷 Duvar '+(k+1)+(c?' ('+c+')':'')+'</button>'}).join('')+'</div></div>';
+  h+='<div class="kart"><h2>📷 Fotoğraflar</h2><div class="not" style="margin-bottom:8px">Duvarı seç, açılan sayfada "📷 Çek" ile fotoğraf çek. Kiriş, kolon gibi elemanların kendi fotoğraf bölümü de aynı sayfada.</div><div class="tipler">'+Array.apply(null,{length:nWall(o)}).map(function(_,k){var c=((o.wf||{})[k+1]||[]).length+o.items.reduce(function(t,it){return t+(it.wall===k+1?(it.f||[]).length:0)},0);return '<button data-wall="'+(k+1)+'">📷 Duvar '+(k+1)+(c?' ('+c+')':'')+'</button>'}).join('')+'</div></div>';
   h+='<div class="kart"><h2>Tavan yüksekliği</h2><div class="alanlar">'+alanHtml({f:'h'},'Tavan yüksekliği')+'</div></div>';
   h+='<div class="kart"><h2>Kiriş · kolon · pencere · kapı</h2>';
   o.items.forEach(function(it,i){
