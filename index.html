@@ -1049,12 +1049,13 @@ async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,n:f.not||''}),
   return location.origin+location.pathname+'#o=r'+b64u(u8)}
 async function dosyaGonder(){kaydet();
   var f=DB.d[DB.a],ad=dosyaAd(f)+'.armode-olcu.json',j=dosyaJson(f),dosya;
-  var tipler=['application/json','text/plain','application/octet-stream'];
-  for(var ti=0;ti<tipler.length;ti++){
-    try{dosya=new File([j],ad,{type:tipler[ti]})}catch(x){dosya=null;continue}
+  var den=[[ad,'application/json'],[ad+'.txt','text/plain'],[ad.replace('.json','.txt'),'text/plain']],hata='';
+  for(var ti=0;ti<den.length;ti++){
+    try{dosya=new File([j],den[ti][0],{type:den[ti][1]})}catch(x){dosya=null;continue}
     if(navigator.canShare&&navigator.canShare({files:[dosya]})){
-      try{await navigator.share({files:[dosya],title:f.ad});return}catch(x){if(x&&x.name==='AbortError')return;break}}}
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Paylaşım açılmadı · dosya İndirilenler klasörüne kaydedildi')}
+      try{await navigator.share({files:[dosya],title:f.ad});return}catch(x){if(x&&x.name==='AbortError')return;hata=x&&x.name||'hata'}}
+    else hata='desteklenmiyor'}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Paylaşım açılmadı ('+hata+') · dosya indirildi')}
   catch(x){toast('Dosya paylaşımı bu ortamda çalışmıyor')}}
 async function paylas(id){
   kaydet();var f=DB.d[typeof id==='string'?id:DB.a],url;
