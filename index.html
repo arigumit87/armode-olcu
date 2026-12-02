@@ -604,7 +604,8 @@ function cizim3d(o){
       else if(it.yuk!=null)dm(k,pt(x0+nx*(d+e),y0+ny*(d+e),zb),pt(x0+nx*(d+e),y0+ny*(d+e),zt),cm(it.yuk),cl2)});
   }
   var cs=Math.cos(YK.yaw),sn=Math.sin(YK.yaw),cp=Math.cos(YK.pitch),sp=Math.sin(YK.pitch);
-  function pr(p){var X1=p[0]*cs-p[1]*sn,Y1=p[0]*sn+p[1]*cs,Z1=p[2],Y2=Y1*cp-Z1*sp,Z2=Y1*sp+Z1*cp;return {x:X1,y:-Z2,d:Y2}}
+  var RR=1;F.forEach(function(f){f.p.forEach(function(q){RR=Math.max(RR,Math.hypot(q[0],q[1],q[2]))})});var DC=RR*2.6;
+  function pr(p){var X1=p[0]*cs-p[1]*sn,Y1=p[0]*sn+p[1]*cs,Z1=p[2],Y2=Y1*cp-Z1*sp,Z2=Y1*sp+Z1*cp,f0=DC/Math.max(DC*.25,DC+Y2);return {x:X1*f0,y:-Z2*f0,d:Y2}}
   var all=[];
   F.forEach(function(f){f.q=f.p.map(pr);f.d=f.q.reduce(function(t,q){return t+q.d},0)/f.q.length;f.q.forEach(function(q){all.push(q)})});
   F.sort(function(a,b){return b.d-a.d});
