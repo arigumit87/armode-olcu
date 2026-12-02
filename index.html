@@ -770,7 +770,7 @@ function dosyaSayfa(){
   var h='<h3>Müşteriler</h3><input class="metin" id="dAd" aria-label="Müşteri adı" placeholder="Müşteri adı (ör. Yılmaz Daire 3)" value="'+(S.dosya||'').replace(/"/g,'&quot;')+'">';
   Object.keys(DB.d).sort(function(a,b){return DB.d[b].t-DB.d[a].t}).forEach(function(id){var f=DB.d[id];
     h+='<div class="dsatir"><button class="btn'+(id===DB.a?' on':'')+'" data-ac="'+id+'">'+f.ad+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
+  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div><button class="btn" id="dProg">Program linkini gönder</button>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
     '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>'+
@@ -788,6 +788,7 @@ $('sayfa').addEventListener('click',function(e){
     render();dosyaSayfa();return}
   if(t.id==='dYeni'){kaydet();var id2='f'+Date.now();DB.d[id2]=yeniDosya(id2,'Yeni müşteri');DB.a=id2;uygula();render();dosyaSayfa();var da=$('dAd');if(da){da.value='';da.focus()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
+  if(t.id==='dProg'){progGonder();return}
   if(t.id==='dBitti'){$('perde').classList.remove('ac');return}
   if(t.id==='dBagla'){var c=$('dCid').value.trim();if(!c){toast('Önce istemci kimliğini yazın');return}DRV.cid=c;try{localStorage.setItem('armode_cid',c)}catch(x){}driveGiris(true);return}
   if(t.id==='dYedekle'){yedekle();return}
@@ -803,6 +804,8 @@ $('sayfa').addEventListener('change',function(e){
 });
 
 /* ---- Kaydet / Paylaş: telefonun paylaşım menüsü (Drive, Dosyalar, WhatsApp...) ---- */
+var PROG_URL='https://arigumit87.github.io/armode-olcu/';
+async function progGonder(){if(navigator.share){try{await navigator.share({title:'ARMODE Ölçü',text:'ARMODE Ölçü programı. Linke dokunun, ana ekrana ekleyin:',url:PROG_URL});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(PROG_URL);toast('Program linki kopyalandı')}catch(x){prompt('Linki kopyalayın',PROG_URL)}}
 function b64u(buf){var b=new Uint8Array(buf),t='';for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var r=atob(t),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
 async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,n:f.not||''}),u8=new TextEncoder().encode(j);
