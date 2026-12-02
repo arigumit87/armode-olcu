@@ -474,10 +474,13 @@ function plan(o,W0,H0,fs0){
         else{var tipx=x1+nx*L,tipy=y1+ny*L,cr=nx*(uy*L)-ny*(ux*L);
           g+=ln([x1,y1],[tipx,tipy],col,1.6)+'<path d="M'+X(tipx)+' '+Y(tipy)+' A'+(L*s)+' '+(L*s)+' 0 0 '+(cr>0?1:0)+' '+X(x2)+' '+Y(y2)+'" fill="none" stroke="'+col+'" stroke-width=".9" stroke-dasharray="2.2 1.8"/>'}
       }
-      else if(it.t==='kolon'||it.t==='dis')g+=kutu(it.der||80,'fill="var(--yazi)" fill-opacity=".85" stroke="var(--yazi)" stroke-width="1"');
+      else if(it.t==='kolon'||it.t==='dis'){g+=kutu(it.der||80,'fill="var(--yazi)" fill-opacity=".85" stroke="var(--yazi)" stroke-width="1"');
+        var cd=it.der||80,lx=x2+ux*(20/s),ly=y2+uy*(20/s);
+        g+='<text x="'+X(lx+nx*cd/2)+'" y="'+(Y(ly+ny*cd/2)+2.4)+'" text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--yazi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+cm(it.gen||0)+'×'+cm(cd)+'</text>'}
       else if(it.t==='nis')g+=kutu(-(it.der||80),'fill="var(--kart)" stroke="var(--mavi)" stroke-dasharray="2 2" stroke-width="1.1"');
       else if(it.t==='kiris'){g+=kutu(it.der||250,'fill="none" stroke="var(--mavi)" stroke-dasharray="4 2.5" stroke-width="1.1"');
-        g+='<text x="'+X((x1+x2)/2+nx*(it.der||250)/2)+'" y="'+(Y((y1+y2)/2+ny*(it.der||250)/2)+2.4)+'" text-anchor="middle" style="font:700 '+(6.5*fs)+'px var(--font-sayi);fill:var(--mavi)">K</text>'}
+        var kd=it.der||250,kx=X((x1+x2)/2+nx*(kd+26/s)),ky=Y((y1+y2)/2+ny*(kd+26/s)),kst='text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--mavi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px"';
+        g+='<text x="'+kx+'" y="'+(ky-1)+'" '+kst+'>K · alt '+(it.kot!=null?cm(it.kot):'—')+'</text><text x="'+kx+'" y="'+(ky+7.5*fs)+'" '+kst+'>der '+cm(kd)+'</text>'}
       else if(it.t==='boru')g+='<circle cx="'+X(x1)+'" cy="'+Y(y1)+'" r="3.2" fill="var(--lazer)" stroke="var(--yazi)" stroke-width=".8"/>';
     });
   });
