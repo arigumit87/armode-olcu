@@ -947,15 +947,21 @@ function dosyaJson(f){return JSON.stringify({sema:1,dosya:f.ad,odalar:f.odalar,n
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 function dosyaSayfa(){
-  var h='<h3>Müşteriler</h3><input class="metin" id="dAd" aria-label="Müşteri adı" placeholder="Müşteri adı (ör. Yılmaz Daire 3)" value="'+(S.dosya||'').replace(/"/g,'&quot;')+'">';
-  Object.keys(DB.d).sort(function(a,b){return DB.d[b].t-DB.d[a].t}).forEach(function(id){var f=DB.d[id];
-    h+='<div class="dsatir"><button class="btn'+(id===DB.a?' on':'')+'" data-ac="'+id+'">'+f.ad+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dDosya">SketchUp için dosya gönder</button>';
+  var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
+  var a=DB.d[DB.a],h='<h3>Müşteriler</h3>';
+  h+='<div class="dsatir"><input class="metin" id="dAd" aria-label="Yeni müşteri adı" placeholder="Yeni müşteri adı (ör. Yılmaz Daire 3)" autocomplete="off"><button class="btn ana" id="dEkle">Ekle</button></div>';
+  h+='<div class="not">Seçili müşteri: <b>'+q(a?a.ad:'—')+'</b> · ölçüler ve SketchUp\'a gidecek dosya bu müşteriye aittir. Başka müşteriyi seçmek için adına dokunun.</div>';
+  Object.keys(DB.d).sort(function(x,y){return DB.d[y].t-DB.d[x].t}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
+    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● SEÇİLİ · ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
+  h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button><div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
     '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>'+
     '<button class="btn" id="dBitti">Kapat</button>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
+function musteriEkle(){var da=$('dAd'),ad=da?da.value.trim():'';if(!ad){toast('Önce müşteri adını yazın');if(da)da.focus();return}
+  kaydet();var id='f'+Date.now();DB.d[id]=yeniDosya(id,ad);DB.a=id;uygula();kaydet();render();dosyaSayfa();toast('Eklendi ve seçildi: '+ad)}
+$('sayfa').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dAd'){e.preventDefault();musteriEkle()}});
 $('sayfa').addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.dataset.yeni){var ty=t.dataset.yeni,it={t:ty,wall:S.cw};TIPLER[ty].alanlar.forEach(function(a){it[a[0]]=null});if(ty==='kiris')kirisBasla(it);oda().items.push(it);kaydet();duvarSayfa(S.cw);return}
@@ -966,7 +972,8 @@ $('sayfa').addEventListener('click',function(e){
   if(t.dataset.dsil){if(t.dataset.on!=='1'){t.dataset.on='1';t.textContent='Emin misin?';return}
     delete DB.d[t.dataset.dsil];if(!DB.d[DB.a]){var ks=Object.keys(DB.d);if(!ks.length){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni müşteri');ks=[id]}DB.a=ks[0];uygula()}
     render();dosyaSayfa();return}
-  if(t.id==='dYeni'){kaydet();var id2='f'+Date.now();DB.d[id2]=yeniDosya(id2,'Yeni müşteri');DB.a=id2;uygula();render();dosyaSayfa();var da=$('dAd');if(da){da.value='';da.focus()}return}
+  if(t.id==='dEkle'){musteriEkle();return}
+  if(t.dataset.dad){var ff=DB.d[t.dataset.dad],nn=prompt('Müşteri adı',ff.ad);if(nn&&nn.trim()){ff.ad=nn.trim();ff.t=Date.now();if(t.dataset.dad===DB.a)S.dosya=ff.ad;kaydet();render();dosyaSayfa()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
   if(t.id==='dProg'){progGonder();return}
   if(t.id==='dDosya'){dosyaGonder();return}
@@ -977,7 +984,6 @@ $('sayfa').addEventListener('click',function(e){
 });
 $('sayfa').addEventListener('change',function(e){
   var t=e.target;
-  if(t.id==='dAd'){S.dosya=t.value.trim()||'Yeni müşteri';kaydet();render();return}
   if(t.dataset.hk){var v3=parseFloat(String(t.value).replace(',','.'));if(!isNaN(v3)){oda().h=Math.round(v3*10);kaydet();render();duvarSayfa(S.cw)}return}
   if(t.dataset.dl){var o=oda(),n=+t.dataset.dl,v=parseFloat(String(t.value).replace(',','.'));if(isNaN(v))return;var mm=Math.round(v*10);
     if(o.dirs)o.len[n-1]=mm;else if(n%2===1)o.w=mm;else o.d=mm;kaydet();render();duvarSayfa(n);return}
