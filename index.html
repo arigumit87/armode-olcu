@@ -111,7 +111,10 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yz.ac{display:flex}
 .yzust{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .yzust b{font:700 18px var(--font-baslik);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
-.yz3t{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.yz3t{display:flex;gap:5px;align-items:flex-start;justify-content:flex-start;flex-wrap:nowrap;height:0;margin:0;padding:0 0 0 6px;position:relative;z-index:3;pointer-events:none;overflow:visible}
+.yz3t .btn{pointer-events:auto;margin-top:6px;background:color-mix(in srgb,var(--kart) 78%,transparent);backdrop-filter:blur(3px);box-shadow:0 1px 4px rgba(0,0,0,.18);padding:4px 9px;font-size:12px;height:32px}
+.yz3t .btn.ic{width:34px;padding:0}
+.yz3t .btn.ana{background:var(--grad,var(--lazer))}
 .yzseg{display:flex;border:1px solid var(--cizgi);border-radius:10px;overflow:hidden}
 .yzseg button{padding:7px 14px;border:0;background:var(--kart);color:var(--yazi);font:600 14px var(--font-baslik)}
 .yzseg button.on{background:var(--lazer);color:#fff}
