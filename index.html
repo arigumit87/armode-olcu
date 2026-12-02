@@ -406,6 +406,9 @@ function yuruyus(ei){
     if(isNaN(v)||v<=0)return;
     W.push({mm:Math.round(v*10),dir:yon});
     yon=ADIM[(ADIM.indexOf(yon)+1)%4];
+    /* Diş kuralı: uzun duvar, kısa adım, geri dönen kısa duvar (ör. 350, 50, 40) → sıradaki yön tersine (180°) dönmez, adımın yönünde devam eder */
+    (function(){var n=W.length;if(n<3)return;var a=W[n-3],m=W[n-2],c=W[n-1],OP={E:'W',W:'E',N:'S',S:'N'};
+      if(OP[a.dir]===c.dir&&m.mm<a.mm/2&&c.mm<a.mm)yon=m.dir})();
     $('yuIn').value='';ciz();$('yuIn').focus()}
   var HF=false,HR=false;
   $('yuH').addEventListener('focus',function(){HF=true;HR=true});
