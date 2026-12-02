@@ -559,7 +559,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 03:10';
+var SURUM='03.12 03:25';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -849,7 +849,9 @@ function duvarSayfa(n){
   var sonDok=0;document.addEventListener('pointerdown',function(){sonDok=Date.now()},true);
   function ac(el){cur=el;el._taze=true;kp.classList.add('ac');if(ana(el))document.body.style.paddingBottom='260px';else $('sayfa').style.paddingBottom='250px';setTimeout(function(){try{var r=el.getBoundingClientRect();if(r.bottom>innerHeight-270)el.scrollIntoView({block:'center'})}catch(x){}},350)}
   function kapat(){cur=null;kp.classList.remove('ac');document.body.style.paddingBottom='';var sy=$('sayfa');if(sy)sy.style.paddingBottom=''}
-  var sonOdak=0;document.addEventListener('focusin',function(e){if(ok(e.target)&&(kp.classList.contains('ac')||Date.now()-sonDok<800)){sonOdak=Date.now();ac(e.target)}});
+  var sonOdak=0;document.addEventListener('focusin',function(e){var el=e.target;if(!ok(el))return;
+    if(kp.classList.contains('ac')){sonOdak=Date.now();ac(el);return}
+    if(Date.now()-sonDok<800){sonOdak=Date.now();setTimeout(function(){if(document.activeElement===el)ac(el)},450)}});
   document.addEventListener('click',function(e){if(Date.now()-sonOdak<700&&e.target.closest&&e.target.closest('.fblok')){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('focusout',function(e){if(ok(e.target))setTimeout(function(){if(!ok(document.activeElement))kapat()},120)});
   kp.addEventListener('pointerdown',function(e){e.preventDefault()});
