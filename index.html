@@ -556,7 +556,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 02:00';
+var SURUM='03.12 02:10';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -937,7 +937,7 @@ function ozet(){var s='Dosya: '+S.dosya+'\n';
 function sayfa(b,icerik,kopya){$('sayfa').innerHTML='<h3>'+b+'</h3>'+icerik+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="kapat">Kapat</button><button class="btn ana" id="kopya">Kopyala</button></div>';
   $('perde').classList.add('ac');$('kapat').onclick=function(){$('perde').classList.remove('ac')};
   $('kopya').onclick=function(){try{navigator.clipboard.writeText(kopya).then(function(){toast('Kopyalandı')},function(){toast('Kopyalanamadı')})}catch(x){toast('Kopyalanamadı')}}}
-$('bOzet').onclick=rapor;
+$('bOzet').onclick=function(){var var_=false;try{S.odalar.forEach(function(o){if(Object.keys(o.wf||{}).some(function(w){return (o.wf[w]||[]).length})||o.items.some(function(it){return (it.f||[]).length}))var_=true})}catch(x){}rapor(var_?confirm('Fotoğraflar da PDF\'e basılsın mı?\n\nTamam = fotoğraflı, İptal = fotoğrafsız'):false)};
 $('bAktar').onclick=paylas;
 $('bKaydet').onclick=function(){kaydet();toast('Kaydedildi'+(S.dosya?' · '+S.dosya:''))};
 $('perde').addEventListener('click',function(e){if(e.target===this)this.classList.remove('ac')});
@@ -1134,7 +1134,7 @@ async function gelenAc(){var h=location.hash;if(h.indexOf('#o=')!==0)return;
   catch(x){toast('Paylaşılan link açılamadı')}}
 
 /* ---- Rapor / PDF: yazdır menüsünden PDF olarak kaydedilir ---- */
-function rapor(){
+function rapor(foto){
   var f=DB.d[DB.a],ri=S.ri,cw=S.cw,h='<h1>'+f.ad+'</h1><div>'+tarih(Date.now())+'</div>';
   S.odalar.forEach(function(o,i){
     S.ri=i;h+='<h2>'+o.ad+'</h2>';
@@ -1147,7 +1147,7 @@ function rapor(){
     o.items.forEach(function(it){h+='<div>• '+TIPLER[it.t].ad+' (duvar '+it.wall+'): '+TIPLER[it.t].alanlar.map(function(a){return a[1]+' '+(it[a[0]]!=null?cm(it[a[0]]):'—')}).join(', ')+(it.not?' — '+it.not:'')+'</div>'});
     var rf='';Object.keys(o.wf||{}).forEach(function(w){(o.wf[w]||[]).forEach(function(x){rf+='<figure><img src="'+x.d+'"><figcaption>Duvar '+w+(x.n?' · '+String(x.n).replace(/</g,'&lt;'):'')+'</figcaption></figure>'})});
     o.items.forEach(function(it){(it.f||[]).forEach(function(x){rf+='<figure><img src="'+x.d+'"><figcaption>'+TIPLER[it.t].ad+' (duvar '+it.wall+')'+(x.n?' · '+String(x.n).replace(/</g,'&lt;'):'')+'</figcaption></figure>'})});
-    if(rf)h+='<div class="rfoto">'+rf+'</div>'});
+    if(rf&&foto)h+='<div class="rfoto">'+rf+'</div>'});
   S.ri=ri;S.cw=cw;
   if(S.not)h+='<h2>Notlar</h2><div>'+S.not.replace(/</g,'&lt;')+'</div>';
   $('rapor').innerHTML=h;
