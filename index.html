@@ -446,7 +446,7 @@ function yuruyus(ei){
   $('yzAlan').addEventListener('pointerup',function(e){if(e.pointerType!=='touch'||LM||!LD||Math.hypot(e.clientX-LD.x,e.clientY-LD.y)>10)return;var n=Date.now();
     if(LTP&&n-LTP.t<350&&Math.hypot(e.clientX-LTP.x,e.clientY-LTP.y)<25){LTP=null;dbl3(e);return}LTP={t:n,x:e.clientX,y:e.clientY}});
   $('yzAlan').addEventListener('pointerup',function(e){if(!dn)return;var mv=Math.hypot(e.clientX-dn.x,e.clientY-dn.y);dn=null;if(mv>8)return;
-    var h=e.target.closest&&e.target.closest('[data-it],[data-ii],[data-wall],[data-wi]');if(!h)return;
+    var h=e.target.closest&&e.target.closest('[data-it],[data-ii],[data-wall],[data-wi]');if(!h){if(!M&&!D3F&&(selW||WE!=null)){selW=0;WE=null;ciz()}return}
     var ii=h.dataset.it!=null?h.dataset.it:h.dataset.ii;
     if(ii!=null&&IT[+ii]){var xi=+ii;M={t:IT[xi].t,wall:IT[xi].wall,edit:xi,f:null,it:IT[xi]};selW=IT[xi].wall;ciz();return}
     var w=+(h.dataset.wall||h.dataset.wi);if(!w||(M&&M.edit!=null))return;
@@ -1069,7 +1069,7 @@ function rapor(){
     S.ri=i;h+='<h2>'+o.ad+'</h2>';
     var P=poly(o);
     if(P){h+='<div>'+(o.dirs?o.dirs.map(function(d,k){return 'Duvar '+(k+1)+': '+cm(edgeLen(o,k+1))}).join(' · '):'Duvar 1: '+cm(o.w)+' · Duvar 2: '+cm(o.d))+' cm'+(o.h?' · Yükseklik: '+cm(o.h)+' cm':'')+'</div>'}
-    h+='<div class="cizler"><div>'+plan(o)+'</div>';
+    S.cw=0;h+='<div class="cizler"><div>'+plan(o)+'</div>';
     var duv={};o.items.forEach(function(it){duv[it.wall]=1});
     Object.keys(duv).slice(0,3).forEach(function(w){S.cw=+w;h+='<div><div>Duvar '+w+' cephesi</div>'+cephe(o)+'</div>'});
     h+='</div>';
