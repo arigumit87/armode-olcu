@@ -465,6 +465,8 @@ function plan(o,W0,H0,fs0){
       function Q(arr){return arr.map(function(q){return X(q[0])+','+Y(q[1])}).join(' ')}
       function ln(p,q,col,sw,da){return '<line x1="'+X(p[0])+'" y1="'+Y(p[1])+'" x2="'+X(q[0])+'" y2="'+Y(q[1])+'" stroke="'+col+'" stroke-width="'+sw+'"'+(da?' stroke-dasharray="'+da+'"':'')+'/>'}
       function kutu(d2,st){return '<polygon points="'+Q([[x1,y1],[x2,y2],[x2+nx*d2,y2+ny*d2],[x1+nx*d2,y1+ny*d2]])+'" '+st+'/>'}
+      function dimp(ax,ay,bx,by,txt,sx,sy){var X1=X(ax),Y1=Y(ay),X2=X(bx),Y2=Y(by),dx3=X2-X1,dy3=Y2-Y1,ln3=Math.hypot(dx3,dy3)||1,px=-dy3/ln3*3,py=dx3/ln3*3,ang=Math.atan2(dy3,dx3)*180/Math.PI;if(ang>90||ang<=-90)ang+=180;
+        return '<g stroke="var(--yazi)" stroke-width=".8"><line x1="'+X1+'" y1="'+Y1+'" x2="'+X2+'" y2="'+Y2+'"/><line x1="'+(X1-px)+'" y1="'+(Y1-py)+'" x2="'+(X1+px)+'" y2="'+(Y1+py)+'"/><line x1="'+(X2-px)+'" y1="'+(Y2-py)+'" x2="'+(X2+px)+'" y2="'+(Y2+py)+'"/></g><text transform="translate('+((X1+X2)/2+sx*6*fs)+' '+((Y1+Y2)/2+sy*6*fs+2)+') rotate('+ang+')" text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--yazi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+txt+'</text>'}
       if(it.t==='pencere'||it.t==='kapi'){
         if(!L)return;
         var col=it.t==='pencere'?'var(--mavi)':'var(--uyari)';
@@ -475,18 +477,18 @@ function plan(o,W0,H0,fs0){
           g+=ln([x1,y1],[tipx,tipy],col,1.6)+'<path d="M'+X(tipx)+' '+Y(tipy)+' A'+(L*s)+' '+(L*s)+' 0 0 '+(cr>0?1:0)+' '+X(x2)+' '+Y(y2)+'" fill="none" stroke="'+col+'" stroke-width=".9" stroke-dasharray="2.2 1.8"/>'}
       }
       else if(it.t==='kolon'||it.t==='dis'){g+=kutu(it.der||80,'fill="var(--yazi)" fill-opacity=".85" stroke="var(--yazi)" stroke-width="1"');
-        var cd=it.der||80,lx=x2+ux*(20/s),ly=y2+uy*(20/s);
-        g+='<text x="'+X(lx+nx*cd/2)+'" y="'+(Y(ly+ny*cd/2)+2.4)+'" text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--yazi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+cm(it.gen||0)+'×'+cm(cd)+'</text>'}
+        var cd=it.der||80,e1=cd+11/s,su=(off+L/2<w.L/2)?1:-1,bx0=(su>0?x2:x1)+ux*su*11/s,by0=(su>0?y2:y1)+uy*su*11/s;
+        g+=dimp(x1+nx*e1,y1+ny*e1,x2+nx*e1,y2+ny*e1,cm(it.gen||0),nx,ny)+dimp(bx0,by0,bx0+nx*cd,by0+ny*cd,cm(cd),ux*su,uy*su)}
       else if(it.t==='nis')g+=kutu(-(it.der||80),'fill="var(--kart)" stroke="var(--mavi)" stroke-dasharray="2 2" stroke-width="1.1"');
       else if(it.t==='kiris'){g+=kutu(it.der||250,'fill="none" stroke="var(--mavi)" stroke-dasharray="4 2.5" stroke-width="1.1"');
-        var kd=it.der||250,kx=X((x1+x2)/2+nx*(kd+26/s)),ky=Y((y1+y2)/2+ny*(kd+26/s)),kst='text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--mavi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px"';
-        g+='<text x="'+kx+'" y="'+(ky-1)+'" '+kst+'>K · alt '+(it.kot!=null?cm(it.kot):'—')+'</text><text x="'+kx+'" y="'+(ky+7.5*fs)+'" '+kst+'>der '+cm(kd)+'</text>'}
+        var kd=it.der||250,su2=(off+L/2<w.L/2)?1:-1,bx1=(su2>0?x2:x1)+ux*su2*11/s,by1=(su2>0?y2:y1)+uy*su2*11/s,lt=.22,lx2=x1+ux*L*lt+nx*(kd+13/s),ly2=y1+uy*L*lt+ny*(kd+13/s),ang2=Math.atan2(uy,ux)*180/Math.PI;if(ang2>90||ang2<=-90)ang2+=180;
+        g+=dimp(bx1,by1,bx1+nx*kd,by1+ny*kd,cm(kd),ux*su2,uy*su2)+'<text transform="translate('+X(lx2)+' '+(Y(ly2)+2)+') rotate('+ang2+')" text-anchor="middle" style="font:700 '+(6.3*fs)+'px var(--font-sayi);fill:var(--mavi);paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">K · alt '+(it.kot!=null?cm(it.kot):'—')+'</text>'}
       else if(it.t==='boru')g+='<circle cx="'+X(x1)+'" cy="'+Y(y1)+'" r="3.2" fill="var(--lazer)" stroke="var(--yazi)" stroke-width=".8"/>';
     });
   });
   g+=ga+gd+gt+gi;
   if(!acik)g+='<text x="'+X(minx+bw/2)+'" y="'+(Y(miny+bh/2)-1)+'" text-anchor="middle" style="font:700 '+(9*fs)+'px var(--font-sayi);fill:var(--yazi)">'+(alan>=0.05?alan.toFixed(2).replace('.',',')+' m²':'')+'</text>';
-  if(o.h&&!(fs0>1))g+='<text x="'+X(minx+bw/2)+'" y="'+(Y(miny+bh/2)+9)+'" text-anchor="middle" style="font:600 '+(7.5*fs)+'px var(--font-sayi);fill:var(--soluk)">h '+cm(o.h)+'</text>';
+  if(o.h&&!(fs0>1))g+='<text x="'+(W-6)+'" y="'+(H-6)+'" text-anchor="end" style="font:600 '+(6.5*fs)+'px var(--font-sayi);fill:var(--soluk)">h '+cm(o.h)+'</text>';
   g+='<text x="6" y="'+(H-6)+'" style="font:600 '+(6.5*fs)+'px var(--font-sayi);fill:var(--soluk)">PLAN · ölçüler cm</text>';
   PLT={s:s,ox:ox,oy:oy,W:W,H:H,fs:fs,P:P};
   return '<svg class="cizim" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Oda planı">'+g+'</svg>'}
