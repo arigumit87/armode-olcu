@@ -993,7 +993,7 @@ function dosyaSayfa(){
   h+='<div class="not">Seçili müşteri: <b>'+q(a?a.ad:'—')+'</b> · ölçüler ve SketchUp\'a gidecek dosya bu müşteriye aittir. Başka müşteriyi seçmek için adına dokunun.</div>';
   h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button>';
   Object.keys(DB.d).sort(function(x,y){return DB.d[y].t-DB.d[x].t}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
-    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● SEÇİLİ · ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button><button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
+    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● SEÇİLİ · ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button><button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
   h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
@@ -1017,6 +1017,7 @@ $('sayfa').addEventListener('click',function(e){
     delete DB.d[t.dataset.dsil];if(!DB.d[DB.a]){var ks=Object.keys(DB.d);if(!ks.length){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni müşteri');ks=[id]}DB.a=ks[0];uygula()}
     render();dosyaSayfa();return}
   if(t.id==='dEkle'){musteriEkle();return}
+  if(t.id==='dAc'){$('perde').classList.remove('ac');render();return}
   if(t.dataset.dgon){paylas(t.dataset.dgon);return}
   if(t.dataset.dad){var ff=DB.d[t.dataset.dad],nn=prompt('Müşteri adı',ff.ad);if(nn&&nn.trim()){ff.ad=nn.trim();ff.t=Date.now();if(t.dataset.dad===DB.a)S.dosya=ff.ad;kaydet();render();dosyaSayfa()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
