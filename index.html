@@ -531,7 +531,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='02.12 23:35';
+var SURUM='02.12 23:45';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -758,9 +758,9 @@ function cizim3d(o){
   F.sort(function(a,b){return b.d-a.d});
   var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
   all.forEach(function(q){mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y)});
-  var W=300,Hh=230,pad=14,sc=Math.min((W-2*pad)/((mxx-mnx)||1),(Hh-2*pad)/((mxy-mny)||1));
+  var W=300,Hh=230,pad=14,pT=30,pB=12,sc=Math.min((W-2*pad)/((mxx-mnx)||1),(Hh-pT-pB)/((mxy-mny)||1));
   function TX(v){return pad+(v-mnx)*sc+((W-2*pad)-(mxx-mnx)*sc)/2}
-  function TY(v){return pad+(v-mny)*sc+((Hh-2*pad)-(mxy-mny)*sc)/2}
+  function TY(v){return pT+(v-mny)*sc+((Hh-pT-pB)-(mxy-mny)*sc)/2}
   var g='';
   F.forEach(function(f){g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="'+f.c+'" fill-opacity="'+f.op+'" '+(f.ns?'stroke="none" shape-rendering="crispEdges"':'stroke="var(--yazi)" stroke-opacity=".35" stroke-width=".6"')+' stroke-linejoin="round"'+(f.ii!=null?' data-ii="'+f.ii+'"':f.wi!=null?' data-wi="'+f.wi+'"':'')+'/>'});
   F.forEach(function(f){if(f.ii!=null)g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="12" stroke-linejoin="round" data-ii="'+f.ii+'"/>'});
