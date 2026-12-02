@@ -774,7 +774,7 @@ function dosyaSayfa(){
   var h='<h3>Müşteriler</h3><input class="metin" id="dAd" aria-label="Müşteri adı" placeholder="Müşteri adı (ör. Yılmaz Daire 3)" value="'+(S.dosya||'').replace(/"/g,'&quot;')+'">';
   Object.keys(DB.d).sort(function(a,b){return DB.d[b].t-DB.d[a].t}).forEach(function(id){var f=DB.d[id];
     h+='<div class="dsatir"><button class="btn'+(id===DB.a?' on':'')+'" data-ac="'+id+'">'+f.ad+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div><button class="btn" id="dProg">Program linkini gönder</button>';
+  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dDosya">SketchUp için dosya gönder</button>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
     '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>'+
@@ -793,6 +793,7 @@ $('sayfa').addEventListener('click',function(e){
   if(t.id==='dYeni'){kaydet();var id2='f'+Date.now();DB.d[id2]=yeniDosya(id2,'Yeni müşteri');DB.a=id2;uygula();render();dosyaSayfa();var da=$('dAd');if(da){da.value='';da.focus()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
   if(t.id==='dProg'){progGonder();return}
+  if(t.id==='dDosya'){dosyaGonder();return}
   if(t.id==='dBitti'){$('perde').classList.remove('ac');return}
   if(t.id==='dBagla'){var c=$('dCid').value.trim();if(!c){toast('Önce istemci kimliğini yazın');return}DRV.cid=c;try{localStorage.setItem('armode_cid',c)}catch(x){}driveGiris(true);return}
   if(t.id==='dYedekle'){yedekle();return}
@@ -815,6 +816,13 @@ function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='
 async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,n:f.not||''}),u8=new TextEncoder().encode(j);
   if(window.CompressionStream){var cs=new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip')));return location.origin+location.pathname+'#o=g'+b64u(await cs.arrayBuffer())}
   return location.origin+location.pathname+'#o=r'+b64u(u8)}
+async function dosyaGonder(){kaydet();
+  var f=DB.d[DB.a],ad=dosyaAd(f)+'.armode-olcu.json',j=dosyaJson(f),dosya;
+  try{dosya=new File([j],ad,{type:'application/json'})}catch(x){dosya=null}
+  if(dosya&&navigator.canShare&&navigator.canShare({files:[dosya]})){
+    try{await navigator.share({files:[dosya],title:f.ad});return}catch(x){if(x&&x.name==='AbortError')return}}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Dosya indirildi')}
+  catch(x){toast('Dosya paylaşımı bu ortamda çalışmıyor')}}
 async function paylas(){
   kaydet();var f=DB.d[DB.a],url;
   try{url=await linkYap(f)}catch(x){toast('Link hazırlanamadı');return}
