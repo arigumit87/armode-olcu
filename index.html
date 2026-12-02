@@ -291,7 +291,7 @@ var TIPLER={
 };
 var NOKTA={kademe:['#7c3aed','↕'],priz:['#e0a040','P'],anahtar:['#e0a040','A'],evye:['#2563a8','S'],pano:['#475569','E'],kombi:['#c2410c','K'],boru:['#12a150','']};
 var ODA_ALAN=[['w','Duvar 1 (üst)'],['d','Duvar 2 (yan)'],['h','Yükseklik']];
-var S={ri:0,sel:null,gorunum:'plan',cw:1,not:'Priz ve gider noktası pencere tarafında. Tavan kirişi duvar 2 boyunca.',
+var S={giris:location.hash.indexOf('#o=')!==0,ri:0,sel:null,gorunum:'plan',cw:1,not:'Priz ve gider noktası pencere tarafında. Tavan kirişi duvar 2 boyunca.',
  dosya:'Daire 3 · Yılmaz',
  odalar:[
   {ad:'Mutfak',w:3600,d:2800,h:2600,items:[
@@ -532,7 +532,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 00:05';
+var SURUM='03.12 00:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -821,14 +821,15 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
 function lzEtiket(){var b=$('yuLz');if(b){b.textContent=bagli?'Lazer ✓':'Lazer';b.classList.toggle('on',bagli)}}
 function render(){try{lzEtiket()}catch(x){}
   var o=oda(),h='';
-  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>'+
-    '<div class="kart"><h2>Hoş geldin · hızlı başlangıç</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">'+
-    '<li><b>Müşteri seç:</b> sağ üstteki müşteri kutusundan ad ekle ya da seç. Ölçüler ve SketchUp\'a giden dosya seçili müşteriye aittir.</li>'+
+  if(S.giris){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button></div>';
+    h+='<div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Seçili müşteri: <b>'+(S.dosya||'Adsız')+'</b></div><button class="btn ana" id="bGiris" style="margin-bottom:8px">Devam: '+(S.dosya||'Adsız')+'</button><br><button class="btn" id="bDosya">Müşteri seç / ekle</button></div>'+'<div class="kart"><h2>Hoş geldin · hızlı başlangıç</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">'+
+    '<li><b>Müşteri seç:</b> yukarıdaki "Müşteri seç / ekle" düğmesinden ad ekle ya da seç. Sonra Devam. Ölçüler ve SketchUp\'a giden dosya seçili müşteriye aittir.</li>'+
     '<li><b>+ Yeni oda:</b> duvar ölçüsünü yaz, yön okuna bas (↑ ← ↓ →, üstten görünüşe göre). Peş peşe devam et, sonunda Bitir.</li>'+
     '<li><b>Eleman ekle:</b> kiriş, kolon, pencere, kapı, tesisat ikonlarına dokun. Ölçüleri soldan veya sağdan girebilirsin.</li>'+
     '<li><b>Düzelt:</b> çizimde duvara ya da elemana dokunup ölçüyü değiştir. Oda adı için sekmeye basılı tut.</li>'+
     '<li><b>Gönder:</b> alttan Kaydet, Paylaş veya PDF. Paylaştığın dosyayı SketchUp\'ta ARMODE paneli "Ölçüyü içe aktar" ile açarsın.</li></ol>'+
     '<div class="not" style="margin-top:8px">İpucu: lazer metre varsa üstten Bluetooth ile bağla, ölçü seçili alana kendiliğinden düşer. Tavan yüksekliği varsayılan 260 cm.</div></div>';$('app').innerHTML=h;return}
+  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
   if(S.cw>nWall(o))S.cw=1;
   h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
   h+='<div class="lazer'+(bagli?' bagli':'')+'"><span class="nokta"></span><div class="grow"><div class="ad">'+(bagli?'Bosch GLM 50-27 CG':'Lazer bağlı değil')+'</div><div class="alt">'+(bagli?'Ölçü alınca seçili alana düşer':'Bluetooth ile bağlanın')+(BLE.hata?'<br><span style="color:var(--uyari)">'+BLE.hata+'</span>':'')+'</div></div>'+
@@ -859,7 +860,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#ciz'))return;
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl){duvarSayfa(+wl.getAttribute('data-wall'));return}
-  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bGiris,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
@@ -873,6 +874,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='hzAtla'){var kk=hzHedef();if(kk)S.sel=hzSonraki(kk)}
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
   else if(t.id==='bTema'){temaDegis();return}
+  else if(t.id==='bGiris'){S.giris=false}
   else if(t.id==='bDosya'){dosyaSayfa();return}
   else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
   render()});
