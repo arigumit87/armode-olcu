@@ -321,7 +321,7 @@ function yuruyus(ei){
       if(!bE)hizalar().forEach(function(h){var tx=X(h.q.x),ty=Y(h.q.y),ax=v[0]!==0?tx:ex,ay=v[0]!==0?ey:ty;
         ov+='<line x1="'+tx+'" y1="'+ty+'" x2="'+(v[0]!==0?tx:ex)+'" y2="'+(v[0]!==0?ey:ty)+'" stroke="#2f6fd0" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><line x1="'+ex+'" y1="'+ey+'" x2="'+ax+'" y2="'+ay+'" stroke="#2f6fd0" stroke-width="1.6"/><circle cx="'+ax+'" cy="'+ay+'" r="4" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/><text x="'+((ex+ax)/2)+'" y="'+((ey+ay)/2-5)+'" text-anchor="middle" style="font:700 11px var(--font-sayi);fill:#2f6fd0;paint-order:stroke;stroke:#f7f5ee;stroke-width:3px">'+cm(h.d)+'</text>'});
       if(!bE)ov+='<line x1="'+ex+'" y1="'+ey+'" x2="'+(ex+v[0]*52)+'" y2="'+(ey+v[1]*52)+'" stroke="#2a8a4a" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><circle cx="'+(ex+v[0]*52)+'" cy="'+(ey+v[1]*52)+'" r="5" fill="#2a8a4a"/><circle cx="'+X(0)+'" cy="'+Y(0)+'" r="6" fill="#2a8a4a" stroke="#fff" stroke-width="1.5"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="#d05a3a" stroke="#fff" stroke-width="1.5"/>';
-      al.innerHTML=sv.replace(/<\/svg>$/,'<g pointer-events="none">'+ov+'</g></svg>');var sv2=al.querySelector('svg');sv2.style.width='100%';sv2.style.height='100%'}
+      al.innerHTML=sv.replace(/<\/svg>$/,'<g pointer-events="none">'+ov+'</g></svg>');var sv2=al.querySelector('svg');sv2.style.width='100%';sv2.style.height='100%';panUygula()}
     else{D3O=oda2();D3O.selw=M?M.wall:selW;if(D3O.acik&&!bit)D3O.ghost=yon;al.innerHTML=cizim3d(D3O);var s3=al.querySelector('svg'),nt=al.querySelector('.not');if(nt)nt.remove();if(s3){s3.style.width='100%';s3.style.height='100%'}}
     var edC='';if(M&&M.edit!=null){var ei2=IT[M.edit];var LL=W[ei2.wall-1]?W[ei2.wall-1].mm:0,ex2=(ei2.t!=='kiris'&&ALAN[ei2.t].indexOf('off')>=0&&ei2.gen!=null)?'<button class="sekme'+(M.f==='sag'?' on':'')+'" data-f="sag">Sağdan '+cm(Math.max(0,LL-(ei2.off||0)-ei2.gen))+'</button>':'';
       edC=TIPLER[ei2.t].alanlar.map(function(a){return '<button class="sekme'+(M.f===a[0]?' on':'')+'" data-f="'+a[0]+'">'+a[1].split(' (')[0]+' '+(ei2[a[0]]!=null?cm(ei2[a[0]]):'—')+'</button>'}).join('')+ex2+'<button class="sekme" data-bit="1">Bitti</button><button class="sekme" data-sil="1">Sil</button>'}
@@ -350,8 +350,12 @@ function yuruyus(ei){
   $('yuIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ekle()}});
   document.querySelectorAll('.yuOk[data-d]').forEach(function(b){b.onclick=function(){if(WE!=null&&!M)W[WE].dir=b.dataset.d;else yon=b.dataset.d;ciz();$('yuIn').focus()}});
   document.querySelectorAll('.yzseg button').forEach(function(b){b.onclick=function(){gor=b.dataset.g;ciz()}});
-  var dn=null;
-  $('yzAlan').addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY}});
+  var dn=null,PAN={x:0,y:0},pn=null;
+  function panUygula(){var sv=$('yzAlan').querySelector('svg.cizim');if(!sv||gor!=='plan')return;var vb=sv.viewBox.baseVal;sv.setAttribute('viewBox',(-PAN.x)+' '+(-PAN.y)+' '+vb.width+' '+vb.height)}
+  $('yzAlan').addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY};pn={x:e.clientX,y:e.clientY,px:PAN.x,py:PAN.y}});
+  $('yzAlan').addEventListener('pointermove',function(e){if(!pn||gor!=='plan')return;var r=$('yzAlan').getBoundingClientRect(),sv=$('yzAlan').querySelector('svg.cizim');if(!sv)return;var k=sv.viewBox.baseVal.width/r.width;if(Math.hypot(e.clientX-pn.x,e.clientY-pn.y)<6&&!pn.go)return;pn.go=1;PAN.x=pn.px+(e.clientX-pn.x)*k;PAN.y=pn.py+(e.clientY-pn.y)*k;panUygula()});
+  $('yzAlan').addEventListener('pointerup',function(){var g=pn&&pn.go;pn=null;if(g)dn=null});
+  $('yzAlan').addEventListener('dblclick',function(){PAN.x=0;PAN.y=0;panUygula()});
   $('yzAlan').addEventListener('pointerup',function(e){if(!dn)return;var mv=Math.hypot(e.clientX-dn.x,e.clientY-dn.y);dn=null;if(mv>8)return;
     var h=e.target.closest&&e.target.closest('[data-it],[data-ii],[data-wall],[data-wi]');if(!h)return;
     var ii=h.dataset.it!=null?h.dataset.it:h.dataset.ii;
@@ -424,13 +428,13 @@ function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,
 function plan(o,W0,H0,fs0){
   var P=poly(o);
   if(!P)return '<div class="not" style="padding:24px 0;text-align:center">Duvar 1 ve Duvar 2 ölçüsünü girince plan çizilir.</div>';
-  var W=W0||320,H=H0||230,fs=fs0||1,m=46,n=P.length,acik=!!o.acik,nw=acik?n-1:n,minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  var W=W0||320,H=H0||230,fs=fs0||1,m=Math.round(46*Math.max(1,fs0>1?1.35:1)),n=P.length,acik=!!o.acik,nw=acik?n-1:n,minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
   P.forEach(function(q){minx=Math.min(minx,q.x);maxx=Math.max(maxx,q.x);miny=Math.min(miny,q.y);maxy=Math.max(maxy,q.y)});
   var bw=maxx-minx||1,bh=maxy-miny||1,s=Math.min((W-2*m)/bw,(H-2*m)/bh),ox=(W-bw*s)/2-minx*s,oy=(H-bh*s)/2-miny*s;
   function X(v){return ox+v*s}
   function Y(v){return oy+v*s}
   var ar=0;P.forEach(function(q,k){var r=P[(k+1)%n];ar+=q.x*r.y-r.x*q.y});var sg=acik?1:(ar>=0?1:-1),alan=Math.abs(ar)/2/1e6;
-  var t=Math.max(100,Math.min(150,Math.max(bw,bh)/6));
+  var t=Math.max(40,Math.min(150,Math.max(bw,bh)/6,(6*fs)/s));
   /* duvar doğruları: a,b,birim u, iç normal n */
   var D=P.slice(0,nw).map(function(a,k){var b=P[(k+1)%n],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;return {a:a,b:b,L:L,ux:ux,uy:uy,nx:-uy*sg,ny:ux*sg}});
   function kes(p1,u1,p2,u2){var c=u1[0]*u2[1]-u1[1]*u2[0];if(Math.abs(c)<1e-6)return null;var tt=((p2[0]-p1[0])*u2[1]-(p2[1]-p1[1])*u2[0])/c;return [p1[0]+u1[0]*tt,p1[1]+u1[1]*tt]}
@@ -438,9 +442,9 @@ function plan(o,W0,H0,fs0){
   function dis(d){return P.map(function(q,i){var pw=D[(i-1+n)%n],w=D[i%nw],m2=(acik&&(i===0||i===n-1))?null:kes(ofs((i-1+n)%n,d),[pw.ux,pw.uy],ofs(i,d),[w.ux,w.uy]);if(acik&&i===0)return [q.x-w.nx*d,q.y-w.ny*d];if(acik&&i===n-1){var l2=D[nw-1];return [q.x-l2.nx*d,q.y-l2.ny*d]}return m2||[q.x-w.nx*d,q.y-w.ny*d]})}
   var out=dis(t);
   function pts(arr){return arr.map(function(q){return X(q[0])+','+Y(q[1])}).join(' ')}
-  var g='<defs><pattern id="hch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--soluk)" stroke-width="1.1"/></pattern></defs>';
-  if(acik){var bant=P.map(function(q){return [q.x,q.y]}).concat(out.slice().reverse());g+='<polygon points="'+pts(bant)+'" fill="var(--soluk)" fill-opacity=".2" stroke="var(--yazi)" stroke-width="1" stroke-linejoin="miter"/>'}
-  else{g+='<polygon points="'+pts(out)+'" fill="var(--soluk)" fill-opacity=".2" stroke="var(--yazi)" stroke-width="1" stroke-linejoin="miter"/>';
+  var g='<defs><pattern id="hch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.2" height="3.2" fill="var(--kart)"/><line x1="0" y1="0" x2="0" y2="3.2" stroke="var(--soluk)" stroke-width=".7"/></pattern></defs>';
+  if(acik){var bant=P.map(function(q){return [q.x,q.y]}).concat(out.slice().reverse());g+='<polygon points="'+pts(bant)+'" fill="url(#hch)" stroke="var(--yazi)" stroke-width=".9" stroke-linejoin="miter"/>'}
+  else{g+='<polygon points="'+pts(out)+'" fill="url(#hch)" stroke="var(--yazi)" stroke-width=".9" stroke-linejoin="miter"/>';
   g+='<polygon points="'+pts(P.map(function(q){return [q.x,q.y]}))+'" fill="var(--kart)" stroke="var(--yazi)" stroke-width="1.2" stroke-linejoin="miter"/>'}
   var gd='',gt='',ga='',gi='';
   D.forEach(function(w,k){
