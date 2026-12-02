@@ -74,6 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.kucuk{padding:6px 10px;font-size:13px}
 
 .ust h1{cursor:pointer}
+html,body{overscroll-behavior-y:none}
 .sekmeler{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .sekmeler::-webkit-scrollbar{display:none}
 .sekme{flex:none;border:1px solid var(--cizgi);background:var(--kart);border-radius:999px;padding:8px 16px;font:600 15px var(--font-baslik);letter-spacing:.02em}
@@ -305,7 +306,7 @@ var TIPLER={
 };
 var NOKTA={kademe:['#7c3aed','↕'],priz:['#e0a040','P'],anahtar:['#e0a040','A'],evye:['#2563a8','S'],pano:['#475569','E'],kombi:['#c2410c','K'],boru:['#12a150','']};
 var ODA_ALAN=[['w','Duvar 1 (üst)'],['d','Duvar 2 (yan)'],['h','Yükseklik']];
-var S={giris:location.hash.indexOf('#o=')!==0,ri:0,sel:null,gorunum:'plan',cw:1,not:'Priz ve gider noktası pencere tarafında. Tavan kirişi duvar 2 boyunca.',
+var S={giris:location.hash.indexOf('#o=')!==0&&!(function(){try{return sessionStorage.getItem('armGiris')==='0'}catch(e){return false}})(),ri:0,sel:null,gorunum:'plan',cw:1,not:'Priz ve gider noktası pencere tarafında. Tavan kirişi duvar 2 boyunca.',
  dosya:'Daire 3 · Yılmaz',
  odalar:[
   {ad:'Mutfak',w:3600,d:2800,h:2600,items:[
@@ -546,7 +547,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 01:05';
+var SURUM='03.12 01:15';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -834,6 +835,7 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
 })();
 function lzEtiket(){var b=$('yuLz');if(b){b.textContent=bagli?'Lazer ✓':'Lazer';b.classList.toggle('on',bagli)}}
 function render(){try{lzEtiket()}catch(x){}
+  try{if(S.giris)sessionStorage.removeItem('armGiris');else sessionStorage.setItem('armGiris','0')}catch(x){}
   var o=oda(),h='';
   if(S.giris){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button></div>';
     h+='<div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Seçili müşteri: <b>'+(S.dosya||'Adsız')+'</b></div><button class="btn ana" id="bGiris" style="margin-bottom:8px">Devam: '+(S.dosya||'Adsız')+'</button><br><button class="btn" id="bYuru" style="margin-bottom:8px">+ Yeni oda</button><br><button class="btn" id="bDosya">Müşteri seç / ekle</button></div>'+'<div class="kart"><h2>Hızlı başlangıç</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">'+
