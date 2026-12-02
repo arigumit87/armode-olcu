@@ -76,6 +76,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #skp2{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--kart);border-top:1px solid var(--cizgi);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(4,1fr);gap:6px}
 #skp2.ac{display:grid}#skp2 button{height:42px;font:600 19px var(--font-sayi);border:1px solid var(--cizgi);border-radius:10px;background:var(--bg);color:var(--yazi)}
 #skp2 button.ok{background:var(--lazer);border-color:var(--lazer);color:#06210f;font-size:15px}
+#skp2 button:active,.yzkp button:active{background:var(--lazer-acik);border-color:var(--lazer);color:var(--yazi)}
+html[data-renk] #skp2 button.ok,html[data-renk] .yzkp .ok,html[data-renk] #skp2 button:active,html[data-renk] .yzkp button:active{background:var(--grad);border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html[data-renk] #skp2 button.ok:active,html[data-renk] .yzkp .ok:active{filter:brightness(1.15)}
 .ust h1{cursor:pointer}
 .fblok{margin-top:6px}.fsat{display:flex;gap:8px;align-items:flex-start;margin-top:6px;flex-wrap:wrap}
 .fsat img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--cizgi);cursor:zoom-in}
@@ -559,7 +562,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 03:50';
+var SURUM='03.12 04:05';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
