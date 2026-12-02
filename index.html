@@ -1369,7 +1369,7 @@ render();
   try{history.pushState({armode:1},'',location.href)}catch(e){}
   window.addEventListener('popstate',function(){
     if(cik)return;
-    if(confirm('Uygulama kapatılsın mı?')){cik=true;history.back()}
+    if(confirm('Uygulama kapatılsın mı?')){cik=true;try{window.close()}catch(x){}try{history.back()}catch(x){}setTimeout(function(){if(!document.hidden)toast('Kapatmak için geri tuşuna bir kez daha basın')},500)}
     else{try{history.pushState({armode:1},'',location.href)}catch(e){}}
   })})();
 gelenAc();
