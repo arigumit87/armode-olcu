@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.ana{background:var(--lazer);border-color:var(--lazer);color:#06210f;font-weight:600}
 .btn.kucuk{padding:6px 10px;font-size:13px}
 
+.ust h1{cursor:pointer}
 .sekmeler{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .sekmeler::-webkit-scrollbar{display:none}
 .sekme{flex:none;border:1px solid var(--cizgi);background:var(--kart);border-radius:999px;padding:8px 16px;font:600 15px var(--font-baslik);letter-spacing:.02em}
@@ -545,7 +546,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 00:45';
+var SURUM='03.12 00:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -839,7 +840,7 @@ function render(){try{lzEtiket()}catch(x){}
     '<li><b>Müşteri seç:</b> yukarıdaki "Müşteri seç / ekle" düğmesinden ad ekle ya da seç. Sonra Devam. Ölçüler ve SketchUp\'a giden dosya seçili müşteriye aittir.</li>'+
     '<li><b>+ Yeni oda:</b> duvar ölçüsünü yaz, yön okuna bas (↑ ← ↓ →, üstten görünüşe göre). Peş peşe devam et, sonunda Bitir.</li>'+
     '<li><b>Eleman ekle:</b> kiriş, kolon, pencere, kapı, tesisat ikonlarına dokun. Ölçüleri soldan veya sağdan girebilirsin.</li>'+
-    '<li><b>Düzelt:</b> çizimde duvara ya da elemana dokunup ölçüyü değiştir. Oda adı için sekmeye basılı tut.</li>'+
+    '<li><b>Düzelt:</b> çizimde duvara ya da elemana dokunup ölçüyü değiştir. Oda adı için sekmeye basılı tut. Bu ekrana dönmek için üstteki "ARMODE Ölçü" başlığına dokun.</li>'+
     '<li><b>Gönder:</b> alttan Kaydet, Paylaş veya PDF. Paylaştığın dosyayı SketchUp\'ta ARMODE paneli "Ölçüyü içe aktar" ile açarsın.</li></ol>'+
     '<div class="not" style="margin-top:8px">İpucu: lazer metre varsa üstten Bluetooth ile bağla, ölçü seçili alana kendiliğinden düşer. Tavan yüksekliği varsayılan 260 cm.</div></div>';$('app').innerHTML=h;return}
   if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
@@ -873,7 +874,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#ciz'))return;
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl){duvarSayfa(+wl.getAttribute('data-wall'));return}
-  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bGiris,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust h1,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bGiris,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
@@ -888,6 +889,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
   else if(t.id==='bTema'){temaDegis();return}
   else if(t.id==='bGiris'){S.giris=false}
+  else if(t.tagName==='H1'){S.giris=true}
   else if(t.id==='bDosya'){dosyaSayfa();return}
   else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
   render()});
