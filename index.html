@@ -74,6 +74,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.kucuk{padding:6px 10px;font-size:13px}
 
 .ust h1{cursor:pointer}
+.fblok{margin-top:6px}.fsat{display:flex;gap:8px;align-items:flex-start;margin-top:6px;flex-wrap:wrap}
+.fsat img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--cizgi);cursor:zoom-in}
+.fsat img.buyuk{width:100%;height:auto;max-height:70vh;object-fit:contain;cursor:zoom-out}
+.fyan{flex:1;min-width:140px;display:flex;gap:6px;align-items:center}.fyan input{flex:1;min-width:0}
+.rfoto{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.rfoto figure{margin:0;width:46%;break-inside:avoid}.rfoto img{width:100%;border-radius:4px}.rfoto figcaption{font-size:11px}
 html,body{overscroll-behavior-y:none}
 .sekmeler{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .sekmeler::-webkit-scrollbar{display:none}
@@ -551,7 +556,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 01:45';
+var SURUM='03.12 02:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -803,15 +808,30 @@ document.addEventListener('pointermove',function(e){
 document.addEventListener('pointerup',function(){DR=null});
 document.addEventListener('pointercancel',function(){DR=null});
 
+/* ---- Fotoğraf: duvara ve elemana ---- */
+function fotoDizi(k,yarat){var o=oda(),p=k.split(':');if(p[0]==='w'){if(!o.wf)if(yarat)o.wf={};else return [];if(!o.wf[p[1]]&&yarat)o.wf[p[1]]=[];return o.wf[p[1]]||[]}
+  var it=o.items[+p[1]];if(!it)return [];if(!it.f&&yarat)it.f=[];return it.f||[]}
+function fotoKucult(file){return new Promise(function(ok,hata){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var M=1000,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.6))};
+  im.onerror=function(){URL.revokeObjectURL(u);hata()};im.src=u})}
+function fotoBlok(k){var d=fotoDizi(k,false);
+  return '<div class="fblok"><div class="ogebas"><b style="font-size:13px">Fotoğraf'+(d.length?' ('+d.length+')':'')+'</b><label class="btn kucuk" style="cursor:pointer">📷 Ekle<input type="file" accept="image/*" multiple data-ff="'+k+'" style="display:none"></label></div>'+
+    d.map(function(x,i){return '<div class="fsat"><img src="'+x.d+'" data-fbuy="1" alt="Fotoğraf"><div class="fyan"><input data-fnot="'+k+'|'+i+'" placeholder="Not (ör. kiriş burada)" value="'+String(x.n||'').replace(/"/g,'&quot;')+'"><button class="btn kucuk" data-fsil="'+k+'|'+i+'">Sil</button></div></div>'}).join('')+'</div>'}
+document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.ff)return;var k=t.dataset.ff,fl=[].slice.call(t.files||[]);if(!fl.length)return;toast('Fotoğraf hazırlanıyor…');
+  Promise.all(fl.map(fotoKucult)).then(function(L){var d=fotoDizi(k,true);L.forEach(function(u){d.push({d:u,n:''})});kaydet();duvarSayfa(S.cw);toast(L.length+' fotoğraf eklendi')}).catch(function(){toast('Fotoğraf okunamadı')})});
+document.addEventListener('input',function(e){var t=e.target;if(!t.dataset||!t.dataset.fnot)return;var p=t.dataset.fnot.split('|'),d=fotoDizi(p[0],false);if(d[+p[1]]){d[+p[1]].n=t.value;kaydet()}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fsil]');if(b){var p=b.dataset.fsil.split('|');if(b.dataset.on!=='1'){b.dataset.on='1';b.textContent='Emin misin?';return}fotoDizi(p[0],false).splice(+p[1],1);kaydet();duvarSayfa(S.cw);return}
+  var im=e.target.closest&&e.target.closest('[data-fbuy]');if(im){im.classList.toggle('buyuk')}});
 function duvarSayfa(n){
   S.cw=n;var o=oda(),L=edgeLen(o,n),dir=o.dirs?' '+OKT[o.dirs[n-1]]:'';
   var ekle='<div class="tipler">'+['kiris','kolon','pencere','kapi'].map(function(t){return '<button data-yeni="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div>';
   var h='<h3>Duvar '+n+dir+'</h3>'+cephe(o)+ekle+
     '<div class="sl"><span class="e">Duvar ölçüsü (cm)</span><input data-dl="'+n+'" inputmode="decimal" value="'+(L!=null?cm(L):'')+'"></div>'+
     '<div class="sl"><span class="e">Oda yüksekliği (cm)</span><input data-hk="1" inputmode="decimal" value="'+(o.h?cm(o.h):'')+'"></div>';
+  h+='<div class="oge">'+fotoBlok('w:'+n)+'</div>';
   o.items.forEach(function(it,i){if(it.wall!==n)return;
     h+='<div class="oge"><div class="ogebas"><b>'+TIPLER[it.t].ad+'</b><button class="btn kucuk" data-isil="'+i+'">Sil</button></div>'+
-      TIPLER[it.t].alanlar.map(function(a){return '<div class="sl"><span class="e">'+a[1]+'</span><input inputmode="decimal" data-iv="'+i+'|'+a[0]+'" value="'+(it[a[0]]!=null?cm(it[a[0]]):'')+'"></div>'}).join('')+'</div>'});
+      TIPLER[it.t].alanlar.map(function(a){return '<div class="sl"><span class="e">'+a[1]+'</span><input inputmode="decimal" data-iv="'+i+'|'+a[0]+'" value="'+(it[a[0]]!=null?cm(it[a[0]]):'')+'"></div>'}).join('')+fotoBlok('i:'+i)+'</div>'});
   h+='<div class="dsatir" style="margin-top:10px"><button class="btn" id="dvIptal">Kapat</button><button class="btn ana" id="dvOn">Tamam, ön yüzü aç</button></div>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac');
 }
@@ -1027,7 +1047,7 @@ function kaydet(){
   var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
-function dosyaJson(f){return JSON.stringify({sema:1,dosya:f.ad,odalar:f.odalar,not:f.not||''},null,1)}
+function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})})}return JSON.stringify({sema:1,dosya:f.ad,odalar:od,not:f.not||''},null,1)}
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 function dosyaSayfa(){
@@ -1124,7 +1144,10 @@ function rapor(){
     var duv={};o.items.forEach(function(it){duv[it.wall]=1});
     Object.keys(duv).slice(0,3).forEach(function(w){S.cw=+w;h+='<div><div>Duvar '+w+' cephesi</div>'+cephe(o)+'</div>'});
     h+='</div>';
-    o.items.forEach(function(it){h+='<div>• '+TIPLER[it.t].ad+' (duvar '+it.wall+'): '+TIPLER[it.t].alanlar.map(function(a){return a[1]+' '+(it[a[0]]!=null?cm(it[a[0]]):'—')}).join(', ')+(it.not?' — '+it.not:'')+'</div>'})});
+    o.items.forEach(function(it){h+='<div>• '+TIPLER[it.t].ad+' (duvar '+it.wall+'): '+TIPLER[it.t].alanlar.map(function(a){return a[1]+' '+(it[a[0]]!=null?cm(it[a[0]]):'—')}).join(', ')+(it.not?' — '+it.not:'')+'</div>'});
+    var rf='';Object.keys(o.wf||{}).forEach(function(w){(o.wf[w]||[]).forEach(function(x){rf+='<figure><img src="'+x.d+'"><figcaption>Duvar '+w+(x.n?' · '+String(x.n).replace(/</g,'&lt;'):'')+'</figcaption></figure>'})});
+    o.items.forEach(function(it){(it.f||[]).forEach(function(x){rf+='<figure><img src="'+x.d+'"><figcaption>'+TIPLER[it.t].ad+' (duvar '+it.wall+')'+(x.n?' · '+String(x.n).replace(/</g,'&lt;'):'')+'</figcaption></figure>'})});
+    if(rf)h+='<div class="rfoto">'+rf+'</div>'});
   S.ri=ri;S.cw=cw;
   if(S.not)h+='<h2>Notlar</h2><div>'+S.not.replace(/</g,'&lt;')+'</div>';
   $('rapor').innerHTML=h;
@@ -1158,7 +1181,7 @@ async function yedekle(){
       try{localStorage.setItem('armode_folder',DRV.folder)}catch(x){}}
     var n=0;
     for(var id in DB.d){var f=DB.d[id];if(!f.kirli&&f.driveId)continue;
-      var icerik=dosyaJson(f),ad=dosyaAd(f)+'.armode-olcu.json',res;
+      var icerik=dosyaJson(f,true),ad=dosyaAd(f)+'.armode-olcu.json',res;
       if(f.driveId){res=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+f.driveId+'?uploadType=media&fields=id',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},H),body:icerik});
         if(res.status===404){f.driveId=null}}
       if(!f.driveId){var b='x'+Date.now(),body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:ad,parents:[DRV.folder]})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+icerik+'\r\n--'+b+'--';
