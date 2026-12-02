@@ -148,7 +148,7 @@ body:has(.ciz.kb) .mic.ses{left:auto;right:17px;bottom:auto;top:calc(var(--vvh,1
 .cizpal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cizpal button{touch-action:none;border:1px solid var(--lazer);background:var(--lazer-acik);border-radius:10px;padding:9px 2px;font-size:13px;color:var(--yazi)}
 .alanlar .alan{padding:6px 8px;gap:0}.alanlar .alan .e{font-size:11px}.alanlar .alan .d{font-size:15px}.alanlar .alan.sec{grid-column:span 2}.alanlar .alan.sec input{font-size:16px}
-.tipler.tg{grid-template-columns:1fr 1fr}.tipler button.on{border-style:solid;border-color:var(--lazer);background:var(--lazer-acik)}
+.tipler.tg{grid-template-columns:1fr 1fr}.tipler.tg button{border:1.5px solid var(--yazi);background:var(--kart);font-weight:700;font-size:14px;padding:11px 4px}.tipler.tg #bOdaSil{border-color:var(--uyari);color:var(--uyari)}.tipler button.on{border-style:solid;border-color:var(--lazer);background:var(--lazer-acik)}
 .sk{position:fixed;inset:0;z-index:9;background:#e9e7df;display:none;flex-direction:column}
 .sk.ac{display:flex}
 .skust{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--kart);border-bottom:1px solid var(--cizgi)}
@@ -573,12 +573,14 @@ function duvarSayfa(n){
   $('sayfa').innerHTML=h;$('perde').classList.add('ac');
 }
 function render(){
-  var o=oda(),h='';if(S.cw>nWall(o))S.cw=1;
-  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+'</small></div><button class="dosya" id="bDosya">'+S.dosya+'</button></div>';
+  var o=oda(),h='';
+  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+'</small></div><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
+  if(S.cw>nWall(o))S.cw=1;
+  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+'</small></div><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
   h+='<div class="lazer'+(bagli?' bagli':'')+'"><span class="nokta"></span><div class="grow"><div class="ad">'+(bagli?'Bosch GLM 50-27 CG':'Lazer bağlı değil')+'</div><div class="alt">'+(bagli?'Ölçü alınca seçili alana düşer':'Bluetooth ile bağlanın')+(BLE.hata?'<br><span style="color:var(--uyari)">'+BLE.hata+'</span>':'')+'</div></div>'+
      (bagli&&!navigator.bluetooth?'<button class="btn kucuk" id="bBenzet">Test ölçüsü</button> ':'')+'<button class="btn '+(bagli?'kucuk':'ana')+'" id="bBaglan">'+(bagli?'Kes':'Lazere bağlan')+'</button></div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
-  h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">Odayı düzenle</button><button id="bOdaSil">Odayı sil</button></div>'+hizliKart();
+  h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
   h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?plan(o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
      '<div class="not">Mavi pencere · turuncu kapı · dolu gri kolon/diş · kesikli kiriş · mavi noktalı niş · yeşil nokta boru</div></div>';
   h+='<div class="kart"><h2>Oda ölçüleri</h2><div class="alanlar">'+odaAlanlar(o).map(function(a){return alanHtml({f:a[0]},a[1])}).join('')+'</div>'+'</div>';
@@ -609,7 +611,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='hzAtla'){var kk=hzHedef();if(kk)S.sel=hzSonraki(kk)}
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
   else if(t.id==='bDosya'){dosyaSayfa();return}
-  else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;if(S.odalar.length<2){toast('Son oda silinemez, yeni oda ekleyin');return}S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
+  else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
   render()});
 document.addEventListener('change',function(e){
   var t=e.target;
@@ -722,12 +724,12 @@ function openCiz(ei){P={edit:null,open:true,ad:'',segs:[],start:null,closed:fals
 
 /* ---- Depolama: her dosya telefonda saklanır ---- */
 var DB={d:{},a:null},DRV={cid:'',tok:null,exp:0,folder:null,acik:false,zaman:null};
-function yeniDosya(id,ad,odalar){return {id:id,ad:ad,odalar:odalar||[{ad:'Oda 1',w:null,d:null,h:null,items:[]}],not:'',t:Date.now()}}
+function yeniDosya(id,ad,odalar){return {id:id,ad:ad,odalar:odalar||[],not:'',t:Date.now()}}
 function uygula(){var f=DB.d[DB.a];S.odalar=f.odalar;S.not=f.not||'';S.dosya=f.ad;S.ri=0;S.sel=null;S.cw=1}
 function yukle(){
   try{var j=JSON.parse(localStorage.getItem('armode_olcu')||'null');if(j&&j.d)DB=j}catch(x){}
   try{DRV.cid=localStorage.getItem('armode_cid')||'';DRV.folder=localStorage.getItem('armode_folder')||null;DRV.acik=localStorage.getItem('armode_drive')==='1'}catch(x){}
-  if(!DB.a||!DB.d[DB.a]){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni dosya');DB.a=id}
+  if(!DB.a||!DB.d[DB.a]){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni müşteri');DB.a=id}
   uygula()}
 function kaydet(){
   var f=DB.d[DB.a];if(!f)return;
@@ -740,10 +742,10 @@ function dosyaJson(f){return JSON.stringify({sema:1,dosya:f.ad,odalar:f.odalar,n
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 function dosyaSayfa(){
-  var h='<h3>Dosyalar</h3><input class="metin" id="dAd" aria-label="Dosya adı" placeholder="Dosya adı" value="'+(S.dosya||'').replace(/"/g,'&quot;')+'">';
+  var h='<h3>Müşteriler</h3><input class="metin" id="dAd" aria-label="Müşteri adı" placeholder="Müşteri adı (ör. Yılmaz Daire 3)" value="'+(S.dosya||'').replace(/"/g,'&quot;')+'">';
   Object.keys(DB.d).sort(function(a,b){return DB.d[b].t-DB.d[a].t}).forEach(function(id){var f=DB.d[id];
     h+='<div class="dsatir"><button class="btn'+(id===DB.a?' on':'')+'" data-ac="'+id+'">'+f.ad+' · '+tarih(f.t)+'</button><button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni dosya</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
+  h+='<div class="dsatir"><button class="btn ana" id="dYeni">Yeni müşteri</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
     '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>'+
@@ -757,9 +759,9 @@ $('sayfa').addEventListener('click',function(e){
   if(t.id==='dvOn'){S.gorunum='cephe';$('perde').classList.remove('ac');render();return}
   if(t.dataset.ac){kaydet();DB.a=t.dataset.ac;uygula();$('perde').classList.remove('ac');render();return}
   if(t.dataset.dsil){if(t.dataset.on!=='1'){t.dataset.on='1';t.textContent='Emin misin?';return}
-    delete DB.d[t.dataset.dsil];if(!DB.d[DB.a]){var ks=Object.keys(DB.d);if(!ks.length){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni dosya');ks=[id]}DB.a=ks[0];uygula()}
+    delete DB.d[t.dataset.dsil];if(!DB.d[DB.a]){var ks=Object.keys(DB.d);if(!ks.length){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni müşteri');ks=[id]}DB.a=ks[0];uygula()}
     render();dosyaSayfa();return}
-  if(t.id==='dYeni'){kaydet();var id2='f'+Date.now();DB.d[id2]=yeniDosya(id2,'Yeni dosya');DB.a=id2;uygula();$('perde').classList.remove('ac');render();return}
+  if(t.id==='dYeni'){kaydet();var id2='f'+Date.now();DB.d[id2]=yeniDosya(id2,'Yeni müşteri');DB.a=id2;uygula();render();dosyaSayfa();var da=$('dAd');if(da){da.value='';da.focus()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
   if(t.id==='dBitti'){$('perde').classList.remove('ac');return}
   if(t.id==='dBagla'){var c=$('dCid').value.trim();if(!c){toast('Önce istemci kimliğini yazın');return}DRV.cid=c;try{localStorage.setItem('armode_cid',c)}catch(x){}driveGiris(true);return}
@@ -768,7 +770,7 @@ $('sayfa').addEventListener('click',function(e){
 });
 $('sayfa').addEventListener('change',function(e){
   var t=e.target;
-  if(t.id==='dAd'){S.dosya=t.value.trim()||'Yeni dosya';kaydet();render();return}
+  if(t.id==='dAd'){S.dosya=t.value.trim()||'Yeni müşteri';kaydet();render();return}
   if(t.dataset.hk){var v3=parseFloat(String(t.value).replace(',','.'));if(!isNaN(v3)){oda().h=Math.round(v3*10);kaydet();render();duvarSayfa(S.cw)}return}
   if(t.dataset.dl){var o=oda(),n=+t.dataset.dl,v=parseFloat(String(t.value).replace(',','.'));if(isNaN(v))return;var mm=Math.round(v*10);
     if(o.dirs)o.len[n-1]=mm;else if(n%2===1)o.w=mm;else o.d=mm;kaydet();render();duvarSayfa(n);return}
