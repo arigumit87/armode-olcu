@@ -559,7 +559,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 03:25';
+var SURUM='03.12 03:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -802,7 +802,7 @@ function cizim3d(o){
     g+='<g pointer-events="none">'+go+'</g>'}
   return '<svg id="svg3d" class="cizim" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="3 boyutlu oda">'+g+'</svg><div class="not">Çizimi parmağınla sürükleyerek her yöne çevirebilirsin.</div>';
 }
-document.addEventListener('pointerdown',function(e){var ti=e.target;if(ti&&ti.tagName==='INPUT'&&ti.closest&&ti.closest('#sayfa,#ciz,#app,#yz')){ti.focus()}});
+document.addEventListener('pointerdown',function(e){var ti=e.target;if(ti&&ti.tagName==='INPUT'&&ti.closest&&ti.closest('#sayfa,#ciz,#app,#yz')){try{ti.focus({preventScroll:true})}catch(x){ti.focus()}}});
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#svg3d');if(el&&!D3F){DR={x:e.clientX,y:e.clientY}}});
 document.addEventListener('pointermove',function(e){
   if(!DR)return;var dx=e.clientX-DR.x,dy=e.clientY-DR.y;DR={x:e.clientX,y:e.clientY};
@@ -852,6 +852,7 @@ function duvarSayfa(n){
   var sonOdak=0;document.addEventListener('focusin',function(e){var el=e.target;if(!ok(el))return;
     if(kp.classList.contains('ac')){sonOdak=Date.now();ac(el);return}
     if(Date.now()-sonDok<800){sonOdak=Date.now();setTimeout(function(){if(document.activeElement===el)ac(el)},450)}});
+  document.addEventListener('mousedown',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#sayfa'))return;if(!ok(document.activeElement))return;if(t.closest('input,button,label,select,textarea,a'))return;e.preventDefault()},true);
   document.addEventListener('click',function(e){if(Date.now()-sonOdak<700&&e.target.closest&&e.target.closest('.fblok')){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('focusout',function(e){if(ok(e.target))setTimeout(function(){if(!ok(document.activeElement))kapat()},120)});
   kp.addEventListener('pointerdown',function(e){e.preventDefault()});
@@ -861,7 +862,7 @@ function duvarSayfa(n){
     if(k==='⌫'){el.value=el._taze?'':el.value.slice(0,-1);el._taze=false;return}
     if((k==='✓'||k==='İleri')&&ana(el)){el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));return}
     if(k==='✓'||k==='İleri'){var ix=liste().indexOf(el);el.dispatchEvent(new Event('change',{bubbles:true}));
-      if(k==='İleri'){var L=liste();if(L[ix+1])L[ix+1].focus();else kapat()}else{kapat()}return}
+      if(k==='İleri'){var L=liste();if(L[ix+1])L[ix+1].focus({preventScroll:true});else kapat()}else{kapat()}return}
     var c=k===','?'.':k;if(el._taze){el.value='';el._taze=false}if(c==='.'&&el.value.indexOf('.')>=0)return;el.value+=c});
 })();
 var MV={x:0,y:0,z:1,k:''},MP={},MS=null;
