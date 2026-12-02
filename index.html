@@ -531,7 +531,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='02.12 20:00';
+var SURUM='02.12 23:15';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -826,10 +826,10 @@ function render(){try{lzEtiket()}catch(x){}
   h+='<div class="lazer'+(bagli?' bagli':'')+'"><span class="nokta"></span><div class="grow"><div class="ad">'+(bagli?'Bosch GLM 50-27 CG':'Lazer bağlı değil')+'</div><div class="alt">'+(bagli?'Ölçü alınca seçili alana düşer':'Bluetooth ile bağlanın')+(BLE.hata?'<br><span style="color:var(--uyari)">'+BLE.hata+'</span>':'')+'</div></div>'+
      (bagli&&!navigator.bluetooth?'<button class="btn kucuk" id="bBenzet">Test ölçüsü</button> ':'')+'<button class="btn '+(bagli?'kucuk':'ana')+'" id="bBaglan">'+(bagli?'Kes':'Lazere bağlan')+'</button></div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
-  h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
+  h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
   h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?plan(o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
      '<div class="not">Mavi pencere · turuncu kapı · dolu gri kolon/diş · kesikli kiriş · mavi noktalı niş · yeşil nokta boru</div></div>';
-  h+='<div class="kart"><h2>Oda ölçüleri</h2><div class="alanlar">'+odaAlanlar(o).map(function(a){return alanHtml({f:a[0]},a[1])}).join('')+'</div>'+'</div>';
+  h+='<div class="kart"><h2>Tavan yüksekliği</h2><div class="alanlar">'+alanHtml({f:'h'},'Tavan yüksekliği')+'</div></div>';
   h+='<div class="kart"><h2>Kiriş · kolon · pencere · kapı</h2>';
   o.items.forEach(function(it,i){
     h+='<div class="oge"><div class="ogebas"><span><b>'+TIPLER[it.t].ad+'</b><span class="rozet">Duvar '+it.wall+'</span></span><span><select data-w="'+i+'" aria-label="Duvar">'+secenek(nWall(o),it.wall)+'</select> <button class="btn kucuk" data-sil="'+i+'" aria-label="Sil">Sil</button></span></div><div class="alanlar">'+
@@ -840,8 +840,16 @@ function render(){try{lzEtiket()}catch(x){}
   var inp=$('hzIn')&&S.sel?$('hzIn'):document.querySelector('.alan.sec input');if(inp){inp.focus();inp.select&&inp.select()}
   kaydet()}
 
+function odaAdDuz(i){var r=S.odalar[i];if(!r)return;var n=prompt('Oda adı',r.ad);if(n&&n.trim()){r.ad=n.trim();kaydet();render()}}
+(function(){var tm=null,uz=false;
+  document.addEventListener('pointerdown',function(e){var t=e.target.closest('.sekme[data-r]');if(!t)return;uz=false;clearTimeout(tm);tm=setTimeout(function(){uz=true;odaAdDuz(+t.dataset.r)},600)});
+  ['pointerup','pointercancel','pointermove'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(tm)})});
+  document.addEventListener('click',function(e){if(uz){uz=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.sekme[data-r]'))e.preventDefault()});
+})();
 document.addEventListener('click',function(e){
   if(e.target.closest('#ciz'))return;
+  var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl){duvarSayfa(+wl.getAttribute('data-wall'));return}
   var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
