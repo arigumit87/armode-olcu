@@ -30,6 +30,8 @@ html[data-tema=dark] .yzsek button.on,html[data-tema=dark] .yzseg button.on{colo
 html[data-tema=dark] .sekme.on,html[data-tema=dark] .gorunum button.on{color:var(--bg)}
 html[data-tema=dark] .perde{background:rgba(0,0,0,.65)}
 html[data-renk] .btn.ana,html[data-renk] .yzseg button.on,html[data-renk] .yzsatir .btn.yuOk.ana,html[data-renk] .yzalt .ik.on,html[data-renk] .yzsatir .btn.yuKt.on,html[data-renk] .sekme.on,html[data-renk] .gorunum button.on,html[data-renk] .tipler button.on,html[data-renk] .ghost,html[data-renk] .yzust .btn.on,html[data-renk] .yzsek button.on,html[data-renk] .yzsatir .btn.yuOk:active{background:var(--grad);border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#bTema{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:0;color:#fff;background:var(--grad,var(--lazer));box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#bTema:active{transform:scale(.93)}
 html[data-renk] .ust h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tmr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tmr button{height:44px;border-radius:12px;border:2px solid var(--cizgi);padding:0}
@@ -248,6 +250,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:'☀',koyu:'☾',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
+var TEMA_SVG={acik:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',koyu:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',oto:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'};
 function tema(){try{var t=localStorage.getItem('armode_tema');return TEMA_IK[t]?t:'acik'}catch(x){return 'acik'}}
 function temaUygula(){var t=tema(),k=t==='koyu'||(t==='oto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-tema',k?'dark':'light');
@@ -810,9 +813,9 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
 function lzEtiket(){var b=$('yuLz');if(b){b.textContent=bagli?'Lazer ✓':'Lazer';b.classList.toggle('on',bagli)}}
 function render(){try{lzEtiket()}catch(x){}
   var o=oda(),h='';
-  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_IK[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
+  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
   if(S.cw>nWall(o))S.cw=1;
-  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_IK[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
+  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
   h+='<div class="lazer'+(bagli?' bagli':'')+'"><span class="nokta"></span><div class="grow"><div class="ad">'+(bagli?'Bosch GLM 50-27 CG':'Lazer bağlı değil')+'</div><div class="alt">'+(bagli?'Ölçü alınca seçili alana düşer':'Bluetooth ile bağlanın')+(BLE.hata?'<br><span style="color:var(--uyari)">'+BLE.hata+'</span>':'')+'</div></div>'+
      (bagli&&!navigator.bluetooth?'<button class="btn kucuk" id="bBenzet">Test ölçüsü</button> ':'')+'<button class="btn '+(bagli?'kucuk':'ana')+'" id="bBaglan">'+(bagli?'Kes':'Lazere bağlan')+'</button></div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
