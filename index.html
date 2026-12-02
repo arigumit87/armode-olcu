@@ -225,7 +225,7 @@ var TIPLER={
   pano:{ad:'Elektrik panosu',alanlar:[['off','Soldan mesafe'],['kot','Yerden yükseklik (alt)']]},
   kombi:{ad:'Kombi',alanlar:[['off','Soldan mesafe'],['kot','Yerden yükseklik']]},
   boru:{ad:'Boru / tesisat',alanlar:[['off','Soldan mesafe'],['kot','Zeminden yükseklik'],['gen','Çap']]},
-  kiris:{ad:'Kiriş',alanlar:[['kot','Alttan yükseklik (yerden)'],['der','Arkadan öne'],['off','Soldan mesafe'],['sag','Sağdan mesafe'],['gen','Boy'],['yuk','Üstten aşağı (kalınlık)'],['kot2','2. kademe aşağı (1. kirişin altından)'],['der2','2. kademe geri (1. kirişin ön yüzünden)']]}
+  kiris:{ad:'Kiriş',alanlar:[['kot','Alttan yükseklik (yerden)'],['der','Arkadan öne'],['off','Soldan mesafe'],['sag','Sağdan mesafe'],['gen','Genişlik'],['yuk','Üstten aşağı (kalınlık)'],['kot2','2. kademe aşağı (1. kirişin altından)'],['der2','2. kademe geri (1. kirişin ön yüzünden)']]}
 };
 var NOKTA={kademe:['#7c3aed','↕'],priz:['#e0a040','P'],anahtar:['#e0a040','A'],evye:['#2563a8','S'],pano:['#475569','E'],kombi:['#c2410c','K'],boru:['#12a150','']};
 var ODA_ALAN=[['w','Duvar 1 (üst)'],['d','Duvar 2 (yan)'],['h','Yükseklik']];
@@ -446,7 +446,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='02.12 17:30';
+var SURUM='02.12 17:40';
 var D3M=false,D3F=false,D3A=0;
 function plan(o,W0,H0,fs0){
   var P=poly(o);
