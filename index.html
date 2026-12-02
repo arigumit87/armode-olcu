@@ -458,7 +458,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='02.12 18:40';
+var SURUM='02.12 18:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -591,7 +591,7 @@ function cizim3d(o){
   P.forEach(function(q){cx+=q.x;cy+=q.y});cx/=n;cy/=n;
   P.forEach(function(q,k){var r=P[(k+1)%n];ar+=q.x*r.y-r.x*q.y});sg=acik?1:(ar>=0?1:-1);
   function pt(x,y,z){return [x-cx,-(y-cy),z]}
-  var curI=null,curW=null,curFl=null,curWq=null,curIw=null;function quad(a,b,c,d,col,op){F.push({p:[a,b,c,d],c:col,op:op,ii:curI,wi:curW,fl:curFl,wq:curWq,w2:curW!=null?curW:curIw});curWq=null}
+  var curI=null,curW=null,curFl=null,curWq=null,curIw=null;var curNS=false;function quad(a,b,c,d,col,op){F.push({ns:curNS,p:[a,b,c,d],c:col,op:op,ii:curI,wi:curW,fl:curFl,wq:curWq,w2:curW!=null?curW:curIw});curWq=null}
   if(!acik)F.push({p:P.map(function(q){return pt(q.x,q.y,0)}),c:'var(--kart)',op:1});
   var DW=P.slice(0,nw).map(function(a,k){var b=P[(k+1)%n],dx0=b.x-a.x,dy0=b.y-a.y,L0=Math.hypot(dx0,dy0)||1,u0=dx0/L0,v0=dy0/L0;return {a:a,b:b,ux:u0,uy:v0,nx:-v0*sg,ny:u0*sg}});
   function kes3(p1,u1,p2,u2){var c=u1[0]*u2[1]-u1[1]*u2[0];if(Math.abs(c)<1e-6)return null;var tt=((p2[0]-p1[0])*u2[1]-(p2[1]-p1[1])*u2[0])/c;return [p1[0]+u1[0]*tt,p1[1]+u1[1]*tt]}
@@ -613,7 +613,7 @@ function cizim3d(o){
     else{var BK=[0,L0w];if(KS)BK.push(KS.s);OPS.forEach(function(q){BK.push(q.s,q.e)});BK.sort(function(x,y){return x-y});
       for(var bi=0;bi<BK.length-1;bi++){var xa=BK[bi],xb=BK[bi+1];if(xb-xa<1)continue;var fa=xa/L0w,fb=xb/L0w,op=null;OPS.forEach(function(q){if(q.s<=xa+.5&&q.e>=xb-.5)op=q});
         var tp=TOPAT((xa+xb)/2),pcs=op?[[0,op.z0],[op.z1,tp]]:[[0,tp]];
-        pcs.forEach(function(pz){if(pz[1]-pz[0]<1)return;quad(IP(fa,pz[0]),IP(fb,pz[0]),IP(fb,pz[1]),IP(fa,pz[1]),icol,iop);quad(OP(fa,pz[0]),OP(fb,pz[0]),OP(fb,pz[1]),OP(fa,pz[1]),'var(--soluk)',.5)})}
+        pcs.forEach(function(pz){if(pz[1]-pz[0]<1)return;curNS=true;quad(IP(fa,pz[0]),IP(fb,pz[0]),IP(fb,pz[1]),IP(fa,pz[1]),icol,iop);quad(OP(fa,pz[0]),OP(fb,pz[0]),OP(fb,pz[1]),OP(fa,pz[1]),'var(--soluk)',.5);curNS=false})}
       OPS.forEach(function(q){curI=q.ii;var fs2=q.s/L0w,fe=q.e/L0w;
         quad(IP(fs2,q.z0),OP(fs2,q.z0),OP(fs2,q.z1),IP(fs2,q.z1),q.c,.5);quad(IP(fe,q.z0),OP(fe,q.z0),OP(fe,q.z1),IP(fe,q.z1),q.c,.5);
         if(q.z0>1)quad(IP(fs2,q.z0),IP(fe,q.z0),OP(fe,q.z0),OP(fs2,q.z0),q.c,.5);if(q.z1<H0-1&&q.z1<TOPAT((q.s+q.e)/2)-1)quad(IP(fs2,q.z1),IP(fe,q.z1),OP(fe,q.z1),OP(fs2,q.z1),q.c,.5)});curI=null}
@@ -688,7 +688,7 @@ function cizim3d(o){
   function TX(v){return pad+(v-mnx)*sc+((W-2*pad)-(mxx-mnx)*sc)/2}
   function TY(v){return pad+(v-mny)*sc+((Hh-2*pad)-(mxy-mny)*sc)/2}
   var g='';
-  F.forEach(function(f){g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="'+f.c+'" fill-opacity="'+f.op+'" stroke="var(--yazi)" stroke-opacity=".35" stroke-width=".6" stroke-linejoin="round"'+(f.ii!=null?' data-ii="'+f.ii+'"':f.wi!=null?' data-wi="'+f.wi+'"':'')+'/>'});
+  F.forEach(function(f){g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="'+f.c+'" fill-opacity="'+f.op+'" '+(f.ns?'stroke="none" shape-rendering="crispEdges"':'stroke="var(--yazi)" stroke-opacity=".35" stroke-width=".6"')+' stroke-linejoin="round"'+(f.ii!=null?' data-ii="'+f.ii+'"':f.wi!=null?' data-wi="'+f.wi+'"':'')+'/>'});
   F.forEach(function(f){if(f.ii!=null)g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="12" stroke-linejoin="round" data-ii="'+f.ii+'"/>'});
   if(DM.length){var RK=[],hz=false,go='';
     function ovr(r){return RK.some(function(q){return r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]})}
