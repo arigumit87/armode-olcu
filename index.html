@@ -22,6 +22,13 @@
   color-scheme:light;
 }
 
+html[data-tema=dark]{--bg:#121512;--kart:#1c201d;--yazi:#e8ece9;--soluk:#9aa59d;--cizgi:#343b36;--lazer-acik:#173524;--uyari:#f08a5d;--mavi:#6aa6e8;color-scheme:dark}
+html[data-tema=dark] svg.cizim,html[data-tema=dark] #edsvg,html[data-tema=dark] #v3{background:#f7f5ee;border-radius:10px}
+html[data-tema=dark] svg.cizim text,html[data-tema=dark] #edsvg text,html[data-tema=dark] #v3 text{fill:#1d211f}
+html[data-tema=dark] svg.cizim .soluk{fill:#677069}
+html[data-tema=dark] .yzsek button.on,html[data-tema=dark] .yzseg button.on{color:#06210f}
+html[data-tema=dark] .sekme.on,html[data-tema=dark] .gorunum button.on{color:var(--bg)}
+html[data-tema=dark] .perde{background:rgba(0,0,0,.65)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--yazi);font:15px/1.4 var(--font-govde);-webkit-tap-highlight-color:transparent}
@@ -134,7 +141,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .ic.on{background:var(--lazer-acik);border-color:var(--lazer)}
 #cizSvg text{font-family:var(--font-sayi);font-size:12px;fill:#1d211f}
 #cizList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#cizBox{position:relative;flex:1 1 auto;min-height:52vh;display:flex;flex-direction:column}
+#cizBox{position:relative;flex:1 1 auto;min-height:calc(var(--vvh,100vh)*.52);display:flex;flex-direction:column}
 .zm{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:4px}
 .zm button{width:38px;height:38px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);font-size:20px}
 .zm span{font:600 12px var(--font-sayi);min-width:44px;text-align:center}
@@ -153,7 +160,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .skb label{display:flex;flex-direction:column;font-size:11px;color:var(--soluk)}
 .skb input{width:100%;height:30px;accent-color:var(--lazer)}
 .skar{position:absolute;left:6px;top:100px;display:flex;flex-direction:column;gap:5px}
-.skin{background:var(--kart);border-top:1px solid var(--cizgi);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:30vh;overflow:auto}
+.skin{background:var(--kart);border-top:1px solid var(--cizgi);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:calc(var(--vvh,100vh)*.3);overflow:auto}
 .skin .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .skin label{display:flex;flex-direction:column;font-size:11px;color:var(--soluk);gap:2px}
 .skin input{font:600 17px var(--font-sayi);border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:6px 8px;width:100%}
@@ -163,7 +170,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .ghost{position:fixed;z-index:20;pointer-events:none;background:var(--lazer);color:#0b1f14;border-radius:10px;padding:8px 12px;font:600 14px var(--font-govde);transform:translate(-50%,-130%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .cizalt{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
 .btn:disabled{opacity:.45}
-.cizduvar{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.cizduvar{max-height:calc(var(--vvh,100vh)*.4);overflow:auto;display:flex;flex-direction:column;gap:6px}
 .ic{width:38px;padding:4px 0;font-size:18px;line-height:1}
 .mono{font-family:var(--font-sayi)}
 .dsatir{display:flex;gap:8px;align-items:center}
@@ -215,6 +222,16 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 </div>
 
 <script>
+/* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
+var TEMA_IK={acik:'☀',koyu:'☾',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
+function tema(){try{var t=localStorage.getItem('armode_tema');return TEMA_IK[t]?t:'acik'}catch(x){return 'acik'}}
+function temaUygula(){var t=tema(),k=t==='koyu'||(t==='oto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-tema',k?'dark':'light');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=k?'#121512':'#ffffff'}
+function temaDegis(){var s={acik:'koyu',koyu:'oto',oto:'acik'}[tema()];try{localStorage.setItem('armode_tema',s)}catch(x){}
+  temaUygula();render();toast(TEMA_AD[s])}
+temaUygula();
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(tema()==='oto')temaUygula()})}catch(x){}
 /* Ölçüler mm olarak saklanır, ekranda cm gösterilir. Lazerden gelen değer lazerOlcu(mm) ile seçili alana düşer. */
 var TIPLER={
   pencere:{ad:'Pencere',alanlar:[['off','Soldan mesafe'],['gen','Genişlik'],['alt','Alt kot (parapet)'],['yuk','Yükseklik']]},
@@ -757,9 +774,9 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
 })();
 function render(){
   var o=oda(),h='';
-  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
+  if(!o){h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_IK[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div><div class="kart" style="text-align:center"><div class="not" style="margin-bottom:10px">Bu müşteride henüz oda yok.</div><button class="btn ana" id="bYuru">+ Yeni oda</button></div>';$('app').innerHTML=h;return}
   if(S.cw>nWall(o))S.cw=1;
-  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
+  h+='<div class="ust"><div><h1>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+'</small></div><button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_IK[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
   h+='<div class="lazer'+(bagli?' bagli':'')+'"><span class="nokta"></span><div class="grow"><div class="ad">'+(bagli?'Bosch GLM 50-27 CG':'Lazer bağlı değil')+'</div><div class="alt">'+(bagli?'Ölçü alınca seçili alana düşer':'Bluetooth ile bağlanın')+(BLE.hata?'<br><span style="color:var(--uyari)">'+BLE.hata+'</span>':'')+'</div></div>'+
      (bagli&&!navigator.bluetooth?'<button class="btn kucuk" id="bBenzet">Test ölçüsü</button> ':'')+'<button class="btn '+(bagli?'kucuk':'ana')+'" id="bBaglan">'+(bagli?'Kes':'Lazere bağlan')+'</button></div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
@@ -780,7 +797,7 @@ function render(){
 document.addEventListener('click',function(e){
   if(e.target.closest('#ciz'))return;
   var wl=e.target.closest('[data-wall]');if(wl){duvarSayfa(+wl.getAttribute('data-wall'));return}
-  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bOdaSil');if(!t)return;
+  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
@@ -793,6 +810,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='bYuru'){yuruyus();return}
   else if(t.id==='hzAtla'){var kk=hzHedef();if(kk)S.sel=hzSonraki(kk)}
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
+  else if(t.id==='bTema'){temaDegis();return}
   else if(t.id==='bDosya'){dosyaSayfa();return}
   else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
   render()});
@@ -1340,8 +1358,10 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
 render();
 
 (function(){var c=$('ciz'),pd=$('perde'),vv=window.visualViewport;
-  function boy(){if(!vv)return;[c,pd,$('yz')].forEach(function(e){if(e){e.style.height=vv.height+'px';e.style.bottom='auto';e.style.top=vv.offsetTop+'px'}});document.documentElement.style.setProperty('--vvh',vv.height+'px');if(c.classList.contains('kb'))setTimeout(pOdakla,60);if(yzYenile)setTimeout(yzYenile,80)}
+  function boy(){if(!vv)return;[c,pd,$('yz'),$('sk')].forEach(function(e){if(e){e.style.height=vv.height+'px';e.style.bottom='auto';e.style.top=vv.offsetTop+'px'}});document.documentElement.style.setProperty('--vvh',vv.height+'px');if(c.classList.contains('kb'))setTimeout(pOdakla,60);if(yzYenile)setTimeout(yzYenile,80)}
   if(vv){vv.addEventListener('resize',boy);vv.addEventListener('scroll',boy);boy()}
+  function boy2(){document.documentElement.style.setProperty('--vvh',(vv?vv.height:innerHeight)+'px')}
+  window.addEventListener('resize',function(){boy2();if(vv)boy()});window.addEventListener('orientationchange',function(){setTimeout(function(){boy2();if(vv)boy()},200)});boy2();
   function kb(){var a=document.activeElement,ok=!!(a&&a.tagName==='INPUT'&&c.contains(a)&&a.id!=='cizAd');c.classList.toggle('kb',ok);c.classList.toggle('kbd',ok&&!!a.closest('#cizDuvar'));if(ok)setTimeout(pOdakla,120)}
   c.addEventListener('focusin',kb);c.addEventListener('focusout',function(){setTimeout(kb,150)})})();
 /* Geri tuşu: hemen kapatma, önce sor */
