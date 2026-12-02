@@ -559,7 +559,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 02:40';
+var SURUM='03.12 02:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -823,12 +823,12 @@ function fotoBlok(k){var d=fotoDizi(k,false);
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.ff)return;var k=t.dataset.ff,fl=[].slice.call(t.files||[]);if(!fl.length)return;toast('Fotoğraf hazırlanıyor…');
   Promise.all(fl.map(fotoKucult)).then(function(L){var d=fotoDizi(k,true);L.forEach(function(u){d.push({d:u,n:''})});kaydet();duvarSayfa(S.cw);toast(L.length+' fotoğraf eklendi')}).catch(function(){toast('Fotoğraf okunamadı')})});
 document.addEventListener('input',function(e){var t=e.target;if(!t.dataset||!t.dataset.fnot)return;var p=t.dataset.fnot.split('|'),d=fotoDizi(p[0],false);if(d[+p[1]]){d[+p[1]].n=t.value;kaydet()}});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fsil]');if(b){var p=b.dataset.fsil.split('|');if(b.dataset.on!=='1'){b.dataset.on='1';b.textContent='Emin misin?';return}fotoDizi(p[0],false).splice(+p[1],1);kaydet();duvarSayfa(S.cw);return}
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-dvgit]');if(g){var nn=nWall(oda()),n2=((S.cw-1+(+g.dataset.dvgit)+nn)%nn)+1;duvarSayfa(n2);$('sayfa').scrollTop=0;return}var b=e.target.closest&&e.target.closest('[data-fsil]');if(b){var p=b.dataset.fsil.split('|');if(b.dataset.on!=='1'){b.dataset.on='1';b.textContent='Emin misin?';return}fotoDizi(p[0],false).splice(+p[1],1);kaydet();duvarSayfa(S.cw);return}
   var im=e.target.closest&&e.target.closest('[data-fbuy]');if(im){im.classList.toggle('buyuk')}});
 function duvarSayfa(n){
   S.cw=n;var o=oda(),L=edgeLen(o,n),dir=o.dirs?' '+OKT[o.dirs[n-1]]:'';
   var ekle='<div class="tipler">'+['kiris','kolon','pencere','kapi'].map(function(t){return '<button data-yeni="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div>';
-  var h='<h3>Duvar '+n+dir+'</h3>'+cephe(o)+ekle+
+  var nw=nWall(o),h='<div style="display:flex;align-items:center;gap:8px"><button class="btn kucuk" data-dvgit="-1" aria-label="Önceki duvar" style="width:44px;height:40px;font-size:20px">‹</button><h3 style="flex:1;text-align:center;margin:0">Duvar '+n+dir+' <span class="e" style="font-weight:400">/ '+nw+'</span></h3><button class="btn kucuk" data-dvgit="1" aria-label="Sonraki duvar" style="width:44px;height:40px;font-size:20px">›</button></div>'+cephe(o)+ekle+
     '<div class="sl"><span class="e">Duvar ölçüsü (cm)</span><input data-dl="'+n+'" inputmode="decimal" value="'+(L!=null?cm(L):'')+'"></div>'+
     '<div class="sl"><span class="e">Oda yüksekliği (cm)</span><input data-hk="1" inputmode="decimal" value="'+(o.h?cm(o.h):'')+'"></div>';
   h+='<div class="oge">'+fotoBlok('w:'+n)+'</div>';
@@ -845,9 +845,10 @@ function duvarSayfa(n){
   kp.innerHTML=['1','2','3','⌫','4','5','6','İleri','7','8','9','.','⌄','0',',','✓'].map(function(k){return '<button type="button" data-k="'+k+'"'+(k==='İleri'||k==='✓'?' class="ok"':'')+'>'+k+'</button>'}).join('');
   document.body.appendChild(kp);var cur=null;
   function ok(el){return el&&el.matches&&el.matches('#sayfa [data-dl],#sayfa [data-hk],#sayfa [data-iv]')}
-  function ac(el){cur=el;el._taze=true;kp.classList.add('ac');$('sayfa').style.paddingBottom='250px';setTimeout(function(){try{el.scrollIntoView({block:'center'})}catch(x){}},50)}
+  function ac(el){cur=el;el._taze=true;kp.classList.add('ac');$('sayfa').style.paddingBottom='250px';setTimeout(function(){try{var r=el.getBoundingClientRect();if(r.bottom>innerHeight-270)el.scrollIntoView({block:'center'})}catch(x){}},350)}
   function kapat(){cur=null;kp.classList.remove('ac');var sy=$('sayfa');if(sy)sy.style.paddingBottom=''}
-  document.addEventListener('focusin',function(e){if(ok(e.target))ac(e.target)});
+  var sonOdak=0;document.addEventListener('focusin',function(e){if(ok(e.target)){sonOdak=Date.now();ac(e.target)}});
+  document.addEventListener('click',function(e){if(Date.now()-sonOdak<700&&e.target.closest&&e.target.closest('.fblok')){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('focusout',function(e){if(ok(e.target))setTimeout(function(){if(!ok(document.activeElement))kapat()},120)});
   kp.addEventListener('pointerdown',function(e){e.preventDefault()});
   function liste(){return [].slice.call($('sayfa').querySelectorAll('[data-dl],[data-hk],[data-iv]'))}
