@@ -803,13 +803,23 @@ $('sayfa').addEventListener('change',function(e){
 });
 
 /* ---- Kaydet / Paylaş: telefonun paylaşım menüsü (Drive, Dosyalar, WhatsApp...) ---- */
+function b64u(buf){var b=new Uint8Array(buf),t='';for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var r=atob(t),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,n:f.not||''}),u8=new TextEncoder().encode(j);
+  if(window.CompressionStream){var cs=new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip')));return location.origin+location.pathname+'#o=g'+b64u(await cs.arrayBuffer())}
+  return location.origin+location.pathname+'#o=r'+b64u(u8)}
 async function paylas(){
-  var f=DB.d[DB.a],ad=dosyaAd(f)+'.armode-olcu.json',j=dosyaJson(f),dosya;
-  try{dosya=new File([j],ad,{type:'application/json'})}catch(x){dosya=null}
-  if(dosya&&navigator.canShare&&navigator.canShare({files:[dosya]})){
-    try{await navigator.share({files:[dosya],title:f.ad});return}catch(x){if(x&&x.name==='AbortError')return}}
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Dosya indirildi')}
-  catch(x){toast('Paylaşım bu ortamda çalışmıyor')}}
+  kaydet();var f=DB.d[DB.a],url;
+  try{url=await linkYap(f)}catch(x){toast('Link hazırlanamadı');return}
+  if(navigator.share){try{await navigator.share({title:'ARMODE Ölçü · '+f.ad,text:f.ad+' ölçüleri. Linke dokunun, aynı programda açılır:',url:url});return}catch(x){if(x&&x.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('Link kopyalandı, mesaja yapıştırın')}catch(x){prompt('Linki kopyalayın',url)}}
+async function gelenAc(){var h=location.hash;if(h.indexOf('#o=')!==0)return;
+  try{var k=h.charAt(3),u8=unb64u(h.slice(4));
+    if(k==='g'){u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+    var d=JSON.parse(new TextDecoder().decode(u8));if(!d||!d.o)throw 0;
+    kaydet();var id='f'+Date.now();DB.d[id]=yeniDosya(id,(d.a||'Gelen ölçü')+' (gelen)',d.o);DB.d[id].not=d.n||'';DB.a=id;uygula();kaydet();
+    history.replaceState(null,'',location.pathname+location.search);render();toast('Paylaşılan ölçü açıldı: '+S.dosya)}
+  catch(x){toast('Paylaşılan link açılamadı')}}
 
 /* ---- Rapor / PDF: yazdır menüsünden PDF olarak kaydedilir ---- */
 function rapor(){
@@ -1268,6 +1278,7 @@ render();
   if(vv){vv.addEventListener('resize',boy);vv.addEventListener('scroll',boy);boy()}
   function kb(){var a=document.activeElement,ok=!!(a&&a.tagName==='INPUT'&&c.contains(a)&&a.id!=='cizAd');c.classList.toggle('kb',ok);c.classList.toggle('kbd',ok&&!!a.closest('#cizDuvar'));if(ok)setTimeout(pOdakla,120)}
   c.addEventListener('focusin',kb);c.addEventListener('focusout',function(){setTimeout(kb,150)})})();
+gelenAc();
 </script>
 </body>
 </html>
