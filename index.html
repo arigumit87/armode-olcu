@@ -1344,6 +1344,14 @@ render();
   if(vv){vv.addEventListener('resize',boy);vv.addEventListener('scroll',boy);boy()}
   function kb(){var a=document.activeElement,ok=!!(a&&a.tagName==='INPUT'&&c.contains(a)&&a.id!=='cizAd');c.classList.toggle('kb',ok);c.classList.toggle('kbd',ok&&!!a.closest('#cizDuvar'));if(ok)setTimeout(pOdakla,120)}
   c.addEventListener('focusin',kb);c.addEventListener('focusout',function(){setTimeout(kb,150)})})();
+/* Geri tuşu: hemen kapatma, önce sor */
+(function(){var cik=false;
+  try{history.pushState({armode:1},'',location.href)}catch(e){}
+  window.addEventListener('popstate',function(){
+    if(cik)return;
+    if(confirm('Uygulama kapatılsın mı?')){cik=true;history.back()}
+    else{try{history.pushState({armode:1},'',location.href)}catch(e){}}
+  })})();
 gelenAc();
 </script>
 </body>
