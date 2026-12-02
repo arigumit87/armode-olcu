@@ -470,7 +470,9 @@ function plan(o,W0,H0,fs0){
     if(lv>3)lv=3;LV[k]=lv;if(lv>maxLv)maxLv=lv;RC.push(r)});
   D.forEach(function(w,k){
     var a=w.a,ux=w.ux,uy=w.uy,nx=w.nx,ny=w.ny,mx=(a.x+w.b.x)/2,my=(a.y+w.b.y)/2;
-    if(k+1===S.cw)ga+='<line x1="'+X(a.x)+'" y1="'+Y(a.y)+'" x2="'+X(w.b.x)+'" y2="'+Y(w.b.y)+'" stroke="var(--lazer)" stroke-width="3.2" stroke-linecap="round"/>';
+    if(k+1===S.cw){var hs=[];o.items.forEach(function(q){if(q.wall===k+1&&(q.t==='pencere'||q.t==='kapi')&&q.gen>0)hs.push([Math.max(0,q.off||0),Math.min(w.L,(q.off||0)+q.gen)])});hs.sort(function(p,q){return p[0]-q[0]});
+      var cur=0,sg2=[];hs.forEach(function(r){if(r[0]>cur)sg2.push([cur,r[0]]);cur=Math.max(cur,r[1])});if(cur<w.L)sg2.push([cur,w.L]);
+      sg2.forEach(function(r){ga+='<line x1="'+X(a.x+ux*r[0])+'" y1="'+Y(a.y+uy*r[0])+'" x2="'+X(a.x+ux*r[1])+'" y2="'+Y(a.y+uy*r[1])+'" stroke="var(--lazer)" stroke-width="3.2" stroke-linecap="round"/>'})}
     /* ölçü çizgisi: dış yüzün dışında, uç işaretli, yazı çizgi boyunca */
     var gd0=gd,sd=true,dd=t+(15+(LV[k]||0)*13*fs)/s,pe=t+4/s,pf=dd+3/s,e1=[a.x-nx*dd,a.y-ny*dd],e2=[w.b.x-nx*dd,w.b.y-ny*dd];
     gd+='<line x1="'+X(a.x-nx*pe)+'" y1="'+Y(a.y-ny*pe)+'" x2="'+X(a.x-nx*pf)+'" y2="'+Y(a.y-ny*pf)+'" stroke="var(--soluk)" stroke-width=".7"/><line x1="'+X(w.b.x-nx*pe)+'" y1="'+Y(w.b.y-ny*pe)+'" x2="'+X(w.b.x-nx*pf)+'" y2="'+Y(w.b.y-ny*pf)+'" stroke="var(--soluk)" stroke-width=".7"/>';
@@ -498,8 +500,7 @@ function plan(o,W0,H0,fs0){
       if(it.t==='pencere'||it.t==='kapi'){
         if(!L)return;
         var col=it.t==='pencere'?'var(--mavi)':'var(--uyari)';
-        g+='<polygon points="'+Q([[x1,y1],[x2,y2],[x2-nx*t,y2-ny*t],[x1-nx*t,y1-ny*t]])+'" fill="var(--kart)"/>';
-        g+=ln([x1,y1],[x1-nx*t,y1-ny*t],'var(--yazi)',1.2)+ln([x2,y2],[x2-nx*t,y2-ny*t],'var(--yazi)',1.2);
+        var ee=1.6/s;g+='<polygon points="'+Q([[x1+nx*ee,y1+ny*ee],[x2+nx*ee,y2+ny*ee],[x2-nx*(t+ee),y2-ny*(t+ee)],[x1-nx*(t+ee),y1-ny*(t+ee)]])+'" fill="var(--kart)"/>';
         if(it.t==='pencere'){g+=ln([x1-nx*t,y1-ny*t],[x1-nx*t-nx*0,y1-ny*t],col,0)}
         else{var tipx=x1+nx*L,tipy=y1+ny*L,cr=nx*(uy*L)-ny*(ux*L);
           g+=ln([x1,y1],[tipx,tipy],col,1.6)+'<path d="M'+X(tipx)+' '+Y(tipy)+' A'+(L*s)+' '+(L*s)+' 0 0 '+(cr>0?1:0)+' '+X(x2)+' '+Y(y2)+'" fill="none" stroke="'+col+'" stroke-width=".9" stroke-dasharray="2.2 1.8"/>'}
