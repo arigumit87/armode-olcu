@@ -559,7 +559,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 02:55';
+var SURUM='03.12 03:10';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -844,10 +844,12 @@ function duvarSayfa(n){
 (function(){var kp=document.createElement('div');kp.id='skp2';
   kp.innerHTML=['1','2','3','⌫','4','5','6','İleri','7','8','9','.','⌄','0',',','✓'].map(function(k){return '<button type="button" data-k="'+k+'"'+(k==='İleri'||k==='✓'?' class="ok"':'')+'>'+k+'</button>'}).join('');
   document.body.appendChild(kp);var cur=null;
-  function ok(el){return el&&el.matches&&el.matches('#sayfa [data-dl],#sayfa [data-hk],#sayfa [data-iv]')}
-  function ac(el){cur=el;el._taze=true;kp.classList.add('ac');$('sayfa').style.paddingBottom='250px';setTimeout(function(){try{var r=el.getBoundingClientRect();if(r.bottom>innerHeight-270)el.scrollIntoView({block:'center'})}catch(x){}},350)}
-  function kapat(){cur=null;kp.classList.remove('ac');var sy=$('sayfa');if(sy)sy.style.paddingBottom=''}
-  var sonOdak=0;document.addEventListener('focusin',function(e){if(ok(e.target)){sonOdak=Date.now();ac(e.target)}});
+  function ok(el){return el&&el.matches&&el.matches('#sayfa [data-dl],#sayfa [data-hk],#sayfa [data-iv],#app .alan input,#app #hzIn')}
+  function ana(el){return el&&el.closest&&el.closest('#app')}
+  var sonDok=0;document.addEventListener('pointerdown',function(){sonDok=Date.now()},true);
+  function ac(el){cur=el;el._taze=true;kp.classList.add('ac');if(ana(el))document.body.style.paddingBottom='260px';else $('sayfa').style.paddingBottom='250px';setTimeout(function(){try{var r=el.getBoundingClientRect();if(r.bottom>innerHeight-270)el.scrollIntoView({block:'center'})}catch(x){}},350)}
+  function kapat(){cur=null;kp.classList.remove('ac');document.body.style.paddingBottom='';var sy=$('sayfa');if(sy)sy.style.paddingBottom=''}
+  var sonOdak=0;document.addEventListener('focusin',function(e){if(ok(e.target)&&(kp.classList.contains('ac')||Date.now()-sonDok<800)){sonOdak=Date.now();ac(e.target)}});
   document.addEventListener('click',function(e){if(Date.now()-sonOdak<700&&e.target.closest&&e.target.closest('.fblok')){e.preventDefault();e.stopPropagation()}},true);
   document.addEventListener('focusout',function(e){if(ok(e.target))setTimeout(function(){if(!ok(document.activeElement))kapat()},120)});
   kp.addEventListener('pointerdown',function(e){e.preventDefault()});
@@ -855,6 +857,7 @@ function duvarSayfa(n){
   kp.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!cur)return;var k=b.dataset.k,el=cur;
     if(k==='⌄'){el.blur();kapat();return}
     if(k==='⌫'){el.value=el._taze?'':el.value.slice(0,-1);el._taze=false;return}
+    if((k==='✓'||k==='İleri')&&ana(el)){el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));return}
     if(k==='✓'||k==='İleri'){var ix=liste().indexOf(el);el.dispatchEvent(new Event('change',{bubbles:true}));
       if(k==='İleri'){var L=liste();if(L[ix+1])L[ix+1].focus();else kapat()}else{kapat()}return}
     var c=k===','?'.':k;if(el._taze){el.value='';el._taze=false}if(c==='.'&&el.value.indexOf('.')>=0)return;el.value+=c});
@@ -912,6 +915,7 @@ function render(){try{lzEtiket()}catch(x){}
   h+='<div class="oge"><div class="tipler">'+Object.keys(TIPLER).map(function(t){return '<button data-ekle="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div></div></div>';
   h+='<div class="kart"><h2>Notlar</h2><textarea id="not" placeholder="Bu oda için not yazın">'+S.not+'</textarea></div>';
   $('app').innerHTML=h;mvUyg();
+  [].forEach.call(document.querySelectorAll('#app .alan input,#app #hzIn'),function(i){i.setAttribute('inputmode','none')});
   var inp=$('hzIn')&&S.sel?$('hzIn'):document.querySelector('.alan.sec input');if(inp){inp.focus();inp.select&&inp.select()}
   kaydet()}
 
