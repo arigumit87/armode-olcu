@@ -132,7 +132,10 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzsatir .btn.yuOk svg{width:18px;height:18px}
 #yuBilgi{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .yzsatir .btn.yuOk:active{background:var(--lazer);color:#06210f}
-.yzalt .btn.ik{font-size:26px;font-weight:800;color:var(--yazi);border:2px solid var(--yazi);background:var(--kart)}
+.yzalt .btn.ik{font-size:20px;font-weight:800;color:var(--yazi);border:1.5px solid var(--yazi);background:var(--kart);height:32px;padding:0 10px;line-height:1}
+.yzalt .btn.ik svg{width:18px;height:18px}
+.yz{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+.yzalt{gap:5px}
 .yzkp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.yzkp button{height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;font:700 18px var(--font-sayi);padding:0}.yzkp button:active{background:var(--cizgi)}.yzkp .ok{grid-column:span 2;background:var(--lazer);color:#fff;border-color:var(--lazer)}
 .yzik{display:flex;gap:5px;overflow-x:auto}.yzik button{flex:0 0 auto;width:40px;height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 8.5px var(--font-baslik)}.yzik button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}.yzik button.on{background:var(--lazer);color:#fff;border-color:var(--lazer)}
 
@@ -241,14 +244,14 @@ function tema(){try{var t=localStorage.getItem('armode_tema');return TEMA_IK[t]?
 function temaUygula(){var t=tema(),k=t==='koyu'||(t==='oto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-tema',k?'dark':'light');
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=k?'#121512':'#ffffff'}
-var RENKLER=[['yesil','Yeşil',null,null],['neon','Neon','#00e5ff','#d500f9'],['okyanus','Okyanus','#06b6d4','#2563eb'],['gunbatimi','Gün batımı','#f97316','#db2777'],['mor','Mor','#8b5cf6','#ec4899'],['zumrut','Zümrüt','#059669','#65a30d'],['ates','Ateş','#dc2626','#f59e0b'],['buz','Buz','#38bdf8','#818cf8']];
-function renk(){try{var r=localStorage.getItem('armode_renk');return RENKLER.some(function(x){return x[0]===r})?r:'yesil'}catch(x){return 'yesil'}}
+var RENKLER=[['neon','Neon','#00e5ff','#d500f9'],['okyanus','Okyanus','#06b6d4','#2563eb'],['gunbatimi','Gün batımı','#f97316','#db2777'],['mor','Mor','#8b5cf6','#ec4899'],['zumrut','Zümrüt','#059669','#65a30d'],['ates','Ateş','#dc2626','#f59e0b'],['buz','Buz','#38bdf8','#818cf8']];
+function renk(){try{var r=localStorage.getItem('armode_renk');return RENKLER.some(function(x){return x[0]===r})?r:'neon'}catch(x){return 'neon'}}
 function renkUygula(){var r=renk(),R=document.documentElement,o=RENKLER.filter(function(x){return x[0]===r})[0];
   if(!o||!o[2]){R.removeAttribute('data-renk');['--lazer','--lazer-acik','--grad'].forEach(function(k){R.style.removeProperty(k)});return}
   R.setAttribute('data-renk',r);R.style.setProperty('--lazer',o[2]);R.style.setProperty('--lazer-acik','color-mix(in srgb,'+o[2]+' 20%,transparent)');R.style.setProperty('--grad','linear-gradient(135deg,'+o[2]+','+o[3]+')')}
 function temaSayfa(){var t=tema(),r=renk();
   var h='<h3>Tema</h3><div class="tmt">'+['acik','koyu','oto'].map(function(k){return '<button class="btn'+(k===t?' on':'')+'" data-tm="'+k+'">'+TEMA_IK[k]+' '+{acik:'Açık',koyu:'Koyu',oto:'Otomatik'}[k]+'</button>'}).join('')+'</div>';
-  h+='<h3>Tema rengi</h3><div class="tmr">'+RENKLER.map(function(o){return '<button class="'+(o[0]===r?'on':'')+'" data-tr="'+o[0]+'" aria-label="'+o[1]+'" title="'+o[1]+'" style="background:'+(o[2]?'linear-gradient(135deg,'+o[2]+','+o[3]+')':'#12a150')+'"></button>'}).join('')+'</div>';
+  h+='<h3>Tema rengi</h3><div class="tmr">'+RENKLER.map(function(o){return '<button class="'+(o[0]===r?'on':'')+'" data-tr="'+o[0]+'" aria-label="'+o[1]+'" title="'+o[1]+'" style="background:'+'linear-gradient(135deg,'+o[2]+','+o[3]+')'+'"></button>'}).join('')+'</div>';
   h+='<div class="not">Seçili renk: '+RENKLER.filter(function(x){return x[0]===r})[0][1]+'</div><button class="btn" id="tmKapat">Kapat</button>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 function temaDegis(){temaSayfa()}
