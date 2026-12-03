@@ -520,8 +520,12 @@ function yuruyus(ei){
     function coz(s){s=norm(s);if(!s)return null;var out=[],m;
       s=s.replace(/\s+(yap|olsun|ayarla|yaz|gir)$/,'');
       m=s.match(/^(?:tavan(?:\s+yüksekli(?:k|ği))?|yüksekli(?:k|ği))\s+(.+)$/);if(m){var rh=coz(m[1]);if(rh&&rh.length===1&&rh[0].n!=null)return [{h:rh[0].n}];return null}
-      var CM={'geri':'geri','geri al':'geri','ileri':'ileri','bitir':'bitir','birleştir':'birles','kaydet':'kaydet','odayı kaydet':'kaydet','kiriş':'kiris','kolon':'kolon','pencere':'pencere','kapı':'kapi','tamam':'tamam','onayla':'tamam'};
+      var CM={'geri':'geri','geri al':'geri','ileri':'ileri','bitir':'bitir','bitti':'tamam','birleştir':'birles','duvarları birleştir':'birles','ileri al':'ileri','iptal':'iptal','vazgeç':'iptal','kaydet':'kaydet','odayı kaydet':'kaydet','kiriş':'kiris','kolon':'kolon','pencere':'pencere','kapı':'kapi','tamam':'tamam','onayla':'tamam'};
       if(CM[s]){return [{c:CM[s]}]}
+      var EN={'kiriş':'kiris','kolon':'kolon','pencere':'pencere','kapı':'kapi','niş':'nis','diş':'dis','duvar dişi':'dis','kademe':'kademe','tavan kademesi':'kademe','priz':'priz','anahtar':'anahtar','evye':'evye','evye tesisatı':'evye','pano':'pano','elektrik panosu':'pano','kombi':'kombi','boru':'boru','boru tesisat':'boru','tesisat':'boru'},ORD={'birinci':1,'ikinci':2,'üçüncü':3,'dördüncü':4,'beşinci':5,'altıncı':6,'yedinci':7,'sekizinci':8};
+      var me=s.match(/^(?:duvar\s+(\S+?)\s+|(birinci|ikinci|üçüncü|dördüncü|beşinci|altıncı|yedinci|sekizinci)\s+duvara\s+)?(kiriş|kolon|pencere|kapı|niş|duvar dişi|diş|tavan kademesi|kademe|priz|anahtar|evye tesisatı|evye|elektrik panosu|pano|kombi|boru tesisat|boru|tesisat)(?:\s+(?:ekle|koy|ekleyin))?$/);
+      if(me){var wn=null;if(me[1]){wn=/^\d+$/.test(me[1])?+me[1]:(TK[me[1]]!=null&&TK[me[1]]<10&&TK[me[1]]>0?TK[me[1]]:null);if(!wn)return null}else if(me[2])wn=ORD[me[2]];
+        var r2=[];if(wn)r2.push({s:wn});r2.push({c:EN[me[3]]});return r2}
       var YN={'yukarı':'N','kuzey':'N','aşağı':'S','güney':'S','sol':'W','batı':'W','sağ':'E','doğu':'E'};
       /* "duvar N" öneki */
       var dv=null;m=s.match(/^duvar\s+(\S+)\s+(.+)$/);if(m){var dn=/^\d+$/.test(m[1])?+m[1]:(TK[m[1]]!=null&&TK[m[1]]<10?TK[m[1]]:null);if(dn){dv=dn;s=m[2]}else{
@@ -544,7 +548,9 @@ function yuruyus(ei){
       return out.length?out:null}
     function uygula(a){var ok=true;
       a.forEach(function(x){
-        if(x.h!=null){$('yuH').value=String(x.h);ciz()}
+        if(x.s!=null){if(W[x.s-1]){selW=x.s;WE=null;M=null;ciz()}else{toast('Duvar '+x.s+' yok');ok=false}}
+        else if(x.c==='iptal'){if(M){M=null;ciz()}else ok=false}
+        else if(x.h!=null){$('yuH').value=String(x.h);ciz()}
         else if(x.w!=null){if(W[x.w-1]){WE=x.w-1;selW=x.w;ciz()}else{toast('Duvar '+x.w+' yok');ok=false}}
         else if(x.d){var b=document.querySelector('.yuOk[data-d="'+x.d+'"]');if(b&&b.style.display!=='none')b.click();else yon=x.d}
         else if(x.n!=null){$('yuIn').value=String(x.n);ekle()}
