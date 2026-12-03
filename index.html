@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .ust h1{font:700 20px/1 var(--font-baslik);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
-.ust>div:first-child{flex:0 0 auto}
+.ust>div:first-child{flex:1 1 0;min-width:150px}
 .ust .btn.ic{flex:0 0 auto}
 .ust small{display:block;color:var(--soluk);font-size:11px;margin-top:3px}
 .dosya{border:1px solid var(--cizgi);background:var(--kart);border-radius:10px;padding:8px 12px;font-weight:500;max-width:100%;min-width:0;flex:1 0 100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -629,7 +629,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:20';
+var SURUM='04.12 10:25';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
