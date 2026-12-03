@@ -624,7 +624,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='03.12 23:40';
+var SURUM='03.12 23:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1682,18 +1682,22 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
   if(P.BluetoothLe){var B=P.BluetoothLe,sv=SVC.toLowerCase(),ch=CHR.toLowerCase();
     var hexDv=function(h){if(h&&typeof h==='object'&&h.byteLength!=null)return h instanceof DataView?h:new DataView(h.buffer||h);var t=String(h||'').replace(/[^0-9a-fA-F]/g,''),a=[];for(var i=0;i+1<t.length;i+=2)a.push(parseInt(t.substr(i,2),16));return new DataView(new Uint8Array(a).buffer)};
     window.baglan=function(){if(bagli){try{B.disconnect({deviceId:BLE.id})}catch(x){}bagli=false;render();return}window.lazerBaglan()};
-    window.lazerBaglan=async function(){BLE.hata='';
+    BLE.dl={};
+    window.lazerBaglan=async function(sid){BLE.hata='';
       try{await B.initialize({androidNeverForLocation:false});
         try{var en=await B.isEnabled();if(en&&en.value===false){toast('Bluetooth kapalı, açılıyor…');try{await B.requestEnable()}catch(x){}}}catch(x){}
         try{var le=await B.isLocationEnabled();if(le&&le.value===false){toast('Konum kapalı · açın, sonra Lazer\'e tekrar basın');await B.openLocationSettings();return}}catch(x){}
-        var d=await B.requestDevice({optionalServices:[sv]});var id=BLE.id=d.deviceId;
-        B.addListener('disconnected|'+id,function(){bagli=false;render();toast('Lazer bağlantısı koptu')});
+        var id,ad;if(sid&&sid.id){id=sid.id;ad=sid.ad}else{var d=await B.requestDevice({optionalServices:[sv]});id=d.deviceId;ad=d.name||'Bosch lazer'}
+        BLE.id=id;BLE.ad=ad;
+        if(!BLE.dl[id]){BLE.dl[id]=1;
+          B.addListener('disconnected|'+id,function(){bagli=false;render();toast('Lazer bağlantısı koptu')});
+          B.addListener('notification|'+id+'|'+sv+'|'+ch,function(ev){try{lazerGelen({target:{value:hexDv(ev.value)}})}catch(x){BLE.hata='Paket okunamadı: '+x.message;render()}})}
         await B.connect({deviceId:id});
-        B.addListener('notification|'+id+'|'+sv+'|'+ch,function(ev){try{lazerGelen({target:{value:hexDv(ev.value)}})}catch(x){BLE.hata='Paket okunamadı: '+x.message;render()}});
         await B.startNotifications({deviceId:id,service:sv,characteristic:ch});
         var wp={deviceId:id,service:sv,characteristic:ch,value:'c0 55 02 01 00 1a'};try{await B.write(wp)}catch(y){try{await B.writeWithoutResponse(wp)}catch(z){BLE.hata='Komut yazılamadı: '+(z.message||z)}}
-        bagli=true;render();toast('Lazere bağlandı')
-      }catch(x){bagli=false;BLE.hata=(x&&x.message)||String(x);render()}}}
+        try{localStorage.setItem('armodeLazer',JSON.stringify({id:id,ad:ad}))}catch(x){}
+        bagli=true;render();toast('Lazere bağlandı · '+ad)
+      }catch(x){bagli=false;BLE.hata=(x&&x.message)||String(x);render();if(sid)toast('Son lazere bağlanılamadı · lazer açık mı?')}}}
   /* Paylaşım */
   if(P.Share){var SH=P.Share;
     window.progGonder=async function(){try{await SH.share({title:'ARMODE Ölçü',text:'ARMODE Ölçü programı. Linke dokunun, ana ekrana ekleyin:',url:PROG_URL})}catch(x){}};
@@ -1705,6 +1709,23 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
       try{var w=await P.Filesystem.writeFile({path:ad,data:j,directory:'CACHE',encoding:'utf8'});
         await SH.share({title:f.ad,files:[w.uri],dialogTitle:'Ölçü dosyasını gönder'})}catch(x){if(!/cancel/i.test(String(x&&x.message)))toast('Dosya paylaşılamadı')}}}
 })();
+/* Lazer düğmesi: akıllı seçenekler */
+var baglanIlk=baglan;
+function lazerMenu(){
+  var son=null;try{son=JSON.parse(localStorage.getItem('armodeLazer')||'null')}catch(x){}
+  var nat=!!window.APK;
+  if(!bagli&&!(nat&&son)){baglanIlk();return}
+  var e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
+  function kapat(){e.remove()}
+  function bt(t,f,ana){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;margin:8px 0 0;padding:13px;border-radius:14px;border:1px solid var(--cizgi,#ccc);background:'+(ana?'linear-gradient(135deg,#00e5ff,#a020f0)':'transparent')+';color:'+(ana?'#fff':'inherit')+';font:inherit;font-weight:600;font-size:15px';b.onclick=function(){kapat();f&&f()};return b}
+  var k=document.createElement('div');k.className='kt';
+  var h=document.createElement('h3');h.textContent=bagli?'Lazer bağlı':'Lazer';k.appendChild(h);
+  var p=document.createElement('p');p.textContent=bagli?((BLE.ad||(son&&son.ad)||'Bosch lazer')+' · ölçü tuşuna basınca değer gelir'):'Son kullanılan lazer kayıtlı';k.appendChild(p);
+  if(bagli){k.appendChild(bt('Bağlantıyı kes',function(){baglanIlk()},false));k.appendChild(bt('Başka lazer ara',function(){try{if(window.APK)window.Capacitor.Plugins.BluetoothLe.disconnect({deviceId:BLE.id})}catch(x){}bagli=false;render();window.lazerBaglan()},false))}
+  else{k.appendChild(bt('Bağlan: '+(son.ad||'son lazer'),function(){window.lazerBaglan(son)},true));k.appendChild(bt('Yeni lazer ara',function(){window.lazerBaglan()},false))}
+  k.appendChild(bt('Kapat',null,false));
+  e.appendChild(k);e.onclick=function(ev){if(ev.target===e)kapat()};document.body.appendChild(e)}
+window.baglan=lazerMenu;
 gelenAc();
 </script>
 </body>
