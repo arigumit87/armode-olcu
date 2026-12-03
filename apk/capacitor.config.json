@@ -1,0 +1,11 @@
+{
+  "appId": "tr.armode.olcu",
+  "appName": "ARMODE Ölçü",
+  "webDir": "www",
+  "server": {
+    "url": "https://arigumit87.github.io/armode-olcu/",
+    "androidScheme": "https",
+    "allowNavigation": ["arigumit87.github.io"]
+  },
+  "android": { "allowMixedContent": false }
+}
