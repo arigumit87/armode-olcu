@@ -7,5 +7,7 @@
     "androidScheme": "https",
     "allowNavigation": ["arigumit87.github.io"]
   },
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false },
+  "plugins": {},
+  "adjustMarginsForEdgeToEdge": "force"
 }
