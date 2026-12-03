@@ -1,8 +1,11 @@
 import re,sys,os,shutil,subprocess
 m='android/app/src/main/AndroidManifest.xml'
 s=open(m,encoding='utf8').read()
-izin=['RECORD_AUDIO','VIBRATE','WAKE_LOCK','MODIFY_AUDIO_SETTINGS','BLUETOOTH','BLUETOOTH_ADMIN','BLUETOOTH_SCAN','BLUETOOTH_CONNECT','ACCESS_FINE_LOCATION']
+izin=['RECORD_AUDIO','VIBRATE','WAKE_LOCK','MODIFY_AUDIO_SETTINGS','BLUETOOTH','BLUETOOTH_ADMIN','BLUETOOTH_CONNECT']
 ek=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%i for i in izin if 'permission.%s"'%i not in s)
+# Android 12+: Bluetooth araması konum için kullanılmaz; konum izni yalnız Android 11 ve altında
+if 'permission.BLUETOOTH_SCAN"' not in s: ek+='    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>\n'
+if 'permission.ACCESS_FINE_LOCATION"' not in s: ek+='    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>\n'
 ek+='    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n'
 s=s.replace('</manifest>',ek+'</manifest>')
 s=s.replace('<activity ','<activity android:screenOrientation="portrait" ',1) if 'screenOrientation' not in s else s
