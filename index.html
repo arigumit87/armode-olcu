@@ -1034,7 +1034,9 @@ $('bKaydet').onclick=function(){kaydet();toast('Kaydedildi'+(S.dosya?' · '+S.do
 $('perde').addEventListener('click',function(e){if(e.target===this)this.classList.remove('ac')});
 /* Genel sesli kontrol: ekrandaki görünür düğmeleri adıyla bulup basar */
 var SES={acik:false,rec:null,hook:null,ac:null,
-  bip:function(ok){try{SES.ac=SES.ac||new (window.AudioContext||window.webkitAudioContext)();var o=SES.ac.createOscillator(),g=SES.ac.createGain();o.connect(g);g.connect(SES.ac.destination);o.frequency.value=ok?880:220;g.gain.value=.08;o.start();o.stop(SES.ac.currentTime+(ok?.07:.18))}catch(x){}},
+  bip:function(ok){try{var A=SES.ac=SES.ac||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume();var t=A.currentTime;
+    function nota(f,t0,d,tip,v){var o=A.createOscillator(),g=A.createGain();o.type=tip;o.frequency.value=f;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.start(t0);o.stop(t0+d+.02)}
+    if(ok){nota(784,t,.16,'sine',.16);nota(1175,t+.09,.28,'sine',.14);nota(1568,t+.09,.28,'sine',.04)}else{nota(330,t,.18,'triangle',.12);nota(262,t+.12,.26,'triangle',.1)}}catch(x){}},
   anahtar:function(t){return String(t||'').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşüâîû]/g,'')},
   sync:function(){[].forEach.call(document.querySelectorAll('.mikBtn'),function(b){b.classList.toggle('on',SES.acik)})},
   eslestir:function(txt){
@@ -1066,6 +1068,14 @@ var SES={acik:false,rec:null,hook:null,ac:null,
     try{rec.start()}catch(x){}},
   toggle:function(){if(SES.acik){SES.acik=false;try{SES.rec.stop()}catch(x){}SES.sync();toast('Sesli giriş kapalı');return}SES.acik=true;SES.sync();toast('Dinliyorum · komut ya da ölçü söyleyin');SES.baslat()}};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.mikBtn'))SES.toggle()});
+/* Ekran açık kalsın: uygulama görünürken uyku kilidi; 10 dk dokunuş yoksa bırakılır */
+var EKRAN={kilit:null,zm:null,
+  al:function(){clearTimeout(EKRAN.zm);EKRAN.zm=setTimeout(EKRAN.birak,600000);
+    try{if(!navigator.wakeLock||document.hidden||EKRAN.kilit)return;navigator.wakeLock.request('screen').then(function(k){EKRAN.kilit=k;k.addEventListener('release',function(){EKRAN.kilit=null})}).catch(function(){})}catch(x){}},
+  birak:function(){if(typeof SES!=='undefined'&&SES.acik){EKRAN.zm=setTimeout(EKRAN.birak,600000);return}try{if(EKRAN.kilit)EKRAN.kilit.release()}catch(x){}EKRAN.kilit=null}};
+['pointerdown','keydown','touchstart'].forEach(function(n){document.addEventListener(n,function(){EKRAN.al()},{passive:true,capture:true})});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)EKRAN.al()});
+EKRAN.al();
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SES.acik){SES.acik=false;try{SES.rec.stop()}catch(x){}SES.sync()}});
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1800)}
 
