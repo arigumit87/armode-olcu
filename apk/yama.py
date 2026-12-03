@@ -16,3 +16,29 @@ for d,b in boy.items():
         f='%s/mipmap-%s/%s'%(res,d,ad)
         if os.path.exists(f) or ad!='ic_launcher_foreground.png':
             subprocess.check_call(['convert','../icon-512.png','-resize','%dx%d'%(b,b),f])
+# sistem çubuklarının altına girmesin
+java='''package tr.armode.olcu;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        View root = findViewById(android.R.id.content);
+        root.setBackgroundColor(Color.WHITE);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, w) -> {
+            Insets i = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
+}
+'''
+open('android/app/src/main/java/tr/armode/olcu/MainActivity.java','w',encoding='utf8').write(java)

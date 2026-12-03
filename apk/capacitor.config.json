@@ -5,9 +5,11 @@
   "server": {
     "url": "https://arigumit87.github.io/armode-olcu/",
     "androidScheme": "https",
-    "allowNavigation": ["arigumit87.github.io"]
+    "allowNavigation": [
+      "arigumit87.github.io"
+    ]
   },
-  "android": { "allowMixedContent": false },
-  "plugins": {},
-  "adjustMarginsForEdgeToEdge": "force"
+  "android": {
+    "allowMixedContent": false
+  }
 }
