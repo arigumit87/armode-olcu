@@ -236,7 +236,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .cizduvar{max-height:calc(var(--vvh,100vh)*.4);overflow:auto;display:flex;flex-direction:column;gap:6px}
 .ic{width:38px;padding:4px 0;font-size:18px;line-height:1}
 .mono{font-family:var(--font-sayi)}
-.dsatir{display:flex;gap:8px;align-items:center}
+.dsatir{display:flex;gap:6px;align-items:center}
 .dsatir .btn:first-child{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsatir .on{border-color:var(--lazer);background:var(--lazer-acik)}
 .sayfa input.metin{font:inherit;width:100%;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:8px 10px}
@@ -629,7 +629,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:15';
+var SURUM='04.12 10:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1209,7 +1209,7 @@ function dosyaSayfa(){
   h+=konumHtml(a);
   h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button>';
   Object.keys(DB.d).sort(function(x,y){var e=function(k){return +String(k).slice(1)||DB.d[k].t||0};return e(y)-e(x)}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
-    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● SEÇİLİ · ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button>'+(f.konum?'<button class="btn kucuk" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">📍</button>':'')+'<button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button>'+(on?'':'<button class="btn kucuk" data-dsil="'+id+'">Sil</button>')+'</div>'});
+    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button>'+(f.konum?'<button class="btn kucuk" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">📍</button>':'')+'<button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button>'+(on?'':'<button class="btn kucuk" data-dsil="'+id+'">Sil</button>')+'</div>'});
   h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
