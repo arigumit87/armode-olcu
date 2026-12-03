@@ -177,6 +177,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzdock{gap:5px}.yzdock .btn{padding:6px 10px;font-size:13px}.yzsatir .btn{flex:0 0 38px;padding:6px 0;font-size:17px}.yzsatir input{font-size:17px;padding:6px 8px}.yzchips .sekme{padding:4px 9px;font-size:12px}.yzdock summary{font-size:12px}
 .yzsatir .btn.yuOk{display:flex;align-items:center;justify-content:center;flex:0 0 36px;height:34px;padding:0;font-size:22px;font-weight:800;line-height:1;color:var(--yazi);background:var(--lazer-acik);border:1.5px solid var(--lazer)}
 .yzsatir .btn.yuOk svg{width:18px;height:18px}
+.yzsatir{gap:4px}.yzsatir .btn.yuOk{flex:0 0 32px}.yzsatir .btn.yuKt{flex:0 0 32px}.yzsatir input#yuIn{flex:1 1 90px;min-width:90px;padding:6px 4px;text-align:center}
 #yuBilgi{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .yzsatir .btn.yuOk:active{background:var(--lazer);color:#06210f}
 .yzalt .btn.ik{font-size:20px;font-weight:800;color:var(--yazi);border:1.5px solid var(--yazi);background:var(--kart);height:32px;padding:0 10px;line-height:1}
@@ -630,7 +631,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 08:30';
+var SURUM='04.12 09:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
