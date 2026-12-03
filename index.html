@@ -402,7 +402,7 @@ function yuruyus(ei){
   var UN=[],RE=[],LAST=null;
   function snap(){return JSON.stringify({W:W,IT:IT,bit:bit,yon:yon})}
   function geriYukle(sn){var o=JSON.parse(sn);W=o.W;IT=o.IT;bit=o.bit;yon=o.yon;M=null;WE=null;selW=0;LAST=sn;ciz()}
-  function ciz(){try{var _a=$('yzAlan'),_g=$('yuGz');if(_a&&_g){var _r=_a.getBoundingClientRect(),_y=yz.getBoundingClientRect();_g.style.left=(_r.right-_y.left-42)+'px';_g.style.top=(_r.top-_y.top+8)+'px'}}catch(x){}
+  function ciz(){try{var _a=$('yzAlan'),_g=$('yuGz');if(_a&&_g){var _r=_a.getBoundingClientRect(),_y=yz.getBoundingClientRect();_g.style.left=(_r.right-_y.left-42)+'px';_g.style.top=(_r.top-_y.top+(gor==='3b'?50:8))+'px'}}catch(x){}
     var sn0=snap();if(LAST===null)LAST=sn0;else if(sn0!==LAST){UN.push(LAST);if(UN.length>80)UN.shift();RE=[];LAST=sn0}
     if($('yuGeri'))$('yuGeri').style.opacity=UN.length?1:.3;if($('yuIleri'))$('yuIleri').style.opacity=RE.length?1:.3;
     if(selW>W.length)selW=0;if(WE!=null&&WE>=W.length)WE=null;
@@ -631,7 +631,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 09:30';
+var SURUM='04.12 09:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
