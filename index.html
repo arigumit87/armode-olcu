@@ -626,7 +626,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 01:30';
+var SURUM='04.12 01:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1696,8 +1696,8 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
         var id,ad;if(sid&&sid.id){id=sid.id;ad=sid.ad}else{var d=await B.requestDevice({optionalServices:[sv,SV2]});id=d.deviceId;ad=d.name||'Bosch lazer'}
         BLE.id=id;BLE.ad=ad;lzd('cihaz: '+ad);
         try{localStorage.setItem('armodeLazer',JSON.stringify({id:id,ad:ad}))}catch(x){}
-        lzd('bağlanıyor…');await B.connect({deviceId:id,timeout:15000});lzd('bağlandı');
-        var gs=await B.getServices({deviceId:id}),svc=null,chr=null,hit=null;
+        lzd('bağlanıyor…');await B.connect({deviceId:id,timeout:15000});lzd('bağlandı');await bekle(1500);
+        var gs=await B.getServices({deviceId:id}),svc=null,chr=null,hit=null;lzd('servisler alındı');await bekle(1500);
         (gs.services||[]).forEach(function(x){var u=String(x.uuid).toLowerCase();if(!hit&&(u===sv||u===SV2))hit=x});
         if(!hit)throw new Error('Bosch ölçüm servisi bulunamadı');
         svc=String(hit.uuid).toLowerCase();
@@ -1706,12 +1706,12 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
         var cw=cc.filter(function(c){var pr=c.properties||{};return pr.write||pr.writeWithoutResponse})[0]||cc[0];
         if(!cw)throw new Error('Bildirim özelliği olan kanal yok');
         chr=String(cw.uuid).toLowerCase();
-        var key=id+'|'+svc+'|'+chr;
+        var key=id+'|'+svc+'|'+chr;lzd('kanal seçildi '+chr.slice(0,8)+(cw.properties&&(cw.properties.write||cw.properties.writeWithoutResponse)?' yazılabilir':' yazılamaz'));await bekle(2000);
         if(!BLE.dl[key]){BLE.dl[key]=1;
           B.addListener('disconnected|'+id,function(){bagli=false;render();lzd('bağlantı koptu')});
           B.addListener('notification|'+id+'|'+svc+'|'+chr,function(ev){lzd('paket: '+String(ev.value).slice(0,40));try{lazerGelen({target:{value:hexDv(ev.value)}})}catch(x){BLE.hata='Paket okunamadı: '+x.message;render()}})}
-        await B.startNotifications({deviceId:id,service:svc,characteristic:chr});lzd('bildirim açıldı · ölçü tuşuna basın');
-        var wp={deviceId:id,service:svc,characteristic:chr,value:'c0 55 02 01 00 1a'};try{await B.write(wp);lzd('komut yazıldı')}catch(y){try{await B.writeWithoutResponse(wp);lzd('komut yazıldı (yanıtsız)')}catch(z){lzd('komut yazılamadı: '+(z.message||z))}}
+        await B.startNotifications({deviceId:id,service:svc,characteristic:chr});lzd('bildirim açıldı · ölçü tuşuna basın');await bekle(1500);
+        var wp={deviceId:id,service:svc,characteristic:chr,value:'c0 55 02 01 00 1a'};var yz2=cw.properties&&(cw.properties.write||cw.properties.writeWithoutResponse);if(!yz2){lzd('kanal yazılamaz, komut atlandı')}else try{await B.write(wp);lzd('komut yazıldı')}catch(y){try{await B.writeWithoutResponse(wp);lzd('komut yazıldı (yanıtsız)')}catch(z){lzd('komut yazılamadı: '+(z.message||z))}}
         bagli=true;render();toast('Lazere bağlandı · '+ad)
       }catch(x){bagli=false;BLE.hata=(x&&x.message)||String(x);render();lzd('HATA: '+BLE.hata)}}}
   /* Paylaşım */
