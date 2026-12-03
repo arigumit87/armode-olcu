@@ -626,7 +626,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 03:35';
+var SURUM='04.12 03:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -955,7 +955,7 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
   document.addEventListener('touchmove',function(e){if(ok(e)&&(e.touches.length>1||MV.z>1.02))e.preventDefault()},{passive:false});
   document.addEventListener('wheel',function(e){if(!ok(e))return;e.preventDefault();var B=bs(),sx=MV.x+(e.clientX-B.r.left)/B.r.width*B.w/MV.z,sy=MV.y+(e.clientY-B.r.top)/B.r.height*B.h/MV.z;MV.z=Math.max(.6,Math.min(16,MV.z*(e.deltaY<0?1.15:1/1.15)));MV.x=sx-(e.clientX-B.r.left)/B.r.width*B.w/MV.z;MV.y=sy-(e.clientY-B.r.top)/B.r.height*B.h/MV.z;mvUyg()},{passive:false});
 })();
-function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>'+(bagli?'<span style="font-size:11px;margin-left:3px">bağlı</span>':'');b.setAttribute('aria-label',bagli?'Lazer bağlı':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.style.color=bagli?'#fff':'';b.style.background=bagli?'linear-gradient(135deg,#00e5ff,#a020f0)':'';b.style.borderColor=bagli?'transparent':''}}
+function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>';b.setAttribute('aria-label',bagli?'Lazer bağlı · bağlantıyı yönet':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.style.color=bagli?'#fff':'';b.style.background=bagli?'linear-gradient(135deg,#00e5ff,#a020f0)':'';b.style.borderColor=bagli?'transparent':'';b.style.padding='';b.style.minWidth=''}}
 function geriAlHtml(){return S.silinen&&S.silinen.f===DB.a?'<button class="btn" id="bGeriAl" style="width:100%;margin-bottom:8px;border-color:var(--uyari)">↶ Silinen odayı geri al: '+S.silinen.o.ad+'</button>':''}
 function render(){try{lzEtiket()}catch(x){}
   try{if(S.giris)sessionStorage.removeItem('armGiris');else sessionStorage.setItem('armGiris','0')}catch(x){}
