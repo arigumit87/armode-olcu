@@ -631,7 +631,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 09:45';
+var SURUM='04.12 09:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1749,7 +1749,8 @@ function lazerMenu(){
   var h=document.createElement('h3');h.textContent=bagli?'Lazer bağlı':'Lazer';k.appendChild(h);
   var p=document.createElement('p');p.textContent=bagli?((BLE.ad||(son&&son.ad)||'Bosch lazer')+' · ölçü tuşuna basınca değer gelir'):'Son kullanılan lazer kayıtlı';k.appendChild(p);
   if(bagli){k.appendChild(bt('Bağlantıyı kes',function(){baglanIlk()},false));k.appendChild(bt('Başka lazer ara',function(){try{if(window.APK)window.Capacitor.Plugins.BluetoothLe.disconnect({deviceId:BLE.id})}catch(x){}bagli=false;render();window.lazerBaglan()},false))}
-  else{k.appendChild(bt('Bağlan: '+(son.ad||'son lazer'),function(){window.lazerBaglan(son)},true));k.appendChild(bt('Yeni lazer ara',function(){window.lazerBaglan()},false))}
+  else{var bb=bt('Bağlan: '+(son.ad||'son lazer'),null,true);bb.onclick=async function(){if(bb.disabled)return;bb.disabled=true;bb.textContent='Bağlanıyor…';p.textContent='Lazer açık ve yakında olsun, birkaç saniye sürer';try{await window.lazerBaglan(son)}catch(x){BLE.hata=String(x&&x.message||x)}
+    if(bagli){h.textContent='Lazer bağlı';bb.textContent='Bağlandı ✓';p.textContent=(BLE.ad||son.ad||'Bosch lazer')+' · ölçü tuşuna basınca değer gelir';setTimeout(kapat,1500)}else{bb.disabled=false;bb.textContent='Tekrar dene';p.textContent='Bağlanamadı'+(BLE.hata?': '+BLE.hata:'')}};k.appendChild(bb);k.appendChild(bt('Yeni lazer ara',function(){window.lazerBaglan()},false))}
   k.appendChild(bt('Kapat',null,false));
   e.appendChild(k);e.onclick=function(ev){if(ev.target===e)kapat()};document.body.appendChild(e)}
 window.baglan=lazerMenu;
