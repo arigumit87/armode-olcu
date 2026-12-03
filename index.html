@@ -130,6 +130,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--cizgi);b
 .alt-cubuk div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
 .perde.ac{display:flex}
+.perde{overscroll-behavior:contain;touch-action:none}.sayfa{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}body:has(.perde.ac){overflow:hidden}
 .sayfa{background:var(--kart);width:100%;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px;max-height:85%;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .sayfa h3{font:700 18px var(--font-baslik);text-transform:uppercase;letter-spacing:.03em}
 pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var(--cizgi);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap}
