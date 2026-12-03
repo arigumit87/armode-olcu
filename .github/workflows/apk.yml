@@ -32,13 +32,10 @@ jobs:
       - name: 5 sync
         working-directory: apk
         run: npx cap sync android
-      - name: Imza anahtari
-        env: { KS: "${{ secrets.KEYSTORE_B64 }}" }
-        run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > apk/armode.jks; else keytool -genkeypair -keystore apk/armode.jks -alias armode -keyalg RSA -keysize 2048 -validity 10000 -storepass armode123 -keypass armode123 -dname "CN=ARMODE"; fi
       - name: APK derle
         working-directory: apk/android
         run: |
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' app/build.gradle
           ./gradlew assembleRelease --no-daemon
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           $BT/zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk ../app-aligned.apk
