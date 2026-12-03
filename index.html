@@ -1627,14 +1627,20 @@ render();
   window.addEventListener('resize',function(){boy2();if(vv)boy()});window.addEventListener('orientationchange',function(){setTimeout(function(){boy2();if(vv)boy()},200)});boy2();
   function kb(){var a=document.activeElement,ok=!!(a&&a.tagName==='INPUT'&&c.contains(a)&&a.id!=='cizAd');c.classList.toggle('kb',ok);c.classList.toggle('kbd',ok&&!!a.closest('#cizDuvar'));if(ok)setTimeout(pOdakla,120)}
   c.addEventListener('focusin',kb);c.addEventListener('focusout',function(){setTimeout(kb,150)})})();
-/* Geri tuşu: hemen kapatma, önce sor */
-(function(){var cik=false;
+/* Geri tuşu: hemen kapatma, önce şık çıkış onayı sor */
+(function(){var cik=false,acik=false,el=null;
+  var st=document.createElement('style');st.textContent='.cks{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:24px}.cks.ac{display:flex;animation:cksG .18s ease-out}@keyframes cksG{from{opacity:0}to{opacity:1}}.cks .kt{background:var(--kart);color:var(--yazi);width:100%;max-width:340px;border-radius:22px;padding:24px 20px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:cksK .22s cubic-bezier(.2,.9,.3,1.2)}@keyframes cksK{from{transform:scale(.88) translateY(14px)}to{transform:none}}.cks img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}.cks h3{font:700 20px var(--font-baslik);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 6px}.cks p{font-size:14px;color:var(--soluk);margin:0 0 18px;line-height:1.4}.cks .bt{display:flex;gap:10px}.cks .bt button{flex:1;padding:13px 0;font:700 15px var(--font-baslik);border-radius:14px;border:1.5px solid var(--cizgi);background:var(--kart);color:var(--yazi)}.cks .bt .cik{background:var(--grad,var(--lazer));border:0;color:#fff}.cks .bt button:active{transform:scale(.97)}.cks.veda{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}.cks.veda .kt{background:transparent;box-shadow:none}';document.head.appendChild(st);
+  function yap(){if(el)return el;el=document.createElement('div');el.className='cks';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);return el}
+  function sor(){acik=true;var e=yap();e.classList.remove('veda');e.innerHTML='<div class="kt"><img src="icon-192.png" alt=""><h3>Çıkmak istiyor musun?</h3><p>Ölçülerin telefonda kayıtlı kalır, kaybolmaz.</p><div class="bt"><button type="button" id="cksV">Vazgeç</button><button type="button" class="cik" id="cksC">Çık</button></div></div>';e.classList.add('ac');
+    e.querySelector('#cksV').onclick=vazgec;e.querySelector('#cksC').onclick=cikis;e.onclick=function(ev){if(ev.target===e)vazgec()}}
+  function vazgec(){acik=false;if(el)el.classList.remove('ac');try{history.pushState({armode:1},'',location.href)}catch(e){}}
+  function cikis(){cik=true;try{kaydet()}catch(x){}
+    try{SES.acik=false;SES.rec&&SES.rec.stop();SES.sync()}catch(x){}try{EKRAN.birak()}catch(x){}
+    var e=yap();e.classList.add('veda','ac');e.innerHTML='<div class="kt"><img src="icon-192.png" alt=""><h3>ARMODE Ölçü kapatıldı</h3><p>Ölçüler kaydedildi. Telefonun ana ekran tuşuyla çıkabilirsin.</p><div class="bt"><button type="button" class="cik" id="cksA">Tekrar aç</button></div></div>';
+    e.querySelector('#cksA').onclick=function(){location.reload()};
+    try{window.close()}catch(x){}try{history.back()}catch(x){}}
   try{history.pushState({armode:1},'',location.href)}catch(e){}
-  window.addEventListener('popstate',function(){
-    if(cik)return;
-    if(confirm('Uygulama kapatılsın mı?')){cik=true;try{window.close()}catch(x){}try{history.back()}catch(x){}setTimeout(function(){if(!document.hidden)toast('Kapatmak için geri tuşuna bir kez daha basın')},500)}
-    else{try{history.pushState({armode:1},'',location.href)}catch(e){}}
-  })})();
+  window.addEventListener('popstate',function(){if(cik)return;if(acik){vazgec();return}sor()})})();
 gelenAc();
 </script>
 </body>
