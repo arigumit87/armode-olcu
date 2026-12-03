@@ -563,7 +563,7 @@ function yuruyus(ei){
           if(id){var bt=$(id);if(bt&&bt.style.display!=='none')bt.click();else ok=false}
           else{var ib=document.querySelector('#yuIk [data-it="'+x.c+'"]');if(ib)ib.click();else ok=false}}});
       return ok}
-    window.YU_LZ=function(mm){if(!yz.classList.contains('ac'))return false;$('yuIn').value=String(Math.round(mm)/10);ekle();return true};
+    window.YU_LZ=function(mm){if(!yz.classList.contains('ac'))return false;if(HF){$('yuH').value=String(Math.round(mm)/10);HF=false;ciz();$('yuIn').focus();toast('Tavan yüksekliği '+(Math.round(mm)/10)+' cm');return true}$('yuIn').value=String(Math.round(mm)/10);ekle();return true};
     SES.hook=function(alts){if(!yz.classList.contains('ac'))return null;for(var i=0;i<alts.length;i++){var a=coz(alts[i]);if(a&&uygula(a))return alts[i]}return null};SES.sync();
   })();
   $('yuBirles').onclick=function(){var ek=kapanis(W);if(!ek.length)return;ek.forEach(function(q){W.push(q)});yon=W[0].dir;ciz();toast('Plan kapatıldı')};
@@ -626,7 +626,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 03:00';
+var SURUM='04.12 03:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
