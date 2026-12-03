@@ -626,7 +626,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 03:20';
+var SURUM='04.12 03:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1687,8 +1687,7 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
     BLE.dl={};
     window.addEventListener('error',function(e){lzd('JS hata: '+(e.message||'').slice(0,80))});window.addEventListener('unhandledrejection',function(e){lzd('söz hatası: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))});window.addEventListener('pagehide',function(){lzd('sayfa kapanıyor')});
     try{P.App.addListener('appStateChange',function(st){lzd(st.isActive?'uygulama öne geldi':'uygulama arka plana gitti')})}catch(x){}
-    var LZ=[];function lzd(m){LZ.push(m);LZ=LZ.slice(-9);var d=document.getElementById('lzdbg');if(!d){d=document.createElement('div');d.id='lzdbg';d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9998;background:rgba(0,0,0,.82);color:#7CFC9A;font:12px/1.35 monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-all';d.onclick=function(){d.remove()};document.body.appendChild(d)}d.textContent='LAZER (kapatmak için dokun)\n'+LZ.join('\n');try{localStorage.setItem('armodeLzLog',JSON.stringify(LZ))}catch(x){}}
-    try{var ol=JSON.parse(localStorage.getItem('armodeLzLog')||'null');if(ol&&ol.length){localStorage.removeItem('armodeLzLog');LZ=['--- önceki oturum ---'].concat(ol);lzd('--- şimdi ---')}}catch(x){}
+    var LZ=[];function lzd(m){LZ.push(m);LZ=LZ.slice(-9)}
     window.lazerBaglan=async function(sid){BLE.hata='';
       try{await B.initialize({androidNeverForLocation:false});
         try{var en=await B.isEnabled();if(en&&en.value===false){toast('Bluetooth kapalı, açılıyor…');try{await B.requestEnable()}catch(x){}}}catch(x){}
