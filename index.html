@@ -23,7 +23,7 @@
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.btn.mikBtn.on{background:var(--lazer);color:#fff}.hev{vertical-align:-3px;margin-right:6px;stroke:var(--lazer)}#bBt{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%}#bBt.on{border:0;color:#fff;background:var(--grad,var(--lazer));box-shadow:0 2px 8px rgba(0,0,0,.2)}</style>
+.btn.mikBtn.on{background:var(--lazer);color:#fff}.hev{vertical-align:-3px;margin-right:6px;stroke:var(--lazer)}#bBt{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%}#bAyr{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border-radius:50%}.ust #bMik,.ust #bBt,.ust #bTema{width:36px;height:36px}#bBt.on{border:0;color:#fff;background:var(--grad,var(--lazer));box-shadow:0 2px 8px rgba(0,0,0,.2)}</style>
 <style>
 /* Düzen: tek sütun telefon uygulaması; üstte lazer durumu, oda sekmeleri, canlı 2D çizim, ölçü alanları, altta sabit çıktı çubuğu. */
 :root{
@@ -641,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 13:00';
+var SURUM='04.12 13:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -970,7 +970,7 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
   document.addEventListener('touchmove',function(e){if(ok(e)&&(e.touches.length>1||MV.z>1.02))e.preventDefault()},{passive:false});
   document.addEventListener('wheel',function(e){if(!ok(e))return;e.preventDefault();var B=bs(),sx=MV.x+(e.clientX-B.r.left)/B.r.width*B.w/MV.z,sy=MV.y+(e.clientY-B.r.top)/B.r.height*B.h/MV.z;MV.z=Math.max(.6,Math.min(16,MV.z*(e.deltaY<0?1.15:1/1.15)));MV.x=sx-(e.clientX-B.r.left)/B.r.width*B.w/MV.z;MV.y=sy-(e.clientY-B.r.top)/B.r.height*B.h/MV.z;mvUyg()},{passive:false});
 })();
-function btDugme(){return '<button class="btn kucuk ic'+(bagli?' on':'')+'" id="bBt" aria-label="Bluetooth" title="Lazer Bluetooth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg></button>'}
+function btDugme(){return '<button class="btn kucuk ic'+(bagli?' on':'')+'" id="bBt" aria-label="Bluetooth" title="Lazer Bluetooth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg></button><button class="btn kucuk ic" id="bAyr" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>'}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bBt'))window.baglan()});
 function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>';b.setAttribute('aria-label',bagli?'Lazer bağlı · bağlantıyı yönet':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.style.color=bagli?'#fff':'';b.style.background=bagli?'linear-gradient(135deg,#00e5ff,#a020f0)':'';b.style.borderColor=bagli?'transparent':'';b.style.padding='';b.style.minWidth=''}}
 function geriAlHtml(){return S.silinen&&S.silinen.f===DB.a?'<button class="btn" id="bGeriAl" style="width:100%;margin-bottom:8px;border-color:var(--uyari)">↶ Silinen odayı geri al: '+S.silinen.o.ad+'</button>':''}
@@ -1212,7 +1212,17 @@ function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\
 function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})})}return JSON.stringify({sema:1,dosya:f.ad,odalar:od,not:f.not||''},null,1)}
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
+/* Ayarlar: müşterilerden ayrı sayfa */
+function ayarSayfa(){var h='<h3 id="ayarBas">Ayarlar</h3>';
+  h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dApk">APK gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
+  h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
+    '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
+    '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>';
+  h+='<button class="btn" id="dBitti">Kapat</button>';
+  $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bAyr'))ayarSayfa()});
 function dosyaSayfa(){
+  if($('perde').classList.contains('ac')&&$('ayarBas')){ayarSayfa();return}
   var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
   var a=DB.d[DB.a],h='<h3>Müşteriler</h3>';
   h+='<div class="dsatir"><input class="metin" id="dAd" aria-label="Yeni müşteri adı" placeholder="Yeni müşteri adı (ör. Yılmaz Daire 3)" autocomplete="off"><button class="btn ana" id="dEkle">Ekle</button></div>';
@@ -1222,13 +1232,6 @@ function dosyaSayfa(){
   h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button>';
   Object.keys(DB.d).sort(function(x,y){var e=function(k){return +String(k).slice(1)||DB.d[k].t||0};return e(y)-e(x)}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
     h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button>'+(f.konum?'<button class="btn kucuk" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">📍</button>':'')+'<button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button>'+'<button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<button class="btn" id="dAyar" aria-expanded="'+(!!S.ayar)+'" style="width:100%;margin-bottom:8px">⚙ Ayarlar '+(S.ayar?'▴':'▾')+'</button>';
-  if(S.ayar){
-  h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dApk">APK gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
-  h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
-    '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
-    '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>';
-  }
   h+='<button class="btn" id="dBitti">Kapat</button>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 /* İnşaat konumu: yalnız düğmeye basınca alınır, müşteri dosyasında telefonda durur */
@@ -1281,7 +1284,6 @@ $('sayfa').addEventListener('click',function(e){
   if(t.dataset.dyer){var ky=DB.d[t.dataset.dyer].konum;if(ky)window.open(haritaUrl(ky),'_blank');return}
   if(t.dataset.dad){var ff=DB.d[t.dataset.dad],nn=prompt('Müşteri adı',ff.ad);if(nn&&nn.trim()){ff.ad=nn.trim();ff.t=Date.now();if(t.dataset.dad===DB.a)S.dosya=ff.ad;kaydet();render();dosyaSayfa()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
-  if(t.id==='dAyar'){S.ayar=!S.ayar;dosyaSayfa();if(S.ayar&&$('dAyar'))$('dAyar').scrollIntoView({block:'start'});return}
   if(t.id==='dProg'){progGonder();return}
   if(t.id==='dApk'){apkGonder(t);return}
   if(t.id==='dDosya'){dosyaGonder();return}
@@ -1368,7 +1370,7 @@ function yedekPlanla(){
   if(!DRV.acik)return;clearTimeout(DRV.zaman);DRV.zaman=setTimeout(yedekle,15000)}
 async function yedekle(){
   if(!DRV.acik)return;
-  if(!DRV.tok||Date.now()>DRV.exp){S.durum='Drive yedeği için giriş gerekli: Dosyalar → Yeniden giriş';var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;return}
+  if(!DRV.tok||Date.now()>DRV.exp){S.durum='Drive yedeği için giriş gerekli: Ayarlar → Yeniden giriş';var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;return}
   var H={Authorization:'Bearer '+DRV.tok};
   try{
     if(!DRV.folder){
@@ -1391,7 +1393,7 @@ async function yedekle(){
       f.kirli=false;n++}
     try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){}
     S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
-  catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Dosyalar → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
+  catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Ayarlar → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
   var sm2=document.querySelector('.ust small');if(sm2)sm2.textContent=S.durum}
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}try{navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__rl)return;var y=document.getElementById('yz');if(y&&y.classList.contains('ac'))return;window.__rl=1;location.reload()})}catch(x){}}
 yukle();
