@@ -254,6 +254,21 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .gNasil summary{cursor:pointer;font-weight:600;color:var(--soluk)}
 .gNasil ol{margin:10px 0 0;padding-left:20px;line-height:1.55;font-size:14px}
 body.giris .alt-cubuk{display:none}
+.sayfa>*{flex-shrink:0}
+.aBas{display:flex;justify-content:space-between;align-items:center;margin:4px 4px -4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.aKutu{border:1px solid var(--cizgi);border-radius:14px;overflow:hidden}
+.aIc{display:flex;flex-direction:column;gap:8px;padding:12px}
+.aIc label{font-weight:600;font-size:14px}
+.aKutu small{display:block;font-size:12px;color:var(--soluk);line-height:1.4}
+.aSatir{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-top:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:inherit;text-align:left}
+.aSatir:first-child{border-top:0}
+.aSatir i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--lazer-acik);flex:none}
+.aSatir span{flex:1;min-width:0}
+.aSatir b{display:block;font-size:15px;font-weight:600}
+.aSatir em{font-style:normal;font-size:22px;color:var(--soluk)}
+.aDurum{padding:2px 9px;border-radius:10px;border:1px solid var(--cizgi);letter-spacing:0;text-transform:none}
+.aDurum.on{background:var(--lazer-acik);color:var(--yazi);border-color:var(--lazer)}
+.aIki{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #rapor{display:none}
 #rapor{--yazi:#111;--soluk:#555;--mavi:#2563a8;--uyari:#c2410c;--lazer:#12a150;--bg:#fff;--kart:#fff;--cizgi:#ccc;color:#111;background:#fff;font:13px/1.45 var(--font-govde)}
 #rapor h1{font:700 22px var(--font-baslik);text-transform:uppercase}
@@ -655,7 +670,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:15';
+var SURUM='04.12 12:25';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1265,11 +1280,19 @@ function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 /* Ayarlar: müşterilerden ayrı sayfa */
-function ayarSayfa(){var h='<h3 id="ayarBas">Ayarlar</h3>'+adKutusu();
-  h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dApk">APK gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
-  h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
-    '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
-    '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>';
+function ayarSayfa(){
+  var kc=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
+  var ik=function(d){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
+  var satir=function(id,d,ad,alt){return '<button type="button" class="aSatir" id="'+id+'"><i>'+ik(d)+'</i><span><b>'+ad+'</b><small>'+alt+'</small></span><em aria-hidden="true">›</em></button>'};
+  var h='<h3 id="ayarBas">Ayarlar</h3>';
+  h+='<div class="aBas">Profil</div><div class="aKutu aIc"><label for="dBenim">Adın</label><input class="metin" id="dBenim" placeholder="Kendi adın" autocomplete="off" value="'+kc(benimAd())+'"><small>Gönderdiğin kişide gönderen olarak görünür.</small></div>';
+  h+='<div class="aBas">Uygulama</div><div class="aKutu">'
+    +satir('dProg','<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','Program linkini gönder','Linkle açıp ana ekrana eklenir')
+    +satir('dApk','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>','APK gönder','Android kurulum dosyası')
+    +satir('dOrnek','<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>','Örnek ekle','Deneme için hazır ölçü')+'</div>';
+  h+='<div class="aBas">Google Drive yedeği <span class="aDurum'+(DRV.acik?' on':'')+'">'+(DRV.acik?'Açık':'Kapalı')+'</span></div><div class="aKutu aIc"><small>'+(DRV.acik?'Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Açmak için Google istemci kimliğini bir kez yazın.')+'</small>'
+    +'<input class="metin mono" id="dCid" placeholder="İstemci kimliği" value="'+kc(DRV.cid||'')+'"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'
+    +(DRV.acik?'<div class="aIki"><button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn" id="dKapat">Bağlantıyı kapat</button></div>':'')+'</div>';
   h+='<button class="btn" id="dBitti">Kapat</button>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bAyr'))ayarSayfa()});
@@ -1305,12 +1328,12 @@ async function konumGonder(){var f=DB.d[DB.a],k=f&&f.konum;if(!k)return;var u=ha
   try{var SH=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(window.APK&&SH)await SH.share(d);else if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u);toast('Konum linki kopyalandı')}}catch(x){if(!/cancel|abort/i.test(String(x&&(x.name+x.message))))toast('Konum paylaşılamadı')}}
 /* APK dosyasını indirip paylaş; olmazsa indirme linkini gönder */
 var APK_URL='https://github.com/arigumit87/armode-olcu/releases/download/apk/ARMODE-Olcu.apk';
-async function apkGonder(b){if(b.disabled)return;var P=(window.Capacitor&&window.Capacitor.Plugins)||{},eski=b.textContent;
+async function apkGonder(b){if(b.disabled)return;var P=(window.Capacitor&&window.Capacitor.Plugins)||{},eski=b.innerHTML;
   var iptal=function(x){return /cancel|abort/i.test(String(x&&(x.name+x.message)))};
   if(window.APK&&P.Filesystem&&P.Share){b.disabled=true;b.textContent='APK hazırlanıyor…';
     try{var o={path:'ARMODE-Olcu.apk',directory:'CACHE'};await P.Filesystem.downloadFile({url:APK_URL,path:o.path,directory:o.directory});var u=await P.Filesystem.getUri(o);
-      await P.Share.share({title:'ARMODE Ölçü',files:[u.uri],dialogTitle:'APK gönder'});b.disabled=false;b.textContent=eski;return}
-    catch(x){b.disabled=false;b.textContent=eski;if(iptal(x))return;toast('Dosya gönderilemedi, indirme linki gönderiliyor')}}
+      await P.Share.share({title:'ARMODE Ölçü',files:[u.uri],dialogTitle:'APK gönder'});b.disabled=false;b.innerHTML=eski;return}
+    catch(x){b.disabled=false;b.innerHTML=eski;if(iptal(x))return;toast('Dosya gönderilemedi, indirme linki gönderiliyor')}}
   var d={title:'ARMODE Ölçü',text:'ARMODE Ölçü uygulaması (Android):',url:APK_URL};
   try{if(window.APK&&P.Share)await P.Share.share(d);else if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(APK_URL);toast('APK linki kopyalandı')}}catch(x){if(!iptal(x))toast('Paylaşılamadı')}}
 function musteriEkle(){var da=$('dAd'),ad=da?da.value.trim():'';if(!ad){toast('Önce müşteri adını yazın');if(da)da.focus();return}
