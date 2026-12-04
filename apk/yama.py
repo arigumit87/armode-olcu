@@ -110,7 +110,10 @@ kurulum='''package tr.armode.olcu;
 
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.net.Uri;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -147,6 +150,50 @@ public class KurulumPlugin extends Plugin {
         int[] yollar = { AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION };
         for (int y : yollar) {
             try { am.adjustStreamVolume(y, kis ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); } catch (Exception e) { }
+        }
+    }
+
+    // sesli girişin onay tınlaması: alarm kanalından çalar, kısılan medya sesinden etkilenmez
+    @PluginMethod
+    public void cin(PluginCall call) {
+        if (!Boolean.TRUE.equals(call.getBoolean("dene", false))) {
+            final boolean ok = Boolean.TRUE.equals(call.getBoolean("ok", true));
+            new Thread(() -> tinla(ok)).start();
+        }
+        call.resolve();
+    }
+
+    private void tinla(boolean ok) {
+        AudioTrack tr = null;
+        try {
+            int hz = 44100, len = hz * 55 / 100;
+            // {frekans, baslangic sn, sure sn, siddet}
+            double[][] notalar = ok
+                ? new double[][] { { 784, 0, .16, .16 }, { 1175, .09, .28, .14 }, { 1568, .09, .28, .04 } }
+                : new double[][] { { 330, 0, .18, .12 }, { 262, .12, .26, .10 } };
+            short[] pcm = new short[len];
+            for (int i = 0; i < len; i++) {
+                double t = i / (double) hz, v = 0;
+                for (double[] n : notalar) {
+                    double x = t - n[1];
+                    if (x < 0 || x > n[2]) continue;
+                    double zarf = x < .015 ? x / .015 : Math.pow(0.001, (x - .015) / (n[2] - .015));
+                    v += n[3] * zarf * Math.sin(2 * Math.PI * n[0] * x);
+                }
+                pcm[i] = (short) (Math.max(-1, Math.min(1, v * 1.8)) * 32767);
+            }
+            tr = new AudioTrack.Builder()
+                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(hz).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(len * 2)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build();
+            tr.write(pcm, 0, len);
+            tr.play();
+            Thread.sleep(900);
+        } catch (Exception e) {
+        } finally {
+            if (tr != null) tr.release();
         }
     }
 

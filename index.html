@@ -700,7 +700,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 13:35';
+var SURUM='04.12 13:41';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2200,7 +2200,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
   try{if(P.KeepAwake){EKRAN.al=function(){clearTimeout(EKRAN.zm);EKRAN.zm=setTimeout(EKRAN.birak,600000);P.KeepAwake.keepAwake().catch(function(){})};
     EKRAN.birak=function(){if(SES.acik){EKRAN.zm=setTimeout(EKRAN.birak,600000);return}P.KeepAwake.allowSleep().catch(function(){})};EKRAN.al()}}catch(x){}
   /* Titreşim */
-  var ob=SES.bip;SES.bip=function(ok){try{ob(ok)}catch(x){}try{navigator.vibrate(ok?30:[40,60,40])}catch(x){}};
+  var ob=SES.bip;SES.bip=function(ok){try{if(SES.yerli)P.Kurulum.cin({ok:!!ok}).catch(function(){});else ob(ok)}catch(x){}try{navigator.vibrate(ok?30:[40,60,40])}catch(x){}};
   /* Sesli giriş */
   if(P.SpeechRecognition){var SR=P.SpeechRecognition;
     SES.baslat=async function(){
@@ -2209,16 +2209,18 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
       /* tanıyıcının "dılın dılık" sesleri: sesli giriş açıkken medya sesi kısık kalır, yalnız onay sesi için açılır (yeni APK ister) */
       var K=P.Kurulum,sessiz=async function(v){try{if(K&&K.sessiz)await K.sessiz({ac:v})}catch(x){}};
       var dinle=function(v){document.body.classList.toggle('dinliyor',v)};
+      /* yeni APK: tınlamayı telefon ayrı kanaldan çalar, medya sesi hiç açılıp kapanmaz */
+      try{await K.cin({dene:true});SES.yerli=true}catch(x){SES.yerli=false}
       while(SES.acik){
-        SES.canli(true);
+        if(!SES.yerli)SES.canli(true);
         var alts=[],bekleme=120;
         try{await sessiz(true);dinle(true);var r=await SR.start({language:'tr-TR',maxResults:6,prompt:'',partialResults:false,popup:false});
           alts=((r&&r.matches)||[]).map(function(t){return String(t).trim()}).filter(Boolean)}
         catch(e){bekleme=250}
         dinle(false);
-        if(alts.length){await bekle(400);await sessiz(false);await bekle(200);var ok=null;try{ok=SES.isle(alts)}catch(x){}
+        if(alts.length){if(!SES.yerli){await bekle(400);await sessiz(false);await bekle(200)}var ok=null;try{ok=SES.isle(alts)}catch(x){}
           if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
-          bekleme=1000} /* onay sesi (~0,5 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
+          bekleme=SES.yerli?650:1000} /* onay sesi (~0,5 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
         if(!SES.acik)break;
         await bekle(bekleme)}
       await bekle(600);if(!SES.acik){SES.canli(false);await sessiz(false)}}}
