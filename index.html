@@ -511,9 +511,16 @@ function yuruyus(ei,cizBasla){
     if(!CZ.segs.length){var ic=czIc();if(yon===OPY[ic]||(yon!==ic&&CZ.dis)){var u=araBas(P,false,CZ.wall,0).u;o=[u[1],-u[0]]}}
     var dx=o?o[0]*t:0,dy=o?o[1]*t:0;return {P:o?disCokgen(P,t):P,q:{x:q.x+dx,y:q.y+dy},dx:dx,dy:dy}}
   function czCizgi(mm){var G=czGercek(DKAL),h=araCarp(G.P,G.q,yon),bitti=h!=null&&mm>=h-20;if(bitti)mm=h;if(mm<10)return;CZ.segs=CZ.segs.concat([{dir:yon,mm:mm}]);
-    if(bitti){czAdla();toast('Duvara değdi, bölüm tamam')}else yon=CZ.segs.length===1?czKose():OPY[CZ.segs[0].dir];$('yuIn').value='';ciz();$('yuIn').focus()}
+    if(bitti){czAdla();toast('Duvara değdi, bölüm tamam')}else yon=czSonraki();$('yuIn').value='';ciz();$('yuIn').focus()}
   function czYonAd(v){return Math.abs(v[0])>=Math.abs(v[1])?(v[0]>0?'E':'W'):(v[1]>0?'S':'N')}
-  function czKose(){var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u,k=CZ.sag?1:-1;return czYonAd([u[0]*k,u[1]*k])}
+  function czKose(){var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u,k=CZ.sag?1:-1;
+    /* dışarı çizimde oda, ana duvarın geniş kalan tarafına doğru açılır; içeride yakın köşeye */
+    if(CZ.segs[0]&&CZ.segs[0].dir===OPY[czIc()])k=czOff()<=W[CZ.wall-1].mm/2?1:-1;return czYonAd([u[0]*k,u[1]*k])}
+  /* hazır ok: duvara dik parçadan sonra yan yöne, yan parçadan sonra ana duvara dönülür */
+  function czSonraki(){var S_=CZ.segs,ilk=S_[0].dir,son=S_[S_.length-1].dir;if(S_.length===1)return czKose();
+    if(ilk!==OPY[czIc()])return OPY[ilk]; /* içeri çizim aynen */
+    if(son===ilk||son===OPY[ilk]){for(var i=S_.length-2;i>0;i--)if(S_[i].dir!==ilk&&S_[i].dir!==OPY[ilk])return S_[i].dir;return czKose()}
+    return OPY[ilk]}
   function czAdla(){ARA=ARA.concat([{wall:CZ.wall,off:czOff(),segs:CZ.segs,t:CZ.t,sag:CZ.sag,ad:'',kapi:[]}]);CZ={stage:'ad',i:ARA.length-1}}
   function czKaydet(ad){if(CZ&&CZ.stage==='ad'){if(ARA[CZ.i]&&ad&&ad!=='Adsız')ARA[CZ.i].ad=ad}else if(CZ&&CZ.segs&&CZ.segs.length){ARA=ARA.concat([{wall:CZ.wall,off:czOff(),segs:CZ.segs,t:CZ.t,sag:CZ.sag,ad:ad&&ad!=='Adsız'?ad:'',kapi:[]}])}CZ=null;$('yuIn').value='';ciz()}
   function czIc(){var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u;return czYonAd([-u[1],u[0]])}
@@ -625,7 +632,7 @@ function yuruyus(ei,cizBasla){
     var ham=it.off;
     TIPLER[t].alanlar.forEach(function(a){if(it[a[0]]==null)it[a[0]]=(t==='kiris'&&a[0]==='gen')?null:(V[a[0]]!=null?V[a[0]]:null)});
     if(it.gen==null&&t!=='kiris'&&!NOKTA[t]&&ALAN[t].indexOf('gen')>=0)it.gen=600;
-    if(M.sag&&ALAN[t].indexOf('off')>=0){it.ref='sag';if(ham!=null){if(NOKTA[t])it.off=Math.max(0,L-it.off);else if(it.gen==null){it.gen=Math.max(10,L-it.off);it.off=0}else it.off=Math.max(0,L-it.off-it.gen)}}
+    if(M.sag&&ALAN[t].indexOf('off')>=0){it.ref='sag';if(ham!=null){if(NOKTA[t])it.off=Math.max(0,L-it.off);else if(it.gen==null){it.gen=Math.max(10,L-it.off);it.off=0}else it.off=Math.max(0,L-it.off-it.gen)}else if(t!=='kiris')it.off=Math.max(0,L-(NOKTA[t]?0:(it.gen||0)))}
     if(it.off==null)it.off=0;
     if(t==='kiris'){if(it.gen==null)it.gen=Math.max(10,L-it.off);it.sag=Math.max(0,L-it.off-it.gen);it.yuk=Math.max(10,H-it.kot)}
     if(t==='kolon'||t==='dis'){it.kot=0;it.yuk=H}
@@ -950,7 +957,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 07:00';
+var SURUM='05.12 07:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1180,14 +1187,15 @@ function cizim3d(o){
       function IP(f,z){return pt(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,z)}
       function OP(f,z){if(f<1e-4)return pt(ao.x,ao.y,z);if(f>1-1e-4)return pt(bo.x,bo.y,z);return pt(a.x+(b.x-a.x)*f-w.nx*T,a.y+(b.y-a.y)*f-w.ny*T,z)}
       function TOPAT(x){return KS&&(KS.t?x<=KS.s:x>=KS.s)?KS.h:H0}
+      function DK(f,z){return pt(a.x+(b.x-a.x)*f-w.nx*T,a.y+(b.y-a.y)*f-w.ny*T,z)}
       if(!OPS.length&&!KS){curWq=no;quad(IP(0,0),IP(1,0),IP(1,H0),IP(0,H0),icol,iop);quad(OP(0,0),OP(1,0),OP(1,H0),OP(0,H0),'var(--soluk)',.5)}
       else{var BK=[0,L];if(KS)BK.push(KS.s);OPS.forEach(function(h){BK.push(h.s,h.e)});BK.sort(function(x,y){return x-y});
         for(var bi=0;bi<BK.length-1;bi++){var xa=BK[bi],xb=BK[bi+1];if(xb-xa<1)continue;var fa=xa/L,fb=xb/L,op=null;OPS.forEach(function(h){if(h.s<=xa+.5&&h.e>=xb-.5)op=h});
           var tp=TOPAT((xa+xb)/2),pcs=op?[[0,op.z0],[op.z1,tp]]:[[0,tp]];
           pcs.forEach(function(pz){if(pz[1]-pz[0]<1)return;curNS=true;quad(IP(fa,pz[0]),IP(fb,pz[0]),IP(fb,pz[1]),IP(fa,pz[1]),icol,iop);quad(OP(fa,pz[0]),OP(fb,pz[0]),OP(fb,pz[1]),OP(fa,pz[1]),'var(--soluk)',.5);curNS=false})}
         OPS.forEach(function(h){curI=h.ii;var f1=h.s/L,f2=h.e/L;
-          quad(IP(f1,h.z0),OP(f1,h.z0),OP(f1,h.z1),IP(f1,h.z1),h.c,.5);quad(IP(f2,h.z0),OP(f2,h.z0),OP(f2,h.z1),IP(f2,h.z1),h.c,.5);
-          if(h.z0>1)quad(IP(f1,h.z0),IP(f2,h.z0),OP(f2,h.z0),OP(f1,h.z0),h.c,.5);if(h.z1<H0-1&&h.z1<TOPAT((h.s+h.e)/2)-1)quad(IP(f1,h.z1),IP(f2,h.z1),OP(f2,h.z1),OP(f1,h.z1),h.c,.5)});curI=null}
+          quad(IP(f1,h.z0),DK(f1,h.z0),DK(f1,h.z1),IP(f1,h.z1),h.c,.5);quad(IP(f2,h.z0),DK(f2,h.z0),DK(f2,h.z1),IP(f2,h.z1),h.c,.5);
+          if(h.z0>1)quad(IP(f1,h.z0),IP(f2,h.z0),DK(f2,h.z0),DK(f1,h.z0),h.c,.5);if(h.z1<H0-1&&h.z1<TOPAT((h.s+h.e)/2)-1)quad(IP(f1,h.z1),IP(f2,h.z1),DK(f2,h.z1),DK(f1,h.z1),h.c,.5)});curI=null}
       if(!KS)quad(IP(0,H0),IP(1,H0),OP(1,H0),OP(0,H0),'var(--soluk)',.7);
       else{var fk=KS.s/L,h1=KS.t?KS.h:H0,h2=KS.t?H0:KS.h;quad(IP(0,h1),IP(fk,h1),OP(fk,h1),OP(0,h1),'var(--soluk)',.7);quad(IP(fk,h2),IP(1,h2),OP(1,h2),OP(fk,h2),'var(--soluk)',.7);curI=KS.ii;quad(IP(fk,H0),IP(fk,KS.h),OP(fk,KS.h),OP(fk,H0),'#7c3aed',.55);curI=null}
       if(k===0){var hb=TOPAT(0);quad(IP(0,0),OP(0,0),OP(0,hb),IP(0,hb),'var(--soluk)',.45)}
@@ -1206,6 +1214,7 @@ function cizim3d(o){
     function OP(f,z){if(f<1e-4)return pt(A1[0],A1[1],z);if(f>1-1e-4)return pt(B1[0],B1[1],z);return pt(A0[0]+(B0[0]-A0[0])*f-w.nx*tk,A0[1]+(B0[1]-A0[1])*f-w.ny*tk,z)}
     var KS=null;o.items.forEach(function(it,ii){if(!KS&&it.t==='kademe'&&it.wall===k+1){var ko_=Math.max(1,Math.min(L0w-1,it.off||0));KS={s:sg<0?L0w-ko_:ko_,t:sg<0,h:it.yuk||H0,ii:ii}}});
     function TOPAT(x){return KS&&(KS.t?x<=KS.s:x>=KS.s)?KS.h:H0}
+    function DK(f,z){return pt(A0[0]+(B0[0]-A0[0])*f-w.nx*tk,A0[1]+(B0[1]-A0[1])*f-w.ny*tk,z)}
     if(!OPS.length&&!KS){
     quad(pt(A0[0],A0[1],0),pt(B0[0],B0[1],0),pt(B0[0],B0[1],H0),pt(A0[0],A0[1],H0),icol,iop);
     quad(pt(A1[0],A1[1],0),pt(B1[0],B1[1],0),pt(B1[0],B1[1],H0),pt(A1[0],A1[1],H0),'var(--soluk)',.5)}
@@ -1214,8 +1223,8 @@ function cizim3d(o){
         var tp=TOPAT((xa+xb)/2),pcs=op?[[0,op.z0],[op.z1,tp]]:[[0,tp]];
         pcs.forEach(function(pz){if(pz[1]-pz[0]<1)return;curNS=true;quad(IP(fa,pz[0]),IP(fb,pz[0]),IP(fb,pz[1]),IP(fa,pz[1]),icol,iop);quad(OP(fa,pz[0]),OP(fb,pz[0]),OP(fb,pz[1]),OP(fa,pz[1]),'var(--soluk)',.5);curNS=false})}
       OPS.forEach(function(q){curI=q.ii;var fs2=q.s/L0w,fe=q.e/L0w;
-        quad(IP(fs2,q.z0),OP(fs2,q.z0),OP(fs2,q.z1),IP(fs2,q.z1),q.c,.5);quad(IP(fe,q.z0),OP(fe,q.z0),OP(fe,q.z1),IP(fe,q.z1),q.c,.5);
-        if(q.z0>1)quad(IP(fs2,q.z0),IP(fe,q.z0),OP(fe,q.z0),OP(fs2,q.z0),q.c,.5);if(q.z1<H0-1&&q.z1<TOPAT((q.s+q.e)/2)-1)quad(IP(fs2,q.z1),IP(fe,q.z1),OP(fe,q.z1),OP(fs2,q.z1),q.c,.5)});curI=null}
+        quad(IP(fs2,q.z0),DK(fs2,q.z0),DK(fs2,q.z1),IP(fs2,q.z1),q.c,.5);quad(IP(fe,q.z0),DK(fe,q.z0),DK(fe,q.z1),IP(fe,q.z1),q.c,.5);
+        if(q.z0>1)quad(IP(fs2,q.z0),IP(fe,q.z0),DK(fe,q.z0),DK(fs2,q.z0),q.c,.5);if(q.z1<H0-1&&q.z1<TOPAT((q.s+q.e)/2)-1)quad(IP(fs2,q.z1),IP(fe,q.z1),DK(fe,q.z1),DK(fs2,q.z1),q.c,.5)});curI=null}
     if(!KS)quad(pt(A0[0],A0[1],H0),pt(B0[0],B0[1],H0),pt(B1[0],B1[1],H0),pt(A1[0],A1[1],H0),'var(--soluk)',.7);
     else{var fk=KS.s/L0w,h1_=KS.t?KS.h:H0,h2_=KS.t?H0:KS.h;quad(IP(0,h1_),IP(fk,h1_),OP(fk,h1_),OP(0,h1_),'var(--soluk)',.7);quad(IP(fk,h2_),IP(1,h2_),OP(1,h2_),OP(fk,h2_),'var(--soluk)',.7);curI=KS.ii;quad(IP(fk,H0),IP(fk,KS.h),OP(fk,KS.h),OP(fk,H0),'#7c3aed',.55);curI=null}
     var HB=KS&&KS.t?KS.h:H0;if(acik&&k===0)quad(pt(A0[0],A0[1],0),pt(A1[0],A1[1],0),pt(A1[0],A1[1],HB),pt(A0[0],A0[1],HB),'var(--soluk)',.45);
