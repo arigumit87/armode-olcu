@@ -854,7 +854,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 00:35';
+var SURUM='05.12 00:45';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1299,7 +1299,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
   if(!bagli&&BLE.hata)h+='<div class="not" style="color:var(--uyari)">'+BLE.hata+'</div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
   h+=geriAlHtml();h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaCiz">✏ Ekle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
-  h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?plan(o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
+  h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?secimsiz(plan,o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
      '<div class="not">Mavi pencere · turuncu kapı · dolu gri kolon/diş · kesikli kiriş · mavi noktalı niş · yeşil nokta boru</div></div>';
   h+='<div class="kart"><h2>📷 Fotoğraflar</h2><div class="not" style="margin-bottom:8px">Duvarı seç, açılan sayfada "📷 Çek" ile fotoğraf çek. Kiriş, kolon gibi elemanların kendi fotoğraf bölümü de aynı sayfada.</div><div class="tipler">'+Array.apply(null,{length:nWall(o)}).map(function(_,k){var c=((o.wf||{})[k+1]||[]).length+o.items.reduce(function(t,it){return t+(it.wall===k+1?(it.f||[]).length:0)},0);return '<button data-wall="'+(k+1)+'">📷 Duvar '+(k+1)+(c?' ('+c+')':'')+'</button>'}).join('')+'</div></div>';
   h+='<div class="kart"><h2>Tavan yüksekliği</h2><div class="alanlar">'+alanHtml({f:'h'},'Tavan yüksekliği')+'</div></div>';
@@ -1364,15 +1364,16 @@ function sayfa(b,icerik,kopya){$('sayfa').innerHTML='<h3>'+b+'</h3>'+icerik+'<di
   $('kopya').onclick=function(){try{navigator.clipboard.writeText(kopya).then(function(){toast('Kopyalandı')},function(){toast('Kopyalanamadı')})}catch(x){toast('Kopyalanamadı')}}}
 /* PDF: önce duvar seçimi (ekranda seçili duvar varsa yalnız o işaretli gelir) */
 function duvarSayisi(o){return o.dirs?o.dirs.length:(poly(o)?4:0)}
+function secimsiz(f,o){var k=S.cw;S.cw=0;var r=f(o);S.cw=k;return r}
 function pdfSec(){
-  var sec=[],foto=false,fotoVar=false,sd=S.cw>0;
-  S.odalar.forEach(function(o,i){var n=duvarSayisi(o),m={},k;for(k=1;k<=n;k++)m[k]=sd?(i===S.ri&&k===S.cw):true;var al=sd?i===S.ri:true,p=o.pdfSec;
+  var sec=[],foto=false,fotoVar=false;
+  S.odalar.forEach(function(o,i){var n=duvarSayisi(o),m={},k;for(k=1;k<=n;k++)m[k]=true;var al=true,p=o.pdfSec2;
     /* daha önce yapılan seçim aynen gelir */
     if(p){al=!!(p.tam||p.l.length);for(k=1;k<=n;k++)m[k]=!!p.tam||p.l.indexOf(k)>=0}
     sec.push({n:n,m:m,al:al});
     if(Object.keys(o.wf||{}).some(function(w){return (o.wf[w]||[]).length})||o.items.some(function(it){return (it.f||[]).length}))fotoVar=true});
   function tam(x){for(var k=1;k<=x.n;k++)if(!x.m[k])return false;return x.al}
-  function sakla(){sec.forEach(function(x,i){var l=[];if(x.al)for(var k=1;k<=x.n;k++)if(x.m[k])l.push(k);S.odalar[i].pdfSec=tam(x)?{tam:true,l:[]}:{l:l}});kaydet()}
+  function sakla(){sec.forEach(function(x,i){var l=[];if(x.al)for(var k=1;k<=x.n;k++)if(x.m[k])l.push(k);S.odalar[i].pdfSec2=tam(x)?{tam:true,l:[]}:{l:l}});kaydet()}
   function ciz(){
     var st=function(on){return on?' style="border-color:var(--lazer);background:var(--lazer-acik)"':''},h='<h3>PDF · duvar seç</h3>';
     sec.forEach(function(x,i){h+='<div class="not">'+String(S.odalar[i].ad).replace(/</g,'&lt;')+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn kucuk" data-o="'+i+'" data-k="0"'+st(tam(x))+'>Tümü</button>';
