@@ -644,7 +644,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 11:45';
+var SURUM='04.12 11:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1061,9 +1061,13 @@ function sayfa(b,icerik,kopya){$('sayfa').innerHTML='<h3>'+b+'</h3>'+icerik+'<di
 function duvarSayisi(o){return o.dirs?o.dirs.length:(poly(o)?4:0)}
 function pdfSec(){
   var sec=[],foto=false,fotoVar=false,sd=S.cw>0;
-  S.odalar.forEach(function(o,i){var n=duvarSayisi(o),m={},k;for(k=1;k<=n;k++)m[k]=sd?(i===S.ri&&k===S.cw):true;sec.push({n:n,m:m,al:sd?i===S.ri:true});
+  S.odalar.forEach(function(o,i){var n=duvarSayisi(o),m={},k;for(k=1;k<=n;k++)m[k]=sd?(i===S.ri&&k===S.cw):true;var al=sd?i===S.ri:true,p=o.pdfSec;
+    /* daha önce yapılan seçim aynen gelir */
+    if(p){al=!!(p.tam||p.l.length);for(k=1;k<=n;k++)m[k]=!!p.tam||p.l.indexOf(k)>=0}
+    sec.push({n:n,m:m,al:al});
     if(Object.keys(o.wf||{}).some(function(w){return (o.wf[w]||[]).length})||o.items.some(function(it){return (it.f||[]).length}))fotoVar=true});
   function tam(x){for(var k=1;k<=x.n;k++)if(!x.m[k])return false;return x.al}
+  function sakla(){sec.forEach(function(x,i){var l=[];if(x.al)for(var k=1;k<=x.n;k++)if(x.m[k])l.push(k);S.odalar[i].pdfSec=tam(x)?{tam:true,l:[]}:{l:l}});kaydet()}
   function ciz(){
     var st=function(on){return on?' style="border-color:var(--lazer);background:var(--lazer-acik)"':''},h='<h3>PDF · duvar seç</h3>';
     sec.forEach(function(x,i){h+='<div class="not">'+String(S.odalar[i].ad).replace(/</g,'&lt;')+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn kucuk" data-o="'+i+'" data-k="0"'+st(tam(x))+'>Tümü</button>';
@@ -1074,11 +1078,11 @@ function pdfSec(){
     [].forEach.call($('sayfa').querySelectorAll('[data-o]'),function(b){b.onclick=function(){var x=sec[+b.dataset.o],k=+b.dataset.k,q;
       if(!k){var v=!tam(x);x.al=v;for(q=1;q<=x.n;q++)x.m[q]=v}
       else{if(!x.al){x.al=true;for(q=1;q<=x.n;q++)x.m[q]=false}x.m[k]=!x.m[k];var var1=false;for(q=1;q<=x.n;q++)if(x.m[q])var1=true;x.al=var1}
-      ciz()}});
+      sakla();ciz()}});
     if(fotoVar)$('pdfFoto').onclick=function(){foto=!foto;ciz()};
     $('pdfVaz').onclick=function(){$('perde').classList.remove('ac')};
     $('pdfAc').onclick=function(){if(!sec.some(function(x){return x.al})){toast('En az bir duvar seçin');return}
-      $('perde').classList.remove('ac');
+      $('perde').classList.remove('ac');sakla();
       rapor(foto,sec.map(function(x){if(!x.al)return null;if(tam(x))return {tam:true};var l=[];for(var k=1;k<=x.n;k++)if(x.m[k])l.push(k);return {l:l}}))}}
   ciz();$('perde').classList.add('ac')}
 $('bOzet').onclick=pdfSec;
