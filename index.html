@@ -892,7 +892,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 02:15';
+var SURUM='05.12 02:25';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1018,7 +1018,10 @@ function plan(o,W0,H0,fs0){
     if(q.poly){var c={x:0,y:0};q.poly.forEach(function(z){c.x+=z.x/q.poly.length;c.y+=z.y/q.poly.length});
       var yz_=function(t,dy){return '<text pointer-events="none" x="'+X(c.x)+'" y="'+(Y(c.y)+dy*fs)+'" text-anchor="middle" style="font:600 '+6.5*fs+'px var(--font-sayi);fill:'+renk+'">'+t+'</text>'};
       g+=(A.ad?yz_(kapiQ(A.ad),-2):'')+yz_(q.alan.toFixed(2).replace('.',',')+' m²',A.ad?7:2)}});
-  gi='';var g0_=g,ekNo_=nw;AG.forEach(function(q){if(!q)return;q.N.forEach(function(w,k){var no=++ekNo_,y=ekYuz(q.pts[k],q.pts[k+1],w.nx,w.ny);o.items.forEach(function(it){if(it.wall===no)ogeCiz(it,y,y.a,y.ux,y.uy,y.nx,y.ny,q.t)})})});g=g0_+'<g pointer-events="none">'+g.slice(g0_.length)+'</g>'+gi;
+  gi='';var g0_=g,ekNo_=nw;AG.forEach(function(q){if(!q)return;q.N.forEach(function(w,k){var no=++ekNo_,y=ekYuz(q.pts[k],q.pts[k+1],w.nx,w.ny);o.items.forEach(function(it){if(it.wall===no)ogeCiz(it,y,y.a,y.ux,y.uy,y.nx,y.ny,q.t)});
+    /* seçili ek duvar da oda duvarı gibi mavi çizilir; kapı ve pencere yeri boş kalır */
+    if(no===S.cw){var hs=[],iz=function(c){return (c.x-y.a.x)*y.ux+(c.y-y.a.y)*y.uy};o.items.forEach(function(it){if(it.wall===no&&(it.t==='pencere'||it.t==='kapi')&&it.gen>0)hs.push([Math.max(0,it.off||0),Math.min(y.L,(it.off||0)+it.gen)])});q.kapi.forEach(function(d){if(d.k.seg===k){var u=iz(d.x1),v=iz(d.x2);hs.push([Math.min(u,v),Math.max(u,v)])}});
+      var cur=0;hs.sort(function(a,b){return a[0]-b[0]}).concat([[y.L,y.L]]).forEach(function(h){if(h[0]>cur)g+='<line data-secili="1" x1="'+X(y.a.x+y.ux*cur)+'" y1="'+Y(y.a.y+y.uy*cur)+'" x2="'+X(y.a.x+y.ux*h[0])+'" y2="'+Y(y.a.y+y.uy*h[0])+'" stroke="var(--lazer)" stroke-width="3.2" stroke-linecap="round"/>';cur=Math.max(cur,h[1])})}})});g=g0_+'<g pointer-events="none">'+g.slice(g0_.length)+'</g>'+gi;
   PLT={s:s,ox:ox,oy:oy,W:W,H:H,fs:fs,P:P,t:t};
   return '<svg class="cizim" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Oda planı">'+g+'</svg>'}
 
