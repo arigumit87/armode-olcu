@@ -699,7 +699,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:52';
+var SURUM='04.12 12:56';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2161,7 +2161,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
     SES.baslat=async function(){
       try{var pr=await SR.requestPermissions();if(pr&&pr.speechRecognition&&pr.speechRecognition!=='granted'){SES.acik=false;SES.sync();toast('Mikrofon izni verilmedi');return}}catch(x){}
       SES.rec={stop:function(){try{SR.stop()}catch(x){}}};
-      /* tanıyıcının "dılın dılık" sesleri: dinlerken medya sesi kısılır, onay sesi için açılır (yeni APK ister) */
+      /* tanıyıcının "dılın dılık" sesleri: sesli giriş açıkken medya sesi kısık kalır, yalnız onay sesi için açılır (yeni APK ister) */
       var K=P.Kurulum,sessiz=async function(v){try{if(K&&K.sessiz)await K.sessiz({ac:v})}catch(x){}};
       var dinle=function(v){document.body.classList.toggle('dinliyor',v)};
       while(SES.acik){
@@ -2169,13 +2169,13 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
         try{await sessiz(true);dinle(true);var r=await SR.start({language:'tr-TR',maxResults:6,prompt:'',partialResults:false,popup:false});
           alts=((r&&r.matches)||[]).map(function(t){return String(t).trim()}).filter(Boolean)}
         catch(e){bekleme=250}
-        dinle(false);await bekle(250);await sessiz(false);
-        if(alts.length){var ok=null;try{ok=SES.isle(alts)}catch(x){}
+        dinle(false);
+        if(alts.length){await bekle(250);await sessiz(false);var ok=null;try{ok=SES.isle(alts)}catch(x){}
           if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
           bekleme=900} /* onay sesi (~0,4 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
         if(!SES.acik)break;
         await bekle(bekleme)}
-      await sessiz(false)}}
+      await bekle(600);if(!SES.acik)await sessiz(false)}}
   /* Bosch lazer Bluetooth */
   if(P.BluetoothLe){var B=P.BluetoothLe,sv=SVC.toLowerCase(),ch=CHR.toLowerCase();
     var hexDv=function(h){if(h&&typeof h==='object'&&h.byteLength!=null)return h instanceof DataView?h:new DataView(h.buffer||h);var t=String(h||'').replace(/[^0-9a-fA-F]/g,''),a=[];for(var i=0;i+1<t.length;i+=2)a.push(parseInt(t.substr(i,2),16));return new DataView(new Uint8Array(a).buffer)};
