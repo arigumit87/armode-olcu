@@ -629,7 +629,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:30';
+var SURUM='04.12 11:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1706,12 +1706,28 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
     window.addEventListener('error',function(e){lzd('JS hata: '+(e.message||'').slice(0,80))});window.addEventListener('unhandledrejection',function(e){lzd('söz hatası: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))});window.addEventListener('pagehide',function(){lzd('sayfa kapanıyor')});
     try{P.App.addListener('appStateChange',function(st){lzd(st.isActive?'uygulama öne geldi':'uygulama arka plana gitti')})}catch(x){}
     var LZ=[];function lzd(m){LZ.push(m);LZ=LZ.slice(-9)}
+    /* Kendi arama listemiz: yalnız cihaz adı (adres numarası yok), yalnız Bosch ölçüm cihazları */
+    function lazerSec(){return new Promise(function(tamam,hata){
+      var e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
+      var k=document.createElement('div');k.className='kt';var h=document.createElement('h3');h.textContent='Lazer seçin';var p=document.createElement('p');p.textContent='Aranıyor… lazerin Bluetooth\'u açık olsun';k.appendChild(h);k.appendChild(p);
+      var l=document.createElement('div');l.style.cssText='max-height:45vh;overflow:auto';k.appendChild(l);
+      var gor={},din=null,zm=null,bitti=false;
+      function dg(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;margin:8px 0 0;padding:13px;border-radius:14px;border:1px solid var(--cizgi,#ccc);background:transparent;color:inherit;font:inherit;font-weight:600;font-size:15px';return b}
+      function dur(){clearTimeout(zm);try{B.stopLEScan()}catch(x){}try{if(din&&din.remove)din.remove()}catch(x){}}
+      function son(d,x){if(bitti)return;bitti=true;dur();e.remove();x?hata(x):tamam(d)}
+      var ip=dg('Vazgeç');ip.onclick=function(){son(null)};k.appendChild(ip);e.appendChild(k);e.onclick=function(ev){if(ev.target===e)son(null)};document.body.appendChild(e);
+      (async function(){try{
+        din=await B.addListener('onScanResult',function(r){var d=r&&r.device,n=(r&&r.localName)||(d&&d.name)||'';if(bitti||!d||gor[d.deviceId]||!/bosch|glm|plr|zamo/i.test(n))return;gor[d.deviceId]=1;
+          var ad=n.replace(/^[^A-Za-z]+/,'').trim()||'Bosch lazer',b=dg(ad);b.onclick=function(){son({deviceId:d.deviceId,name:ad})};l.appendChild(b);p.textContent='Lazerinize dokunun'});
+        await B.requestLEScan({allowDuplicates:false});
+        zm=setTimeout(function(){dur();p.textContent=Object.keys(gor).length?'Lazerinize dokunun':'Lazer bulunamadı · açıp tekrar deneyin'},15000);
+      }catch(x){son(null,x)}})()})}
     window.lazerBaglan=async function(sid){BLE.hata='';
       try{var nfl=/ARMODE-NFL/.test(navigator.userAgent),av=0;try{av=parseInt((await navigator.userAgentData.getHighEntropyValues(['platformVersion'])).platformVersion,10)||0}catch(x){av=parseInt((navigator.userAgent.match(/Android (\d+)/)||[])[1],10)||0}
         await B.initialize({androidNeverForLocation:nfl});
         try{var en=await B.isEnabled();if(en&&en.value===false){toast('Bluetooth kapalı, açılıyor…');try{await B.requestEnable()}catch(x){}}}catch(x){}
         if(!nfl||(av&&av<12))try{var le=await B.isLocationEnabled();if(le&&le.value===false){toast('Konum kapalı · açın, sonra Lazer\'e tekrar basın');await B.openLocationSettings();return}}catch(x){}
-        var id,ad;if(sid&&sid.id){id=sid.id;ad=sid.ad}else{var d=await B.requestDevice({optionalServices:[sv,SV2]});id=d.deviceId;ad=d.name||'Bosch lazer'}
+        var id,ad;if(sid&&sid.id){id=sid.id;ad=sid.ad}else{var d=await lazerSec();if(!d)return;id=d.deviceId;ad=d.name}
         BLE.id=id;BLE.ad=ad;lzd('cihaz: '+ad);
         try{localStorage.setItem('armodeLazer',JSON.stringify({id:id,ad:ad}))}catch(x){}
         lzd('bağlanıyor…');await B.connect({deviceId:id,timeout:15000});lzd('bağlandı');await bekle(1500);
