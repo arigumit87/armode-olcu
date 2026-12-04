@@ -641,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 11:30';
+var SURUM='04.12 12:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1231,7 +1231,16 @@ function dosyaSayfa(){
 /* İnşaat konumu: yalnız düğmeye basınca alınır, müşteri dosyasında telefonda durur */
 function haritaUrl(k){return 'https://www.google.com/maps?q='+k.lat+','+k.lng}
 function konumHtml(f){var k=f&&f.konum;return (k?'<div class="not">Konum kayıtlı · '+tarih(k.t)+' · ±'+k.acc+' m</div>':'')+'<div class="dsatir"><button class="btn" id="dKonum">'+(k?'Konumu yenile':'📍 Konumu kaydet')+'</button>'+(k?'<button class="btn" id="dHarita">Haritada aç</button><button class="btn" id="dKonumG">Konumu gönder</button>':'')+'</div>'}
-function konumKaydet(){if(!navigator.geolocation){toast('Bu telefonda konum alınamıyor');return}var id=DB.a;toast('Konum alınıyor…');
+/* Telefonun konumu kapalıysa sor; "Aç" konum ayarını açar, dönünce kayıt sürer (yalnız APK) */
+function konumSor(devam){var B=window.Capacitor.Plugins.BluetoothLe,e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
+  var k=document.createElement('div');k.className='kt';var h=document.createElement('h3');h.textContent='Konum kapalı';var p=document.createElement('p');p.textContent='Konum açılsın mı? Açılan ekranda konumu açıp geri dönün.';k.appendChild(h);k.appendChild(p);
+  function dg(t,f,ana){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;margin:8px 0 0;padding:13px;border-radius:14px;border:1px solid var(--cizgi,#ccc);background:'+(ana?'linear-gradient(135deg,#00e5ff,#a020f0)':'transparent')+';color:'+(ana?'#fff':'inherit')+';font:inherit;font-weight:600;font-size:15px';b.onclick=function(){e.remove();if(f)f()};k.appendChild(b)}
+  dg('Aç',function(){var son=Date.now()+120000;function don(){if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',don);if(Date.now()<son)setTimeout(devam,800)}
+    document.addEventListener('visibilitychange',don);B.openLocationSettings().catch(function(){document.removeEventListener('visibilitychange',don);toast('Konum ayarı açılamadı · elle açın')})},true);
+  dg('Vazgeç');e.appendChild(k);e.onclick=function(ev){if(ev.target===e)e.remove()};document.body.appendChild(e)}
+async function konumKaydet(tekrar){if(!navigator.geolocation){toast('Bu telefonda konum alınamıyor');return}var id=DB.a;
+  try{if(window.APK){var le=await window.Capacitor.Plugins.BluetoothLe.isLocationEnabled();if(le&&le.value===false){if(tekrar===true)toast('Konum hâlâ kapalı');else konumSor(function(){if(DB.a===id)konumKaydet(true)});return}}}catch(x){}
+  toast('Konum alınıyor…');
   navigator.geolocation.getCurrentPosition(function(p){var f=DB.d[id];if(!f)return;f.konum={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),t:Date.now()};f.t=Date.now();f.kirli=true;kaydet();if($('perde').classList.contains('ac')&&$('dKonum'))dosyaSayfa();toast('Konum kaydedildi · '+f.ad)},
   function(e){toast(e.code===1?'Konum izni yok · yeni APK kurulu mu, izin verildi mi?':'Konum alınamadı · telefonda konumu açıp tekrar deneyin')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 async function konumGonder(){var f=DB.d[DB.a],k=f&&f.konum;if(!k)return;var u=haritaUrl(k),d={title:f.ad,text:f.ad+' konumu',url:u};
