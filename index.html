@@ -286,6 +286,8 @@ body.giris .alt-cubuk{display:none}
 .mIs .btn{padding:9px 2px;font-size:13px}
 .mIs .btn:not(.ana){background:var(--kart)}
 .mIs .mSil{color:var(--uyari)}
+.kapX{position:sticky;top:-6px;z-index:5;align-self:flex-end;width:36px;height:36px;margin:-8px -6px -2px 0;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.kapX.bas{margin-bottom:-40px}
 #rapor{display:none}
 #rapor{--yazi:#111;--soluk:#555;--mavi:#2563a8;--uyari:#c2410c;--lazer:#12a150;--bg:#fff;--kart:#fff;--cizgi:#ccc;color:#111;background:#fff;font:13px/1.45 var(--font-govde)}
 #rapor h1{font:700 22px var(--font-baslik);text-transform:uppercase}
@@ -687,7 +689,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:40';
+var SURUM='04.12 12:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1924,7 +1926,21 @@ render();
   function vazgec(){clearTimeout(zm);acik=false;if(el)el.classList.remove('ac');try{history.pushState({armode:1},'',location.href)}catch(e){}}
   try{history.pushState({armode:1},'',location.href)}catch(e){}
   window.ARMODE_CIK=function(){try{kaydet()}catch(x){}cik=true;try{window.Capacitor.Plugins.App.exitApp()}catch(x){}};
-  window.addEventListener('popstate',function(){if(cik)return;if($('pdfEkran')){pdfKapat();try{history.pushState({armode:1},'',location.href)}catch(x){}return}if(acik){if(window.APK){window.ARMODE_CIK();return}vazgec();return}sor()})})();
+  window.addEventListener('popstate',function(){if(cik)return;if($('pdfEkran')){pdfKapat();try{history.pushState({armode:1},'',location.href)}catch(x){}return}if(acik){if(window.APK){window.ARMODE_CIK();return}vazgec();return}
+    /* açık sayfa/ekran varsa geri tuşu yalnız onu kapatır */
+    if(geriKapat()){try{history.pushState({armode:1},'',location.href)}catch(x){}return}sor()})})();
+function geriKapat(){
+  var k=document.querySelector('.cks.ac');if(k){k.remove();return true}
+  if($('perde').classList.contains('ac')){$('perde').classList.remove('ac');return true}
+  if($('sk').classList.contains('ac')){skKapat();return true}
+  if($('yz')&&$('yz').classList.contains('ac')){if(confirm('Oda girişinden çıkılsın mı? Kaydedilmeyen duvarlar silinir.'))$('yuKapat').click();return true}
+  if($('ciz').classList.contains('ac')){$('cizKapat').click();return true}
+  return false}
+/* Her alttan açılan sayfanın üstüne ✕ */
+(function(){var s=$('sayfa');
+  function ekle(){if(!s.firstElementChild||s.querySelector(':scope>.kapX'))return;var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Sayfayı kapat');b.textContent='✕';
+    b.className='kapX'+(s.firstElementChild.tagName==='H3'?' bas':'');b.onclick=function(e){e.stopPropagation();$('perde').classList.remove('ac')};s.insertBefore(b,s.firstChild)}
+  new MutationObserver(ekle).observe(s,{childList:true});ekle()})();
 /* Güncelle: sürümü kontrol et, önbelleği temizle, yeniden yükle */
 /* APK içinde: daha yeni APK yayınlandıysa indirip Android kurulum ekranını açar */
 var APK_INIYOR=false;
