@@ -851,7 +851,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 23:55';
+var SURUM='05.12 00:05';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1233,8 +1233,10 @@ function duvarSayfa(n){
 var MV={x:0,y:0,z:1,k:''},MP={},MS=null;
 /* yakınlaştırınca yazılar ekranda ilk görünen boyunda kalır */
 function yaziOlcek(sv,z){var f=z>1?1/z:1;
-  sv.querySelectorAll('text').forEach(function(t){var d=t.dataset;if(!d.fs){var v=parseFloat(t.style.fontSize||t.getAttribute('font-size'));if(!v)return;d.fs=v;d.sw=parseFloat(t.style.strokeWidth)||0}
-    t.style.fontSize=(d.fs*f)+'px';if(+d.sw)t.style.strokeWidth=(d.sw*f)+'px';if(d.o){var o=d.o.split(' ');t.setAttribute('transform','translate('+(+o[0]+o[2]*f)+' '+(+o[1]+o[3]*f)+') rotate('+o[4]+')')}else t.setAttribute('dy',-(d.fs*(1-f)*.35))});
+  /* font kısayolunda var() olduğu için style.fontSize boş döner; style metni değiştirilir */
+  sv.querySelectorAll('text').forEach(function(t){var d=t.dataset;if(d.st==null){d.st=t.getAttribute('style')||'';var m=d.st.match(/([\d.]+)px var\(/),v=m?+m[1]:parseFloat(getComputedStyle(t).fontSize);if(!v){delete d.st;return}d.fs=v;var w=d.st.match(/stroke-width:\s*([\d.]+)px/);d.sw=w?w[1]:0}
+    var n=d.st.replace(/([\d.]+)px var\(/,(d.fs*f)+'px var(').replace(/stroke-width:\s*[\d.]+px/,'stroke-width:'+(d.sw*f)+'px');if(!/px var\(/.test(n))n+=';font-size:'+(d.fs*f)+'px';t.setAttribute('style',n);
+    if(d.o){var o=d.o.split(' ');t.setAttribute('transform','translate('+(+o[0]+o[2]*f)+' '+(+o[1]+o[3]*f)+') rotate('+o[4]+')')}else t.setAttribute('dy',-(d.fs*(1-f)*.35))});
   sv.querySelectorAll('circle[data-wall]').forEach(function(c){if(!c.dataset.r)c.dataset.r=c.getAttribute('r');c.setAttribute('r',c.dataset.r*f)})}
 function mvSvg(){return document.querySelector('#app svg.cizim')}
 function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!==kk){MV={x:0,y:0,z:1,k:kk}}
