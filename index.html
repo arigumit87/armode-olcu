@@ -608,7 +608,7 @@ function yuruyus(ei,cizBasla){
   function araNo(z){var p=z.split(':'),L=ekListe({ara:ARA});for(var j=0;j<L.length;j++)if(L[j].i===+p[0]&&L[j].k===+p[1])return W.length+j+1;return 0}
   function araSil(sil){var yeni={},n=0,A2=[];ARA.forEach(function(A,i){if(!sil(A,i)){yeni[i]=n++;A2.push(A)}});IT=IT.filter(function(it){return !it.ek||yeni[it.ek[0]]!=null});IT.forEach(function(it){if(it.ek)it.ek=[yeni[it.ek[0]],it.ek[1]]});ARA=A2;M=null;SON=null}
   var SON=null; /* son eklenen eleman: Bitir'e kadar soldan/sağdan değiştirilebilir */
-  /* İlk ölçü girilince eleman, henüz girilmeyen ölçüleri varsayılanla duvarda canlı görünür */
+  /* Eleman seçilince, henüz girilmeyen ölçüleri varsayılanla duvarda canlı görünür */
   /* yazılan ölçü, onaylanmadan çizimde anında görünür (oda ve ek duvarlar aynı) */
   function yazilan(){var v=parseFloat(String($('yuIn').value).replace(/^[-−–]/,'').replace(',','.'));return v>=0?Math.round(v*10):null}
   function disYaz(it,f,v){it.dis=(it.dis||[]).map(function(q){return {a:q.a,g:q.g}});var q=it.dis[+f.charAt(1)-1];if(q)q[f.charAt(2)]=v}
@@ -618,9 +618,9 @@ function yuruyus(ei,cizBasla){
     if(/^d\d[ag]$/.test(f))disYaz(it,f,v);else{if(f==='off')delete it.ref;if(f==='sag')it.ref='sag';if(f==='sag'&&it.t!=='kiris')it.off=Math.max(0,duvL(it.wall)-v-(it.gen||0));else{it[f]=v;itDuz(it,f)}}
     var a=IT.slice();a[M.edit]=it;return a}
   function taslak(){if(!M||M.edit!=null||!duvL(M.wall))return null;
-    var v=yazilan();if(!M.k&&v==null)return null;
+    var v=yazilan(); /* ikon seçilir seçilmez varsayılan ölçülerle duvarda belirir */
     var t=M.t,it=Object.assign({},M.it,{wall:M.wall}),L=duvL(M.wall),H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,
-      V={kapi:{gen:900,yuk:2100},pencere:{gen:1000,alt:900,yuk:1200},kolon:{gen:400,der:300},kiris:{kot:H-300,der:300},nis:{gen:600,der:150,alt:900,yuk:600},kademe:{yuk:H-200}}[t]||{};
+      V={kapi:{gen:900,yuk:2100},pencere:{gen:1000,alt:900,yuk:1200},kolon:{gen:400,der:300},kiris:{kot:H-300,der:300},nis:{gen:600,der:150,alt:900,yuk:600},kademe:{yuk:H-200},priz:{kot:400},anahtar:{kot:1100},evye:{kot:500},pano:{kot:1500},kombi:{kot:1500},boru:{kot:500,gen:50},dis:{gen:600,der:300}}[t]||{};
     if(v!=null){if(M.disF)disYaz(it,M.disF,v);else it[ALAN[t][M.k]]=v}
     var ham=it.off;
     TIPLER[t].alanlar.forEach(function(a){if(it[a[0]]==null)it[a[0]]=(t==='kiris'&&a[0]==='gen')?null:(V[a[0]]!=null?V[a[0]]:null)});
@@ -950,7 +950,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 06:45';
+var SURUM='05.12 07:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1237,7 +1237,8 @@ function cizim3d(o){
       if(it.t==='evye'){PQ(-75,30,kz-30,kz+30,'#dc2626');PQ(75,30,kz-30,kz+30,'#2563eb');var gz=Math.max(50,kz-200);PQ(0,35,gz-35,gz+35,'#ffffff')}
       else if(it.t==='pano')PQ(0,150,kz,kz+400,'#475569',30);
       else PQ(0,40,kz-40,kz+40,NOKTA[it.t][0]);curFl=null;return}
-    if(it.t==='nis'||it.t==='boru')return;
+    if(it.t==='nis'){curFl=it.wall;var nz=it.yuk||H0;quad(pt(x0,y0,0),pt(x1,y1,0),pt(x1,y1,nz),pt(x0,y0,nz),'var(--mavi)',.3);curFl=null;return}
+    if(it.t==='boru'){curFl=it.wall;var bz=it.kot||0,br=Math.max(35,(it.gen||0)/2),bq=function(c,z){return pt(a.x+ux*(off+c)+nx*15,a.y+uy*(off+c)+ny*15,z)};quad(bq(-br,bz-br),bq(br,bz-br),bq(br,bz+br),bq(-br,bz+br),'var(--lazer)',.95);curFl=null;return}
     var d=it.der||80,zb=it.kot||0,zt=zb+(it.yuk!=null?it.yuk:(H0-zb)),col=it.t==='kiris'?'var(--mavi)':'var(--soluk)';
     var A=[[x0,y0],[x1,y1],[x1+nx*d,y1+ny*d],[x0+nx*d,y0+ny*d]];
     quad(pt(A[0][0],A[0][1],zt),pt(A[1][0],A[1][1],zt),pt(A[2][0],A[2][1],zt),pt(A[3][0],A[3][1],zt),col,.95);
