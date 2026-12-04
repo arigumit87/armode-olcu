@@ -41,6 +41,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RehberPlugin.class);
         super.onCreate(savedInstanceState);
         WindowInsetsControllerCompat wc = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         wc.setAppearanceLightStatusBars(true);
@@ -48,7 +49,7 @@ public class MainActivity extends BridgeActivity {
         View root = findViewById(android.R.id.content);
         root.setBackgroundColor(Color.WHITE);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, w) -> {
-            Insets i = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets i = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
@@ -56,3 +57,48 @@ public class MainActivity extends BridgeActivity {
 }
 '''
 open('android/app/src/main/java/tr/armode/olcu/MainActivity.java','w',encoding='utf8').write(java)
+# rehberden kişi seçme: telefonun kişi seçicisi açılır, rehber izni gerekmez
+rehber='''package tr.armode.olcu;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.ContactsContract.CommonDataKinds.Phone;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "Rehber")
+public class RehberPlugin extends Plugin {
+    @PluginMethod
+    public void sec(PluginCall call) {
+        startActivityForResult(call, new Intent(Intent.ACTION_PICK, Phone.CONTENT_URI), "secildi");
+    }
+
+    @ActivityCallback
+    private void secildi(PluginCall call, ActivityResult sonuc) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        Intent d = sonuc.getData();
+        if (sonuc.getResultCode() == Activity.RESULT_OK && d != null && d.getData() != null) {
+            Uri u = d.getData();
+            try (Cursor c = getContext().getContentResolver().query(u, new String[]{Phone.DISPLAY_NAME, Phone.NUMBER}, null, null, null)) {
+                if (c != null && c.moveToFirst()) {
+                    r.put("ad", c.getString(0));
+                    r.put("tel", c.getString(1));
+                }
+            } catch (Exception e) {
+                call.reject("okunamadi");
+                return;
+            }
+        }
+        call.resolve(r);
+    }
+}
+'''
+open('android/app/src/main/java/tr/armode/olcu/RehberPlugin.java','w',encoding='utf8').write(rehber)
