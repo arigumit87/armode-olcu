@@ -920,7 +920,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 05:15';
+var SURUM='05.12 05:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -962,9 +962,9 @@ function plan(o,W0,H0,fs0){
   function ogeCiz(it,w,a,ux,uy,nx,ny,t){
       var off=it.off||0,L=it.gen||0,x1=a.x+ux*off,y1=a.y+uy*off,x2=x1+ux*L,y2=y1+uy*L;
       var ix=o.items.indexOf(it),sec_=ix===o.selIt,nok=NOKTA[it.t]&&it.t!=='boru';
-      if(sec_){if(nok||it.t==='boru'){var hx_=X(x1+(nok?nx*(24*fs/s):0)),hy_=Y(y1+(nok?ny*(24*fs/s):0));hl+='<circle data-vurgu="1" cx="'+hx_+'" cy="'+hy_+'" r="'+(7.5*fs)+'" fill="none" stroke="var(--lazer)" stroke-width="'+(2.6*fs)+'"/>'+(nok?'<line x1="'+X(x1)+'" y1="'+Y(y1)+'" x2="'+hx_+'" y2="'+hy_+'" stroke="var(--lazer)" stroke-width="'+(2*fs)+'"/>':'')}
+      if(sec_){if(nok||it.t==='boru'){var hx_=X(x1+(nok?nx*(24*fs/s):0)),hy_=Y(y1+(nok?ny*(24*fs/s):0));hl+='<circle data-vurgu="1" cx="'+hx_+'" cy="'+hy_+'" r="'+(7.5*fs)+'" fill="none" stroke="#e600b8" stroke-width="'+(2.6*fs)+'"/>'+(nok?'<line x1="'+X(x1)+'" y1="'+Y(y1)+'" x2="'+hx_+'" y2="'+hy_+'" stroke="#e600b8" stroke-width="'+(2*fs)+'"/>':'')}
         else{var dp_=(it.t==='pencere'||it.t==='kapi')?-t:it.t==='nis'?-(it.der||80):it.t==='kademe'?-t:(it.der||(it.t==='kiris'?250:80)),L_=L||3/s;
-          hl+='<polygon data-vurgu="1" points="'+[[x1,y1],[x1+ux*L_,y1+uy*L_],[x1+ux*L_+nx*dp_,y1+uy*L_+ny*dp_],[x1+nx*dp_,y1+ny*dp_]].map(function(q){return X(q[0])+','+Y(q[1])}).join(' ')+'" fill="var(--lazer)" fill-opacity=".35" stroke="var(--lazer)" stroke-width="'+(2.2*fs)+'" stroke-linejoin="round"/>'}}
+          hl+='<polygon data-vurgu="1" points="'+[[x1,y1],[x1+ux*L_,y1+uy*L_],[x1+ux*L_+nx*dp_,y1+uy*L_+ny*dp_],[x1+nx*dp_,y1+ny*dp_]].map(function(q){return X(q[0])+','+Y(q[1])}).join(' ')+'" fill="#e600b8" fill-opacity=".35" stroke="#e600b8" stroke-width="'+(2.2*fs)+'" stroke-linejoin="round"/>'}}
       if(nok)gi+='<circle data-it="'+ix+'" cx="'+X(x1+nx*(24*fs/s))+'" cy="'+Y(y1+ny*(24*fs/s))+'" r="'+(8*fs)+'" fill="transparent" style="cursor:pointer"/>';
       var hd=(it.t==='pencere'||it.t==='kapi')?-t/2:it.t==='nis'?-(it.der||80)/2:(it.t==='boru'||NOKTA[it.t])?0:(it.der||(it.t==='kiris'?250:80))/2;
       gi+='<line data-it="'+o.items.indexOf(it)+'" x1="'+X(x1+nx*hd)+'" y1="'+Y(y1+ny*hd)+'" x2="'+X(x2+nx*hd)+'" y2="'+Y(y2+ny*hd)+'" stroke="transparent" stroke-width="18" stroke-linecap="round" style="cursor:pointer"/>';
@@ -1266,8 +1266,8 @@ function cizim3d(o){
   var g='';
   F.forEach(function(f){g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="'+f.c+'" fill-opacity="'+f.op+'" '+(f.ns?'stroke="none" shape-rendering="crispEdges"':'stroke="var(--yazi)" stroke-opacity=".35" stroke-width=".6"')+' stroke-linejoin="round"'+(f.ii!=null?' data-ii="'+f.ii+'"':f.wi!=null?' data-wi="'+f.wi+'"':f.aw?' data-aw="'+f.aw+'"':'')+(onde(f)?' data-on="1"':'')+'/>'});
   F.forEach(function(f){if(f.ii!=null)g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="12" stroke-linejoin="round" data-ii="'+f.ii+'"/>'});
-  if(o.selIt!=null){var sx_=0,sy_=0,sn_=0;F.forEach(function(f){if(f.ii!==o.selIt)return;g+='<polygon data-vurgu="1" pointer-events="none" points="'+f.q.map(function(q){sx_+=TX(q.x);sy_+=TY(q.y);sn_++;return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="var(--lazer)" fill-opacity=".35" stroke="var(--lazer)" stroke-width="2" stroke-linejoin="round"/>'});
-    if(sn_)g+='<circle pointer-events="none" cx="'+(sx_/sn_).toFixed(1)+'" cy="'+(sy_/sn_).toFixed(1)+'" r="9" fill="none" stroke="var(--lazer)" stroke-width="2"/>'}
+  if(o.selIt!=null){var sx_=0,sy_=0,sn_=0;F.forEach(function(f){if(f.ii!==o.selIt)return;g+='<polygon data-vurgu="1" pointer-events="none" points="'+f.q.map(function(q){sx_+=TX(q.x);sy_+=TY(q.y);sn_++;return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="#e600b8" fill-opacity=".35" stroke="#e600b8" stroke-width="2" stroke-linejoin="round"/>'});
+    if(sn_)g+='<circle pointer-events="none" cx="'+(sx_/sn_).toFixed(1)+'" cy="'+(sy_/sn_).toFixed(1)+'" r="9" fill="none" stroke="#e600b8" stroke-width="2"/>'}
   if(DM.length){var RK=[],hz=false,go='';
     function ovr(r){return RK.some(function(q){return r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]})}
     DM.forEach(function(d){var w=DW[d.wk],dn=pr([w.nx,-w.ny,0]).d-pr([0,0,0]).d;if(w.hid)return;if(dn>=0&&!D3F&&!d.tum)return;if(d.h){if(hz)return;hz=true}
