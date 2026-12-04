@@ -264,7 +264,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 </head>
 <body>
 <div class="app" id="app"></div>
-<div class="alt-cubuk"><nav id="ustaSira" aria-label="Ustalar"></nav><div>
+<div class="alt-cubuk"><nav id="ustaSira" aria-label="Kişiler"></nav><div>
   <button class="btn ana" id="bKaydet">Kaydet</button>
   <button class="btn" id="bAktar">Paylaş</button>
   <button class="btn" id="bOzet">PDF</button>
@@ -644,7 +644,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:15';
+var SURUM='04.12 10:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1869,7 +1869,7 @@ function ustalar(){try{return JSON.parse(localStorage.getItem('armodeUsta')||'[]
 function ustaYaz(l){try{localStorage.setItem('armodeUsta',JSON.stringify(l))}catch(x){}ustaCiz()}
 function ustaKac(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
 function ustaCiz(){var n=$('ustaSira');if(!n)return;var l=ustalar().sort(function(a,b){return b.t-a.t});
-  n.innerHTML=l.slice(0,3).map(function(u){return '<button type="button" data-ugon="'+u.tel+'" aria-label="'+ustaKac(u.ad)+' kişisine gönder">'+ustaKac(u.ad)+'</button>'}).join('')+'<button type="button" id="uYonet">'+(l.length?'Ustalar':'+ Usta ekle')+'</button>'}
+  n.innerHTML=l.slice(0,3).map(function(u){return '<button type="button" data-ugon="'+u.tel+'" aria-label="'+ustaKac(u.ad)+' kişisine gönder">'+ustaKac(u.ad)+'</button>'}).join('')+'<button type="button" id="uYonet">'+(l.length?'Kişiler':'+ Kişi ekle')+'</button>'}
 function telDuzelt(t){var d=String(t).replace(/\D/g,'').replace(/^00/,'');if(d.length===11&&d.charAt(0)==='0')d='9'+d;else if(d.length===10&&d.charAt(0)==='5')d='90'+d;return d.length>=11&&d.length<=15?d:''}
 function rehberVar(){return !!(window.APK||(navigator.contacts&&navigator.contacts.select))}
 function ustaEkle(ad,tel){var l=ustalar().filter(function(x){return x.tel!==tel});l.push({ad:ad,tel:tel,t:Date.now()});ustaYaz(l);ustaSayfa();toast('Eklendi: '+ad)}
@@ -1882,7 +1882,7 @@ async function rehberden(){var ad='',no='',R=window.APK&&window.Capacitor&&windo
   var tam=String(ad).trim(),kisa=(tam.length>12?tam.split(/\s+/)[0]:tam).slice(0,12),tel=telDuzelt(no);
   if(kisa&&tel){ustaEkle(kisa,tel);return}
   if($('uAd')){$('uAd').value=kisa;$('uTel').value=no}toast(!tel?'Telefon numarasını kontrol edin':'Kısa ad yazın')}
-function ustaSayfa(){var h='<h3>Ustalar</h3>'+(rehberVar()?'<button class="btn ana" id="uRehber">📇 Rehberden seç</button>':'')+'<input class="metin" id="uAd" placeholder="Kısa ad (ör. Günay)" maxlength="12" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="dsatir"><input class="metin" id="uTel" type="tel" inputmode="tel" placeholder="Telefon (05xx…)" autocomplete="off"><button class="btn ana" id="uEkle">Ekle</button></div>';
+function ustaSayfa(){var h='<h3>Kişiler</h3>'+(rehberVar()?'<button class="btn ana" id="uRehber">📇 Rehberden seç</button>':'')+'<input class="metin" id="uAd" placeholder="Kısa ad (ör. Günay)" maxlength="12" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="dsatir"><input class="metin" id="uTel" type="tel" inputmode="tel" placeholder="Telefon (05xx…)" autocomplete="off"><button class="btn ana" id="uEkle">Ekle</button></div>';
   ustalar().sort(function(a,b){return b.t-a.t}).forEach(function(u){h+='<div class="dsatir"><button class="btn" data-ugon="'+u.tel+'">'+ustaKac(u.ad)+' · +'+u.tel+'</button><button class="btn kucuk" data-usil="'+u.tel+'">Sil</button></div>'});
   h+='<button class="btn" id="dBitti">Kapat</button>';$('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 async function ustayaGonder(tel){var l=ustalar(),u=l.filter(function(x){return x.tel===tel})[0];if(!u||!adHazir(u.ad))return;kaydet();var f=DB.d[DB.a],url;
