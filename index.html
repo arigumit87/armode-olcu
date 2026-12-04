@@ -569,7 +569,19 @@ function yuruyus(ei){
     window.YU_LZ=function(mm){if(!yz.classList.contains('ac'))return false;if(HF){$('yuH').value=String(Math.round(mm)/10);HF=false;ciz();$('yuIn').focus();toast('Tavan yüksekliği '+(Math.round(mm)/10)+' cm');return true}$('yuIn').value=String(Math.round(mm)/10);ekle();return true};
     SES.hook=function(alts){if(!yz.classList.contains('ac'))return null;for(var i=0;i<alts.length;i++){var a=coz(alts[i]);if(a&&uygula(a))return alts[i]}return null};SES.sync();
   })();
-  $('yuBirles').onclick=function(){var ek=kapanis(W);if(!ek.length)return;ek.forEach(function(q){W.push(q)});yon=W[0].dir;ciz();toast('Plan kapatıldı')};
+  /* Kapanış 1. duvarın üstünden geri dönecekse (fazlalık) çizme, sor */
+  function birlesSor(ek,faz){var ters=W[0].dir,e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
+    var k=document.createElement('div');k.className='kt';var h=document.createElement('h3');h.textContent='Duvarlar birleşmiyor';var p=document.createElement('p');p.textContent='1. duvar '+cm(faz)+' cm fazla kalıyor. Bir ölçüyü düzeltin ya da 1. duvarı kısaltın.';k.appendChild(h);k.appendChild(p);
+    function dg(t,f,ana){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;margin:8px 0 0;padding:13px;border-radius:14px;border:1px solid var(--cizgi,#ccc);background:'+(ana?'linear-gradient(135deg,#00e5ff,#a020f0)':'transparent')+';color:'+(ana?'#fff':'inherit')+';font:inherit;font-weight:600;font-size:15px';b.onclick=function(){e.remove();if(f)f()};k.appendChild(b)}
+    var yeni=W[0].mm-faz;
+    if(yeni>=10)dg('1. duvarı kısalt ve kapat: '+cm(W[0].mm)+' → '+cm(yeni),function(){
+      IT.forEach(function(it){if(it.wall!==1)return;if(it.off!=null)it.off=Math.max(0,it.off-faz);if(it.gen!=null)it.gen=Math.min(it.gen,Math.max(10,yeni-(it.off||0)));if(it.t==='kiris'&&it.gen!=null)it.sag=Math.max(0,yeni-(it.off||0)-it.gen)});
+      W[0].mm=yeni;ek.slice(0,-1).forEach(function(q){W.push(q)});yon=W[0].dir;M=null;WE=null;selW=0;ciz();toast('1. duvar kısaltıldı, plan kapatıldı')},true);
+    var op={E:'W',W:'E',N:'S',S:'N'}[ters];
+    W.map(function(q,i){return i}).filter(function(i){return i===0||W[i].dir===op}).slice(0,3).forEach(function(i){
+      dg((i+1)+'. duvar ölçüsünü düzelt ('+cm(W[i].mm)+')',function(){M=null;WE=i;selW=i+1;ciz();$('yuIn').focus()})});
+    dg('Vazgeç');e.appendChild(k);e.onclick=function(ev){if(ev.target===e)e.remove()};document.body.appendChild(e)}
+  $('yuBirles').onclick=function(){var ek=kapanis(W);if(!ek.length)return;var s=ek[ek.length-1];if(s.dir==={E:'W',W:'E',N:'S',S:'N'}[W[0].dir]){birlesSor(ek,s.mm);return}ek.forEach(function(q){W.push(q)});yon=W[0].dir;ciz();toast('Plan kapatıldı')};
   $('yuBitir').onclick=function(){if(!W.length){toast('Önce duvar yazın');return}bit=!bit;M=null;ciz();$('yuIn').focus()};
   $('yuGeri').onclick=function(){WE=null;if(M){M=null;ciz();return}if(!UN.length){toast('Geri alınacak işlem yok');return}RE.push(LAST);geriYukle(UN.pop());$('yuIn').focus()};
   $('yuIleri').onclick=function(){if(M){return}if(!RE.length){toast('İleri alınacak işlem yok');return}UN.push(LAST);geriYukle(RE.pop());$('yuIn').focus()};
@@ -629,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 11:00';
+var SURUM='04.12 11:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
