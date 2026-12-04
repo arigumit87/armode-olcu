@@ -699,7 +699,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:49';
+var SURUM='04.12 12:52';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2033,7 +2033,7 @@ function kapiCoz(soz){
   var r={n:[],a:{}},m;
   function al(re,f){var q=s.match(re);if(!q)return false;f(q);s=s.replace(q[0],' ').replace(/\s+/g,' ').trim();return true}
   s=' '+s+' ';
-  al(/ (yeni|sonraki)( kapı)? /,function(){r.yeni=true});
+  al(/ (?:(?:yeni|sonraki) ?kap[ıi](?:yı)?(?: ekle)?|kap[ıi] ekle|(?:yeni|sonraki)(?: ekle)?) /,function(){r.yeni=true}); /* tanıyıcı "Yenikapı" diye bitişik de yazar */
   al(/ daire (\d+) /,function(q){r.a.daire='D-'+q[1]});
   s=' '+s+' ';
   al(/ (bodrum|zemin)( kat)? /,function(q){r.a.kat=q[1]==='bodrum'?'Bodrum':'Zemin'});
