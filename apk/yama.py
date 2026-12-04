@@ -108,8 +108,11 @@ open('android/app/src/main/java/tr/armode/olcu/RehberPlugin.java','w',encoding='
 # "Güncelle": indirilen APK için Android'in kurulum ekranını açar (onayı kullanıcı verir)
 kurulum='''package tr.armode.olcu;
 
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -132,6 +135,20 @@ public class KurulumPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("kurulamadi");
         }
+    }
+
+    @PluginMethod
+    public void yazdir(final PluginCall call) {
+        final String ad = call.getString("ad", "ARMODE Olcu");
+        getActivity().runOnUiThread(() -> {
+            try {
+                PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                pm.print(ad, getBridge().getWebView().createPrintDocumentAdapter(ad), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("yazdirilamadi");
+            }
+        });
     }
 }
 '''
