@@ -641,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:00';
+var SURUM='04.12 12:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1222,7 +1222,7 @@ function dosyaSayfa(){
   h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button>';
   Object.keys(DB.d).sort(function(x,y){var e=function(k){return +String(k).slice(1)||DB.d[k].t||0};return e(y)-e(x)}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
     h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button>'+(f.konum?'<button class="btn kucuk" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">📍</button>':'')+'<button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button>'+'<button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
-  h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
+  h+='<div class="dsatir"><button class="btn" id="dProg">Program linkini gönder</button><button class="btn" id="dApk">APK gönder</button><button class="btn" id="dOrnek">Örnek ekle</button></div>';
   h+='<h3>Google Drive yedeği</h3><div class="not">'+(DRV.acik?'Açık. Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Kapalı. Açmak için Google istemci kimliğini bir kez yazın.')+'</div>'+
     '<input class="metin mono" id="dCid" placeholder="Google istemci kimliği (….apps.googleusercontent.com)" value="'+(DRV.cid||'').replace(/"/g,'&quot;')+'">'+
     '<div class="dsatir"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'+(DRV.acik?'<button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn kucuk" id="dKapat">Kapat</button>':'')+'</div>'+
@@ -1245,6 +1245,16 @@ async function konumKaydet(tekrar){if(!navigator.geolocation){toast('Bu telefond
   function(e){toast(e.code===1?'Konum izni yok · yeni APK kurulu mu, izin verildi mi?':'Konum alınamadı · telefonda konumu açıp tekrar deneyin')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 async function konumGonder(){var f=DB.d[DB.a],k=f&&f.konum;if(!k)return;var u=haritaUrl(k),d={title:f.ad,text:f.ad+' konumu',url:u};
   try{var SH=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(window.APK&&SH)await SH.share(d);else if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u);toast('Konum linki kopyalandı')}}catch(x){if(!/cancel|abort/i.test(String(x&&(x.name+x.message))))toast('Konum paylaşılamadı')}}
+/* APK dosyasını indirip paylaş; olmazsa indirme linkini gönder */
+var APK_URL='https://github.com/arigumit87/armode-olcu/releases/download/apk/ARMODE-Olcu.apk';
+async function apkGonder(b){if(b.disabled)return;var P=(window.Capacitor&&window.Capacitor.Plugins)||{},eski=b.textContent;
+  var iptal=function(x){return /cancel|abort/i.test(String(x&&(x.name+x.message)))};
+  if(window.APK&&P.Filesystem&&P.Share){b.disabled=true;b.textContent='APK hazırlanıyor…';
+    try{var o={path:'ARMODE-Olcu.apk',directory:'CACHE'};await P.Filesystem.downloadFile({url:APK_URL,path:o.path,directory:o.directory});var u=await P.Filesystem.getUri(o);
+      await P.Share.share({title:'ARMODE Ölçü',files:[u.uri],dialogTitle:'APK gönder'});b.disabled=false;b.textContent=eski;return}
+    catch(x){b.disabled=false;b.textContent=eski;if(iptal(x))return;toast('Dosya gönderilemedi, indirme linki gönderiliyor')}}
+  var d={title:'ARMODE Ölçü',text:'ARMODE Ölçü uygulaması (Android):',url:APK_URL};
+  try{if(window.APK&&P.Share)await P.Share.share(d);else if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(APK_URL);toast('APK linki kopyalandı')}}catch(x){if(!iptal(x))toast('Paylaşılamadı')}}
 function musteriEkle(){var da=$('dAd'),ad=da?da.value.trim():'';if(!ad){toast('Önce müşteri adını yazın');if(da)da.focus();return}
   kaydet();var id='f'+Date.now();DB.d[id]=yeniDosya(id,ad);DB.a=id;uygula();kaydet();render();dosyaSayfa();toast('Eklendi ve seçildi: '+ad)}
 $('sayfa').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dAd'){e.preventDefault();musteriEkle()}});
@@ -1269,6 +1279,7 @@ $('sayfa').addEventListener('click',function(e){
   if(t.dataset.dad){var ff=DB.d[t.dataset.dad],nn=prompt('Müşteri adı',ff.ad);if(nn&&nn.trim()){ff.ad=nn.trim();ff.t=Date.now();if(t.dataset.dad===DB.a)S.dosya=ff.ad;kaydet();render();dosyaSayfa()}return}
   if(t.id==='dOrnek'){kaydet();var id3='f'+Date.now();DB.d[id3]=yeniDosya(id3,'Örnek',JSON.parse(JSON.stringify(ORNEK)));DB.a=id3;uygula();$('perde').classList.remove('ac');render();return}
   if(t.id==='dProg'){progGonder();return}
+  if(t.id==='dApk'){apkGonder(t);return}
   if(t.id==='dDosya'){dosyaGonder();return}
   if(t.id==='dKonum'){konumKaydet();return}
   if(t.id==='dHarita'){var hk=DB.d[DB.a].konum;if(hk)window.open(haritaUrl(hk),'_blank');return}
