@@ -929,7 +929,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 06:00';
+var SURUM='05.12 06:15';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2355,6 +2355,29 @@ function kapiSilSor(i){var x=kapiListe()[i];if(!x)return;
   e.onclick=function(ev){if(ev.target===e||ev.target.closest('[data-v]')){e.remove();return}
     if(ev.target.closest('[data-s]')){e.remove();var j=kapiDizi().indexOf(x);if(j<0)return;kapiYedek();kapiDizi().splice(j,1);KP.i=Math.max(0,kapiDizi().length-1);KP.k=0;kaydet();kapiCiz();toast('Satır silindi · geri alınabilir')}};
   document.body.appendChild(e)}
+/* bütün silmelerde aynı soru kartı (kapı listesindekiyle aynı) */
+var SIL_ONAY=false;
+document.addEventListener('click',function(e){if(SIL_ONAY)return;
+  var t=e.target.closest&&e.target.closest('#bOdaSil,#yuESil,[data-dsil],[data-gsil],[data-fsil],[data-sil],[data-isil],[data-pisil],[data-sdel],[data-arasil],[data-dvsil],[data-cz="ksil"]');
+  if(!t||t.closest('.cks'))return;e.stopImmediatePropagation();e.preventDefault();
+  var d=t.dataset,baslik='Silinsin mi?',metin='';
+  function ogeAd(i){var o=oda(),it=o&&o.items[+i];return it?TIPLER[it.t].ad+' · Duvar '+it.wall:''}
+  if(t.id==='bOdaSil'){baslik='Oda silinsin mi?';metin=oda()?oda().ad:''}
+  else if(t.id==='yuESil')metin=String($('yuBilgi').textContent).split('. ')[0].replace(' düzenle','');
+  else if(d.dsil!=null){if(t.closest('#yz'))baslik='Basamak / diş silinsin mi?';else{baslik='Müşteri silinsin mi?';metin=DB.d[d.dsil]?DB.d[d.dsil].ad:''}}
+  else if(d.gsil!=null){baslik='Gelen ölçü silinsin mi?';metin=DB.d[d.gsil]?DB.d[d.gsil].ad:''}
+  else if(d.fsil!=null)baslik='Fotoğraf silinsin mi?';
+  else if(d.arasil!=null){baslik='Bölme silinsin mi?';metin=t.textContent.replace('✕','').trim()}
+  else if(d.cz==='ksil')baslik='Kapı silinsin mi?';
+  else if(d.isil!=null)metin=ogeAd(d.isil);
+  else if(d.sil!=null&&t.closest('#app'))metin=ogeAd(d.sil);
+  var k=document.createElement('div');k.className='cks ac';k.setAttribute('role','dialog');
+  k.innerHTML='<div class="kt"><h3></h3><p></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn ana" data-v="1">Vazgeç</button><button type="button" class="btn" data-s="1">Sil</button></div></div>';
+  k.querySelector('h3').textContent=baslik;k.querySelector('p').textContent=metin;
+  k.onclick=function(ev){if(ev.target===k||ev.target.closest('[data-v]')){k.remove();return}
+    if(ev.target.closest('[data-s]')){k.remove();if(!t.isConnected){toast('Ekran yenilendi, tekrar deneyin');return}
+      SIL_ONAY=true;d.on='1';if(t.id==='bOdaSil')S.silOnay=1;try{t.click()}finally{SIL_ONAY=false}}};
+  document.body.appendChild(k)},true);
 function kapiYonSor(devam){var l=kapiListe(),ek=[];l.forEach(function(x,i){if(kapiYonEksik(x))ek.push(i)});
   if(!ek.length){devam();return}
   var e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
