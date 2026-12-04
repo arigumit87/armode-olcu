@@ -699,7 +699,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:40';
+var SURUM='04.12 12:49';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2172,7 +2172,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
         dinle(false);await bekle(250);await sessiz(false);
         if(alts.length){var ok=null;try{ok=SES.isle(alts)}catch(x){}
           if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
-          bekleme=420}
+          bekleme=900} /* onay sesi (~0,4 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
         if(!SES.acik)break;
         await bekle(bekleme)}
       await sessiz(false)}}
