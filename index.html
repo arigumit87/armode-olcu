@@ -721,7 +721,7 @@ function yuruyus(ei,cizBasla){
   var dn=null,VB={x:0,y:0,z:1},PT={},pn=null,pz=null;
   function panUygula(){if(gor==='3b'){if(!D3F&&VB.z>=2){D3F=true;VB.x=0;VB.y=0;VB.z=1;ciz();return}if(D3F&&VB.z<=0.7){D3F=false;VB.x=0;VB.y=0;VB.z=1;ciz();return}}else D3F=false;var sv=$('yzAlan').querySelector('svg.cizim,svg#svg3d');if(!sv||!BW())return;sv.setAttribute('viewBox',VB.x+' '+VB.y+' '+(BW().w/VB.z)+' '+(BW().h/VB.z));yaziOlcek(sv,VB.z)}
   function pOrta(){var k=Object.keys(PT);return {x:(PT[k[0]].x+PT[k[1]].x)/2,y:(PT[k[0]].y+PT[k[1]].y)/2,d:Math.hypot(PT[k[0]].x-PT[k[1]].x,PT[k[0]].y-PT[k[1]].y)||1}}
-  $('yzAlan').addEventListener('pointerdown',function(e){PT[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(PT).length;
+  $('yzAlan').addEventListener('pointerdown',function(e){if(e.isPrimary){PT={};pn=null;pz=null}PT[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(PT).length;
     if(n===1){dn={x:e.clientX,y:e.clientY};pn={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y};pz=null}
     else if(n===2&&BW()){dn=null;pn=null;var r=$('yzAlan').getBoundingClientRect(),m=pOrta(),vw=BW().w/VB.z,vh=BW().h/VB.z;pz={d0:m.d,z0:VB.z,sx:VB.x+(m.x-r.left)/r.width*vw,sy:VB.y+(m.y-r.top)/r.height*vh}}});
   $('yzAlan').addEventListener('pointermove',function(e){if(!PT[e.pointerId])return;PT[e.pointerId]={x:e.clientX,y:e.clientY};if(!BW())return;var r=$('yzAlan').getBoundingClientRect();
@@ -920,7 +920,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 03:45';
+var SURUM='05.12 04:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
