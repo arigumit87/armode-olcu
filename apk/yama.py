@@ -110,6 +110,7 @@ kurulum='''package tr.armode.olcu;
 
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -135,6 +136,30 @@ public class KurulumPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("kurulamadi");
         }
+    }
+
+    private boolean kisik = false;
+
+    private void ses(boolean kis) {
+        if (kis == kisik) return;
+        kisik = kis;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        int[] yollar = { AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION };
+        for (int y : yollar) {
+            try { am.adjustStreamVolume(y, kis ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); } catch (Exception e) { }
+        }
+    }
+
+    @PluginMethod
+    public void sessiz(PluginCall call) {
+        ses(Boolean.TRUE.equals(call.getBoolean("ac", false)));
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnPause() {
+        ses(false);
+        super.handleOnPause();
     }
 
     @PluginMethod

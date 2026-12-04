@@ -295,6 +295,7 @@ body.apk.giris .ust>div:first-child{min-width:0}
 body.apk.giris .ust h1{display:flex;align-items:center;white-space:normal;font-size:17px;line-height:1.05}
 body.apk.giris .ust h1 .hev{flex:none;margin-right:6px}
 body.apk.giris .ust>.btn.ic{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(220,38,38,.75)}
 #rapor{display:none}
 #rapor{--yazi:#111;--soluk:#555;--mavi:#2563a8;--uyari:#c2410c;--lazer:#12a150;--bg:#fff;--kart:#fff;--cizgi:#ccc;color:#111;background:#fff;font:13px/1.45 var(--font-govde)}
 #rapor h1{font:700 22px var(--font-baslik);text-transform:uppercase}
@@ -576,7 +577,7 @@ function yuruyus(ei){
       var t=[],i=0;s=s.replace(/\s+/g,'');while(i<s.length){var f=null;for(var j=0;j<KL.length;j++)if(s.indexOf(KL[j],i)===i){f=KL[j];break}if(!f)return null;t.push(f);i+=f.length}
       return t.length?t:null}
     function topla(t){var top=0,cur=0;t.forEach(function(w){var v=TK[w];if(v===100)cur=(cur||1)*100;else if(v===1000){top+=(cur||1)*1000;cur=0}else cur+=v});return top+cur}
-    function norm(s){return s.toLocaleLowerCase('tr-TR').replace(/[.,!?]+$/,'').replace(/\bmetre\b/g,' m ').replace(/\s+/g,' ').trim()}
+    function norm(s){return s.toLocaleLowerCase('tr-TR').replace(/[.,!?]+$/,'').replace(/(\d)\s*(santimetre|santim|cm)(?=\s|$)/g,'$1').replace(/\s(santimetre|santim)(?=\s|$)/g,'').replace(/\bmetre\b/g,' m ').replace(/\s+/g,' ').trim()}
     /* tek ifadeden eylem listesi: [{d:'N'},{n:250},{c:'geri'}] ; çözülemezse null */
     function coz(s){s=norm(s);if(!s)return null;var out=[],m;
       s=s.replace(/\s+(yap|olsun|ayarla|yaz|gir)$/,'');
@@ -696,7 +697,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 13:20';
+var SURUM='04.12 13:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1993,13 +1994,21 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
     SES.baslat=async function(){
       try{var pr=await SR.requestPermissions();if(pr&&pr.speechRecognition&&pr.speechRecognition!=='granted'){SES.acik=false;SES.sync();toast('Mikrofon izni verilmedi');return}}catch(x){}
       SES.rec={stop:function(){try{SR.stop()}catch(x){}}};
+      /* tanıyıcının "dılın dılık" sesleri: dinlerken medya sesi kısılır, onay sesi için açılır (yeni APK ister) */
+      var K=P.Kurulum,sessiz=async function(v){try{if(K&&K.sessiz)await K.sessiz({ac:v})}catch(x){}};
+      var dinle=function(v){document.body.classList.toggle('dinliyor',v)};
       while(SES.acik){
-        try{var r=await SR.start({language:'tr-TR',maxResults:6,prompt:'',partialResults:false,popup:false});
-          var alts=((r&&r.matches)||[]).map(function(t){return String(t).trim()}).filter(Boolean);
-          if(alts.length){var ok=null;try{ok=SES.isle(alts)}catch(x){}
-            if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}}
-        }catch(e){if(!SES.acik)break;await bekle(500)}
-        await bekle(120)}}}
+        var alts=[],bekleme=120;
+        try{await sessiz(true);dinle(true);var r=await SR.start({language:'tr-TR',maxResults:6,prompt:'',partialResults:false,popup:false});
+          alts=((r&&r.matches)||[]).map(function(t){return String(t).trim()}).filter(Boolean)}
+        catch(e){bekleme=250}
+        dinle(false);await bekle(250);await sessiz(false);
+        if(alts.length){var ok=null;try{ok=SES.isle(alts)}catch(x){}
+          if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
+          bekleme=420}
+        if(!SES.acik)break;
+        await bekle(bekleme)}
+      await sessiz(false)}}
   /* Bosch lazer Bluetooth */
   if(P.BluetoothLe){var B=P.BluetoothLe,sv=SVC.toLowerCase(),ch=CHR.toLowerCase();
     var hexDv=function(h){if(h&&typeof h==='object'&&h.byteLength!=null)return h instanceof DataView?h:new DataView(h.buffer||h);var t=String(h||'').replace(/[^0-9a-fA-F]/g,''),a=[];for(var i=0;i+1<t.length;i+=2)a.push(parseInt(t.substr(i,2),16));return new DataView(new Uint8Array(a).buffer)};
