@@ -288,6 +288,8 @@ body.giris .alt-cubuk{display:none}
 .mIs .mSil{color:var(--uyari)}
 .kapX{position:sticky;top:-6px;z-index:5;align-self:flex-end;width:36px;height:36px;margin:-8px -6px -2px 0;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .kapX.bas{margin-bottom:-40px}
+.gKapat{display:none;width:100%;margin-top:12px;color:var(--uyari);background:var(--kart)}
+body.apk .gKapat{display:block}
 #rapor{display:none}
 #rapor{--yazi:#111;--soluk:#555;--mavi:#2563a8;--uyari:#c2410c;--lazer:#12a150;--bg:#fff;--kart:#fff;--cizgi:#ccc;color:#111;background:#fff;font:13px/1.45 var(--font-govde)}
 #rapor h1{font:700 22px var(--font-baslik);text-transform:uppercase}
@@ -689,7 +691,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:50';
+var SURUM='04.12 13:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1037,7 +1039,7 @@ function render(){try{lzEtiket()}catch(x){}
     '<li><b>+ Yeni oda:</b> duvar ölçüsünü yaz, yön okuna bas (↑ ← ↓ →, üstten görünüşe göre). Peş peşe devam et, sonunda Bitir.</li>'+
     '<li><b>Eleman ekle:</b> kiriş, kolon, pencere, kapı, tesisat ikonlarına dokun. Ölçüleri soldan veya sağdan girebilirsin.</li>'+
     '<li><b>Düzelt:</b> çizimde duvara ya da elemana dokunup ölçüyü değiştir. Oda adı için sekmeye basılı tut. Bu ekrana dönmek için üstteki ev simgesine dokun.</li>'+
-    '<li><b>Gönder:</b> alttan Kaydet, Paylaş veya PDF. Paylaştığın dosyayı SketchUp\'ta ARMODE paneli "Ölçüyü içe aktar" ile açarsın.</li></ol></details>'+
+    '<li><b>Gönder:</b> alttan Kaydet, Paylaş veya PDF. Paylaştığın dosyayı SketchUp\'ta ARMODE paneli "Ölçüyü içe aktar" ile açarsın.</li></ol></details><button type="button" class="btn gKapat" id="bCik">Uygulamayı kapat</button>'+
     '<div class="not" style="margin-top:8px">İpucu: lazer metre varsa üstten Bluetooth ile bağla, ölçü seçili alana kendiliğinden düşer. Tavan yüksekliği varsayılan 260 cm.</div></div>';$('app').innerHTML=h;return}
   if(S.cw>nWall(o))S.cw=1;
   h+='<div class="ust"><div><h1><svg class="hev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+' · <a class="gunBtn" style="color:var(--lazer);text-decoration:underline;padding:4px 2px">Güncelle</a></small></div><button class="btn kucuk ic mikBtn" id="bMik" aria-label="Sesli komut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+btDugme()+'<button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
@@ -1928,7 +1930,11 @@ render();
   window.ARMODE_CIK=function(){try{kaydet()}catch(x){}cik=true;try{window.Capacitor.Plugins.App.exitApp()}catch(x){}};
   window.addEventListener('popstate',function(){if(cik)return;if($('pdfEkran')){pdfKapat();try{history.pushState({armode:1},'',location.href)}catch(x){}return}if(acik){if(window.APK){window.ARMODE_CIK();return}vazgec();return}
     /* açık sayfa/ekran varsa geri tuşu yalnız onu kapatır */
-    if(geriKapat()){try{history.pushState({armode:1},'',location.href)}catch(x){}return}sor()})})();
+    if(geriKapat()){try{history.pushState({armode:1},'',location.href)}catch(x){}return}
+    /* APK: geri tuşu programı kapatmaz, bir önceki sayfaya döner; kapatma yalnız ana sayfadaki düğmeden */
+    if(window.APK){try{history.pushState({armode:1},'',location.href)}catch(x){}if(!document.body.classList.contains('giris')){S.giris=true;render();window.scrollTo(0,0)}else toast('Kapatmak için "Uygulamayı kapat"a basın');return}
+    sor()})})();
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bCik'))window.ARMODE_CIK()});
 function geriKapat(){
   var k=document.querySelector('.cks.ac');if(k){k.remove();return true}
   if($('perde').classList.contains('ac')){$('perde').classList.remove('ac');return true}
@@ -1964,7 +1970,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
   }).catch(function(){toast('Güncelleme için internet gerekir')})});
 /* Android uygulaması (Capacitor) köprüsü: yalnız APK içinde çalışır */
 (function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
-  var P=C.Plugins||{};window.APK=true;
+  var P=C.Plugins||{};window.APK=true;document.body.classList.add('apk');
   function bekle(ms){return new Promise(function(r){setTimeout(r,ms)})}
   try{if(P.App)P.App.addListener('backButton',function(){window.dispatchEvent(new PopStateEvent('popstate'))})}catch(x){}
   /* Ekran açık */
