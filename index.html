@@ -699,7 +699,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 14:45';
+var SURUM='04.12 14:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2037,7 +2037,7 @@ function kapiCoz(soz){
   for(var i=0;i<ODA.length;i++){s=' '+s.trim()+' ';if(al(ODA[i][0],function(){r.a.oda=ODA[i][1]}))break}
   var TIP=[[/ kanatsız( kasa)? /,'kanatsiz'],[/ (sürgülü|sürme)( kapı)? /,'surgulu'],[/ (yabancı )?çıtalı( kasa)? /,'cita'],[/ kanatlı( kasa)? /,'kanatli']];
   for(i=0;i<TIP.length;i++){s=' '+s.trim()+' ';if(al(TIP[i][0],function(){r.a.tip=TIP[i][1]}))break}
-  s=' '+s.trim()+' ';al(/ (menteşe )?(sol|sağ)( menteşe)? /,function(q){r.a.yon=q[2]==='sol'?'sol':'sag'});
+  s=' '+s.trim()+' ';al(/ (?:kapı )?(?:(?:yönü?|menteşe(?: yönü)?) )?(sola?|sağa?)(?: (?:yönü?|menteşeli?|açılır|açılan|açılım|açılışlı))?(?: kapı)? /,function(q){r.a.yon=q[1].indexOf('sol')===0?'sol':'sag'});
   [['y',/ (?:yükseklik|boy) (\d+(?:\.\d+)?) /],['g',/ (?:genişlik|en) (\d+(?:\.\d+)?) /],['d',/ (?:derinlik|duvar) (\d+(?:\.\d+)?) /]].forEach(function(q){s=' '+s.trim()+' ';al(q[1],function(v){r.a[q[0]]=+v[1]})});
   var kalan=s.trim().split(' ').filter(function(w){return w&&!/^(kapı|kapısı|odası|oda|kasa|cm|santim|santimetre|ve|çarpı|x|olsun|yaz|metre)$/.test(w)});
   for(i=0;i<kalan.length;i++){if(!/^\d+(\.\d+)?$/.test(kalan[i]))return null;var n=+kalan[i];if(n<=0||n>600)return null;r.n.push(n)}
