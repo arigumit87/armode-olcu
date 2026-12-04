@@ -644,7 +644,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:25';
+var SURUM='04.12 10:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1910,7 +1910,10 @@ ustaCiz();
 gelenAc();
 /* APK: "Programda aç" ya da link ile gelen ölçü */
 (function(){var A=window.APK&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!A)return;var son='';
-  function al(u){u=String(u||'');var m=u.match(/^armodeolcu:\/\/o\/([gr][\w-]+)/)||u.match(/#o=([gr][\w-]+)/);if(!m||son===m[1])return;son=m[1];setTimeout(function(){son=''},3000);location.hash='#o='+m[1];gelenAc(true)}
+  function al(u){u=String(u||'');
+    /* WhatsApp/Telegram'dan dosyaya dokunup "ARMODE Ölçü ile aç" */
+    if(/^(content|file):/.test(u)){if(son===u)return;son=u;setTimeout(function(){son=''},3000);var F=window.Capacitor.Plugins.Filesystem;if(F)F.readFile({path:u,encoding:'utf8'}).then(function(r){gelenMetin(r.data)}).catch(function(){toast('Dosya okunamadı · Gelen kutusundan açın')});return}
+    var m=u.match(/^armodeolcu:\/\/o\/([gr][\w-]+)/)||u.match(/#o=([gr][\w-]+)/);if(!m||son===m[1])return;son=m[1];setTimeout(function(){son=''},3000);location.hash='#o='+m[1];gelenAc(true)}
   try{A.addListener('appUrlOpen',function(e){al(e&&e.url)});A.getLaunchUrl().then(function(r){al(r&&r.url)}).catch(function(){})}catch(x){}})();
 </script>
 </body>

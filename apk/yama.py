@@ -12,6 +12,8 @@ s=s.replace('</manifest>',ek+'</manifest>')
 # ölçü linkleri programda açılsın
 if 'armodeolcu' not in s:
     f=''.join('            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data %s/></intent-filter>\n'%d for d in ('android:scheme="armodeolcu"','android:scheme="https" android:host="arigumit87.github.io" android:pathPrefix="/armode-olcu"'))
+    # ölçü dosyası: dosyaya dokununca programda açılabilsin
+    f+=''.join('            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:mimeType="%s"/></intent-filter>\n'%t for t in ('application/json','text/plain','application/octet-stream'))
     assert '</activity>' in s
     s=s.replace('</activity>',f+'        </activity>',1)
 s=s.replace('<activity ','<activity android:screenOrientation="portrait" ',1) if 'screenOrientation' not in s else s
