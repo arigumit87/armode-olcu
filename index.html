@@ -269,6 +269,23 @@ body.giris .alt-cubuk{display:none}
 .aDurum{padding:2px 9px;border-radius:10px;border:1px solid var(--cizgi);letter-spacing:0;text-transform:none}
 .aDurum.on{background:var(--lazer-acik);color:var(--yazi);border-color:var(--lazer)}
 .aIki{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mSay{font:600 12px var(--font-govde);padding:2px 8px;border-radius:10px;border:1px solid var(--cizgi);color:var(--soluk);vertical-align:middle}
+.mBas{margin:4px 4px -4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);overflow-wrap:anywhere}
+.mKart{border:1px solid var(--cizgi);border-radius:14px;overflow:hidden}
+.mKart.on{border-color:var(--lazer);background:var(--lazer-acik)}
+.mUst{display:flex;align-items:center}
+.mSec{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;background:transparent;color:var(--yazi);font:inherit;text-align:left}
+.mSec i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart);font:700 17px var(--font-baslik)}
+.mKart.on .mSec i{border:0;color:#fff;background:linear-gradient(135deg,#00e5ff,#a020f0)}
+.mSec span{min-width:0}
+.mSec b,.mSec small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mSec b{font-size:15px;font-weight:600}
+.mSec small{font-size:12px;color:var(--soluk)}
+.mYer{flex:none;width:44px;height:44px;margin-right:6px;border:0;background:transparent;color:var(--uyari)}
+.mIs{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:6px;padding:0 10px 10px}
+.mIs .btn{padding:9px 2px;font-size:13px}
+.mIs .btn:not(.ana){background:var(--kart)}
+.mIs .mSil{color:var(--uyari)}
 #rapor{display:none}
 #rapor{--yazi:#111;--soluk:#555;--mavi:#2563a8;--uyari:#c2410c;--lazer:#12a150;--bg:#fff;--kart:#fff;--cizgi:#ccc;color:#111;background:#fff;font:13px/1.45 var(--font-govde)}
 #rapor h1{font:700 22px var(--font-baslik);text-transform:uppercase}
@@ -670,7 +687,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 12:25';
+var SURUM='04.12 12:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1299,14 +1316,19 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 function dosyaSayfa(){
   if($('perde').classList.contains('ac')&&$('ayarBas')){ayarSayfa();return}
   var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
-  var a=DB.d[DB.a],h='<h3>Müşteriler</h3>';
-  h+='<div class="dsatir"><input class="metin" id="dAd" aria-label="Yeni müşteri adı" placeholder="Yeni müşteri adı (ör. Yılmaz Daire 3)" autocomplete="off"><button class="btn ana" id="dEkle">Ekle</button></div>';
-  h+='<div class="not">Seçili müşteri: <b>'+q(a?a.ad:'—')+'</b> · ölçüler ve SketchUp\'a gidecek dosya bu müşteriye aittir. Başka müşteriyi seçmek için adına dokunun.</div>';
-  if(S.silM)h+='<button class="btn" id="dGeriAl" style="width:100%;margin-bottom:8px;border-color:var(--uyari)">↶ Silinen müşteriyi geri al: '+q(S.silM.f.ad)+'</button>';
-  h+=konumHtml(a);
-  h+='<button class="btn ana" id="dDosya">SketchUp için gönder: '+q(a?a.ad:'—')+'</button>';
-  Object.keys(DB.d).filter(function(k){return !DB.d[k].gelen||k===DB.a}).sort(function(x,y){var e=function(k){return +String(k).slice(1)||DB.d[k].t||0};return e(y)-e(x)}).forEach(function(id){var f=DB.d[id],on=id===DB.a;
-    h+='<div class="dsatir"><button class="btn'+(on?' on':'')+'" data-ac="'+id+'">'+(on?'● ':'○ ')+q(f.ad)+' · '+tarih(f.t)+'</button>'+(on?'<button class="btn kucuk ana" id="dAc">Aç</button>':'')+'<button class="btn kucuk" data-dgon="'+id+'" aria-label="Gönder" title="Gönder">↗</button>'+(f.konum?'<button class="btn kucuk" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">📍</button>':'')+'<button class="btn kucuk" data-dad="'+id+'" aria-label="Adı değiştir">✎</button>'+'<button class="btn kucuk" data-dsil="'+id+'">Sil</button></div>'});
+  var ik=function(d){return '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
+  var PIN=ik('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>');
+  var liste=Object.keys(DB.d).filter(function(k){return !DB.d[k].gelen||k===DB.a}).sort(function(x,y){var e=function(k){return +String(k).slice(1)||DB.d[k].t||0};return e(y)-e(x)});
+  var a=DB.d[DB.a],h='<h3>Müşteriler <span class="mSay">'+liste.length+'</span></h3>';
+  h+='<div class="dsatir"><input class="metin" id="dAd" aria-label="Yeni müşteri adı" placeholder="Yeni müşteri adı" autocomplete="off"><button class="btn ana" id="dEkle">Ekle</button></div>';
+  if(S.silM)h+='<button class="btn" id="dGeriAl" style="width:100%;border-color:var(--uyari)">↶ Silinen müşteriyi geri al: '+q(S.silM.f.ad)+'</button>';
+  h+='<div class="mBas">Seçili: '+q(a?a.ad:'—')+'</div>'+konumHtml(a);
+  h+='<button class="btn" id="dDosya">SketchUp için gönder</button>';
+  h+='<div class="mBas">Tüm müşteriler</div>';
+  liste.forEach(function(id){var f=DB.d[id],on=id===DB.a,n=(f.odalar||[]).length;
+    h+='<div class="mKart'+(on?' on':'')+'"><div class="mUst"><button type="button" class="mSec" data-ac="'+id+'"><i>'+q(String(f.ad||'?').trim().charAt(0).toLocaleUpperCase('tr-TR'))+'</i><span><b>'+q(f.ad)+'</b><small>'+tarih(f.t)+(n?' · '+n+' oda':'')+'</small></span></button>'
+      +(f.konum?'<button type="button" class="mYer" data-dyer="'+id+'" aria-label="Konumu haritada aç" title="Konumu haritada aç">'+PIN+'</button>':'')+'</div>'
+      +(on?'<div class="mIs"><button class="btn ana" id="dAc">Aç</button><button class="btn" data-dgon="'+id+'">Gönder</button><button class="btn" data-dad="'+id+'">Adı değiştir</button><button class="btn mSil" data-dsil="'+id+'">Sil</button></div>':'')+'</div>'});
   h+='<button class="btn" id="dBitti">Kapat</button>';
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 /* İnşaat konumu: yalnız düğmeye basınca alınır, müşteri dosyasında telefonda durur */
