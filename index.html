@@ -23,7 +23,7 @@
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.btn.mikBtn.on{background:var(--lazer);color:#fff}.hev{vertical-align:-3px;margin-right:6px;stroke:var(--lazer)}#bBt{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%}.ust h1 .hev{width:36px;height:36px;box-sizing:border-box;padding:8px;margin-right:7px;vertical-align:middle;border-radius:50%;background:var(--grad,var(--lazer));stroke:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}.ust h1:active .hev{transform:scale(.9)}#bAyr{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border-radius:50%}.ust #bMik,.ust #bBt,.ust #bTema{width:36px;height:36px}#bBt.on{border:0;color:#fff;background:var(--grad,var(--lazer));box-shadow:0 2px 8px rgba(0,0,0,.2)}</style>
+.btn.mikBtn.on{background:var(--lazer);color:#fff}.hev{vertical-align:-3px;margin-right:6px;stroke:var(--lazer)}#bBt{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%}.ust h1 .hev{width:36px;height:36px;box-sizing:border-box;padding:8px;margin-right:7px;vertical-align:middle;border-radius:50%;background:var(--grad,var(--lazer));stroke:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}.ust h1 .hev:active{transform:scale(.9)}#ustaSira{max-width:480px;margin:0 auto 8px;display:flex;gap:6px;align-items:center}#ustaSira button{border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:999px;height:30px;padding:0 12px;font:600 13px var(--font-baslik);min-width:0;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ustaSira button#uYonet{flex:none;max-width:none;margin-left:auto}.app{margin-bottom:38px}#bAyr{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border-radius:50%}.ust #bMik,.ust #bBt,.ust #bTema{width:36px;height:36px}#bBt.on{border:0;color:#fff;background:var(--grad,var(--lazer));box-shadow:0 2px 8px rgba(0,0,0,.2)}</style>
 <style>
 /* Düzen: tek sütun telefon uygulaması; üstte lazer durumu, oda sekmeleri, canlı 2D çizim, ölçü alanları, altta sabit çıktı çubuğu. */
 :root{
@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #skp2 button:active,.yzkp button:active{background:var(--lazer-acik);border-color:var(--lazer);color:var(--yazi)}
 html[data-renk] #skp2 button.ok,html[data-renk] .yzkp .ok,html[data-renk] #skp2 button:active,html[data-renk] .yzkp button:active{background:var(--grad);border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 html[data-renk] #skp2 button.ok:active,html[data-renk] .yzkp .ok:active{filter:brightness(1.15)}
-.ust h1{cursor:pointer}
+.ust h1 .hev{cursor:pointer}
 .fblok{margin-top:6px}.fsat{display:flex;gap:8px;align-items:flex-start;margin-top:6px;flex-wrap:wrap}
 .fsat img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--cizgi);cursor:zoom-in}
 .fsat img.buyuk{width:100%;height:auto;max-height:70vh;object-fit:contain;cursor:zoom-out}
@@ -261,7 +261,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 </head>
 <body>
 <div class="app" id="app"></div>
-<div class="alt-cubuk"><div>
+<div class="alt-cubuk"><nav id="ustaSira" aria-label="Ustalar"></nav><div>
   <button class="btn ana" id="bKaydet">Kaydet</button>
   <button class="btn" id="bAktar">Paylaş</button>
   <button class="btn" id="bOzet">PDF</button>
@@ -641,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 15:00';
+var SURUM='04.12 15:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1018,7 +1018,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#ciz'))return;
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl){duvarSayfa(+wl.getAttribute('data-wall'));return}
-  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust h1,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bDosya,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
@@ -1033,7 +1033,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='bOdaDuz'){yuruyus(S.ri);return}
   else if(t.id==='bTema'){temaDegis();return}
   else if(t.id==='bGiris'){S.giris=false}
-  else if(t.tagName==='H1'){S.giris=true}
+  else if(t.classList.contains('hev')){S.giris=true}
   else if(t.id==='bDosya'){dosyaSayfa();return}
   else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.silinen={o:S.odalar[S.ri],i:S.ri,f:DB.a};S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
   else if(t.id==='bGeriAl'){var sl=S.silinen;if(sl&&DB.a===sl.f){S.odalar.splice(Math.min(sl.i,S.odalar.length),0,sl.o);S.ri=Math.min(sl.i,S.odalar.length-1);S.sel=null}S.silinen=null}
@@ -1850,6 +1850,32 @@ function lazerMenu(){
   k.appendChild(bt('Kapat',null,false));
   e.appendChild(k);e.onclick=function(ev){if(ev.target===e)kapat()};document.body.appendChild(e)}
 window.baglan=lazerMenu;
+/* ---- Ustalar: son gönderilen 3 kişi; dokununca WhatsApp sohbeti link hazır açılır (liste yalnız telefonda) ---- */
+function ustalar(){try{return JSON.parse(localStorage.getItem('armodeUsta')||'[]')}catch(x){return []}}
+function ustaYaz(l){try{localStorage.setItem('armodeUsta',JSON.stringify(l))}catch(x){}ustaCiz()}
+function ustaKac(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function ustaCiz(){var n=$('ustaSira');if(!n)return;var l=ustalar().sort(function(a,b){return b.t-a.t});
+  n.innerHTML=l.slice(0,3).map(function(u){return '<button type="button" data-ugon="'+u.tel+'" aria-label="'+ustaKac(u.ad)+' kişisine gönder">'+ustaKac(u.ad)+'</button>'}).join('')+'<button type="button" id="uYonet">'+(l.length?'Ustalar':'+ Usta ekle')+'</button>'}
+function telDuzelt(t){var d=String(t).replace(/\D/g,'').replace(/^00/,'');if(d.length===11&&d.charAt(0)==='0')d='9'+d;else if(d.length===10&&d.charAt(0)==='5')d='90'+d;return d.length>=11&&d.length<=15?d:''}
+function ustaSayfa(){var h='<h3>Ustalar</h3><input class="metin" id="uAd" placeholder="Kısa ad (ör. Günay)" maxlength="12" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="dsatir"><input class="metin" id="uTel" type="tel" inputmode="tel" placeholder="Telefon (05xx…)" autocomplete="off"><button class="btn ana" id="uEkle">Ekle</button></div>';
+  ustalar().sort(function(a,b){return b.t-a.t}).forEach(function(u){h+='<div class="dsatir"><button class="btn" data-ugon="'+u.tel+'">'+ustaKac(u.ad)+' · +'+u.tel+'</button><button class="btn kucuk" data-usil="'+u.tel+'">Sil</button></div>'});
+  h+='<button class="btn" id="dBitti">Kapat</button>';$('sayfa').innerHTML=h;$('perde').classList.add('ac')}
+async function ustayaGonder(tel){var l=ustalar(),u=l.filter(function(x){return x.tel===tel})[0];if(!u)return;kaydet();var f=DB.d[DB.a],url;
+  if(!f||!(f.odalar||[]).length){toast('Bu müşteride gönderilecek oda yok');return}
+  /* WhatsApp linki kısa kalsın: fotoğraflar eklenmez */
+  var od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})});
+  try{url=await linkYap({ad:f.ad,odalar:od,not:f.not})}catch(x){toast('Link hazırlanamadı');return}
+  var w='https://wa.me/'+tel+'?text='+encodeURIComponent(f.ad+' ölçüleri: '+url);
+  if(w.length>16000){toast('Ölçü WhatsApp linkine sığmıyor · Paylaş ile gönderin');return}
+  u.t=Date.now();ustaYaz(l);$('perde').classList.remove('ac');if(!window.open(w,'_blank')&&!window.APK)location.href=w}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#uYonet,#uEkle,[data-ugon],[data-usil]');if(!t)return;
+  if(t.id==='uYonet'){ustaSayfa();return}
+  if(t.id==='uEkle'){var ad=$('uAd').value.trim(),tel=telDuzelt($('uTel').value);if(!ad||!tel){toast(!ad?'Kısa ad yazın':'Telefon numarasını kontrol edin');return}
+    var l=ustalar().filter(function(x){return x.tel!==tel});l.push({ad:ad,tel:tel,t:Date.now()});ustaYaz(l);ustaSayfa();toast('Eklendi: '+ad);return}
+  if(t.dataset.ugon){ustayaGonder(t.dataset.ugon);return}
+  if(t.dataset.on!=='1'){t.dataset.on='1';t.textContent='Emin misin?';return}
+  ustaYaz(ustalar().filter(function(x){return x.tel!==t.dataset.usil}));ustaSayfa()});
+ustaCiz();
 gelenAc();
 </script>
 </body>
