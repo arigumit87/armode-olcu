@@ -644,7 +644,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:20';
+var SURUM='04.12 10:25';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1058,7 +1058,12 @@ function sayfa(b,icerik,kopya){$('sayfa').innerHTML='<h3>'+b+'</h3>'+icerik+'<di
   $('perde').classList.add('ac');$('kapat').onclick=function(){$('perde').classList.remove('ac')};
   $('kopya').onclick=function(){try{navigator.clipboard.writeText(kopya).then(function(){toast('Kopyalandı')},function(){toast('Kopyalanamadı')})}catch(x){toast('Kopyalanamadı')}}}
 $('bOzet').onclick=function(){var var_=false;try{S.odalar.forEach(function(o){if(Object.keys(o.wf||{}).some(function(w){return (o.wf[w]||[]).length})||o.items.some(function(it){return (it.f||[]).length}))var_=true})}catch(x){}rapor(var_?confirm('Fotoğraflar da PDF\'e basılsın mı?\n\nTamam = fotoğraflı, İptal = fotoğrafsız'):false)};
-$('bAktar').onclick=function(){paylas()};
+function paylasSec(){kaydet();var f=DB.d[DB.a],n=(f&&f.odalar||[]).length;
+  $('sayfa').innerHTML='<h3>Projeyi paylaş</h3><div class="not"><b>'+String(f&&f.ad||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> · tüm odalar gider ('+n+' oda)</div><button class="btn ana" id="psDosya">Dosya gönder (.json) · SketchUp</button><button class="btn" id="psLink">Link gönder · programda açılır</button><button class="btn" id="dBitti">Kapat</button>';
+  $('psDosya').onclick=function(){$('perde').classList.remove('ac');dosyaGonder()};
+  $('psLink').onclick=function(){$('perde').classList.remove('ac');paylas()};
+  $('perde').classList.add('ac')}
+$('bAktar').onclick=function(){paylasSec()};
 $('bKaydet').onclick=function(){kaydet();toast('Kaydedildi'+(S.dosya?' · '+S.dosya:''))};
 $('perde').addEventListener('click',function(e){if(e.target===this)this.classList.remove('ac')});
 /* Genel sesli kontrol: ekrandaki görünür düğmeleri adıyla bulup basar */
@@ -1842,7 +1847,7 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
       try{url=await linkYap(f)}catch(x){toast('Link hazırlanamadı');return}
       try{await SH.share({title:'ARMODE Ölçü · '+f.ad,text:f.ad+' ölçüleri. Linke dokunun, aynı programda açılır:',url:url})}catch(x){}};
     if(P.Filesystem)window.dosyaGonder=async function(){kaydet();
-      var f=DB.d[DB.a],ad=dosyaAd(f)+'.armode-olcu.txt',j=dosyaJson(f);
+      var f=DB.d[DB.a],ad=dosyaAd(f)+'.armode-olcu.json',j=dosyaJson(f);
       try{var w=await P.Filesystem.writeFile({path:ad,data:j,directory:'CACHE',encoding:'utf8'});
         await SH.share({title:f.ad,files:[w.uri],dialogTitle:'Ölçü dosyasını gönder'})}catch(x){if(!/cancel/i.test(String(x&&x.message)))toast('Dosya paylaşılamadı')}}}
 })();
