@@ -321,7 +321,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 </head>
 <body>
 <div class="app" id="app"></div>
-<div class="alt-cubuk"><nav id="ustaSira" aria-label="Kişiler"></nav><div>
+<div class="alt-cubuk"><div>
   <button class="btn ana" id="bKaydet">Kaydet</button>
   <button class="btn" id="bAktar">Paylaş</button>
   <button class="btn" id="bOzet">PDF</button>
@@ -920,7 +920,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 04:45';
+var SURUM='05.12 05:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1680,7 +1680,6 @@ function ayarSayfa(){
   h+='<div class="aBas">Uygulama</div><div class="aKutu">'
     +satir('dProg','<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','Program linkini gönder','Linkle açıp ana ekrana eklenir')
     +satir('dApk','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>','APK gönder','Android kurulum dosyası')
-    +satir('uYonet','<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>','Kişiler','Ölçüyü WhatsApp\'tan gönderdiğin kişiler')
     +satir('dOrnek','<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>','Örnek ekle','Deneme için hazır ölçü')+'</div>';
   h+='<div class="aBas">Google Drive yedeği <span class="aDurum'+(DRV.acik?' on':'')+'">'+(DRV.acik?'Açık':'Kapalı')+'</span></div><div class="aKutu aIc"><small>'+(DRV.acik?'Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Açmak için Google istemci kimliğini bir kez yazın.')+'</small>'
     +'<input class="metin mono" id="dCid" placeholder="İstemci kimliği" value="'+kc(DRV.cid||'')+'"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Drive\'a bağlan')+'</button>'
@@ -2702,44 +2701,6 @@ function lazerMenu(){
   k.appendChild(bt('Kapat',null,false));
   e.appendChild(k);e.onclick=function(ev){if(ev.target===e)kapat()};document.body.appendChild(e)}
 window.baglan=lazerMenu;
-/* ---- Ustalar: son gönderilen 3 kişi; dokununca WhatsApp sohbeti link hazır açılır (liste yalnız telefonda) ---- */
-function ustalar(){try{return JSON.parse(localStorage.getItem('armodeUsta')||'[]')}catch(x){return []}}
-function ustaYaz(l){try{localStorage.setItem('armodeUsta',JSON.stringify(l))}catch(x){}ustaCiz()}
-function ustaKac(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
-function ustaCiz(){var n=$('ustaSira');if(!n)return;var l=ustalar().sort(function(a,b){return b.t-a.t});
-  n.innerHTML=l.slice(0,3).map(function(u){return '<button type="button" data-ugon="'+u.tel+'" aria-label="'+ustaKac(u.ad)+' kişisine gönder">'+ustaKac(u.ad)+'</button>'}).join('')}
-function telDuzelt(t){var d=String(t).replace(/\D/g,'').replace(/^00/,'');if(d.length===11&&d.charAt(0)==='0')d='9'+d;else if(d.length===10&&d.charAt(0)==='5')d='90'+d;return d.length>=11&&d.length<=15?d:''}
-function rehberVar(){return !!(window.APK||(navigator.contacts&&navigator.contacts.select))}
-function ustaEkle(ad,tel){var l=ustalar().filter(function(x){return x.tel!==tel});l.push({ad:ad,tel:tel,t:Date.now()});ustaYaz(l);ustaSayfa();toast('Eklendi: '+ad)}
-async function rehberden(){var ad='',no='',R=window.APK&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Rehber;
-  try{if(R){var r=await R.sec();ad=r&&r.ad||'';no=r&&r.tel||''}
-    else if(navigator.contacts&&navigator.contacts.select){var c=(await navigator.contacts.select(['name','tel'],{multiple:false}))[0];if(c){ad=c.name&&c.name[0]||'';no=c.tel&&c.tel[0]||''}}
-    else{toast('Rehber için yeni APK kurulmalı');return}}
-  catch(x){toast('Rehber açılamadı');return}
-  if(!ad&&!no)return;
-  var tam=String(ad).trim(),kisa=(tam.length>12?tam.split(/\s+/)[0]:tam).slice(0,12),tel=telDuzelt(no);
-  if(kisa&&tel){ustaEkle(kisa,tel);return}
-  if($('uAd')){$('uAd').value=kisa;$('uTel').value=no}toast(!tel?'Telefon numarasını kontrol edin':'Kısa ad yazın')}
-function ustaSayfa(){var h='<h3>Kişiler</h3>'+(rehberVar()?'<button class="btn ana" id="uRehber">📇 Rehberden seç</button>':'')+'<input class="metin" id="uAd" placeholder="Kısa ad (ör. Günay)" maxlength="12" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="dsatir"><input class="metin" id="uTel" type="tel" inputmode="tel" placeholder="Telefon (05xx…)" autocomplete="off"><button class="btn ana" id="uEkle">Ekle</button></div>';
-  ustalar().sort(function(a,b){return b.t-a.t}).forEach(function(u){h+='<div class="dsatir"><button class="btn" data-ugon="'+u.tel+'">'+ustaKac(u.ad)+' · +'+u.tel+'</button><button class="btn kucuk" data-usil="'+u.tel+'">Sil</button></div>'});
-  h+='<button class="btn" id="dBitti">Kapat</button>';$('sayfa').innerHTML=h;$('perde').classList.add('ac')}
-async function ustayaGonder(tel){var l=ustalar(),u=l.filter(function(x){return x.tel===tel})[0];if(!u||!adHazir(u.ad))return;kaydet();var f=DB.d[DB.a],url;
-  if(!f||!((f.odalar||[]).length||(f.kapilar||[]).length)){toast('Bu müşteride gönderilecek ölçü yok');return}
-  /* WhatsApp linki kısa kalsın: fotoğraflar eklenmez */
-  var od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})});
-  try{url=await linkYap({ad:f.ad,odalar:od,not:f.not,kapilar:f.kapilar,kapiNot:f.kapiNot})}catch(x){toast('Link hazırlanamadı');return}
-  var w='https://wa.me/'+tel+'?text='+encodeURIComponent(f.ad+' ölçüleri: '+url);
-  if(w.length>16000){toast('Ölçü WhatsApp linkine sığmıyor · Paylaş ile gönderin');return}
-  u.t=Date.now();ustaYaz(l);$('perde').classList.remove('ac');if(!window.open(w,'_blank')&&!window.APK)location.href=w}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#uYonet,#uEkle,#uRehber,[data-ugon],[data-usil]');if(!t)return;
-  if(t.id==='uYonet'){ustaSayfa();return}
-  if(t.id==='uRehber'){rehberden();return}
-  if(t.id==='uEkle'){var ad=$('uAd').value.trim(),tel=telDuzelt($('uTel').value);if(!ad||!tel){toast(!ad?'Kısa ad yazın':'Telefon numarasını kontrol edin');return}
-    ustaEkle(ad,tel);return}
-  if(t.dataset.ugon){ustayaGonder(t.dataset.ugon);return}
-  if(t.dataset.on!=='1'){t.dataset.on='1';t.textContent='Emin misin?';return}
-  ustaYaz(ustalar().filter(function(x){return x.tel!==t.dataset.usil}));ustaSayfa()});
-ustaCiz();
 gelenAc();
 /* APK: "Programda aç" ya da link ile gelen ölçü */
 (function(){var A=window.APK&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!A)return;var son='';
