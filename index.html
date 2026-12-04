@@ -701,7 +701,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 16:22';
+var SURUM='04.12 16:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1958,7 +1958,7 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
   $('skOlcu').onclick=function(){SK.labels=!SK.labels;skCiz()};
 })();
 /* ---- Oda kapıları: müşteriye ait tablo (ölçüler cm); dosyayla ve linkle gider ---- */
-var KAPI_ODA=['Salon','Mutfak','WC','Yatak Odası','Çocuk Odası','Misafir Odası','Ebeveyn Banyo','Banyo','Antre'];
+var KAPI_ODA=['Salon','Oturma Odası','Mutfak','WC','Misafir WC','Yatak Odası','Çocuk Odası','Misafir Odası','Ebeveyn Banyo','Banyo','Misafir Banyo','Çamaşır Odası','Antre'];
 var KAPI_TIP=[['kanatli','Kanatlı kasa'],['kanatsiz','Kanatsız kasa'],['surgulu','Sürgülü'],['cita','Yabancı çıtalı']];
 var KAPI_AD={y:'Yükseklik',g:'Genişlik',d:'Derinlik'};
 function kapiListe(){var f=DB.d[DB.a];return (f&&f.kapilar)||[]}
@@ -2098,7 +2098,7 @@ function kapiCoz(soz){
   al(/ (?:(\d+)\.? ?kat|(birinci|ikinci|üçüncü|dördüncü|beşinci) kat|kat (\d+)) /,function(q){r.a.kat=(q[1]||q[3]||({birinci:1,ikinci:2,'üçüncü':3,'dördüncü':4,'beşinci':5})[q[2]])+'. Kat'});
   s=' '+s+' ';
   al(/ (?:(\d+) (?:adet|tane)|(?:adet|tane) (\d+)) /,function(q){r.a.adet=+(q[1]||q[2])});
-  var ODA=[[/ ebeveyn( banyo(su)?)? /,'Ebeveyn Banyo'],[/ (çocuk|ç\.? ?)( ?odas[ıi])? /,'Çocuk Odası'],[/ (yatak|y\.? ?odas[ıi])( odas[ıi])? /,'Yatak Odası'],[/ misafir( odas[ıi])? /,'Misafir Odası'],[/ çalışma( odas[ıi])? /,'Çalışma Odası'],[/ salon /,'Salon'],[/ mutfak /,'Mutfak'],[/ (wc|tuvalet|vece|ve ce) /,'WC'],[/ banyo(su)? /,'Banyo'],[/ (antre|hol) /,'Antre'],[/ kiler /,'Kiler']];
+  var ODA=[[/ ebeveyn( banyo(su)?)? /,'Ebeveyn Banyo'],[/ (çocuk|ç\.? ?)( ?odas[ıi])? /,'Çocuk Odası'],[/ (yatak|y\.? ?odas[ıi])( odas[ıi])? /,'Yatak Odası'],[/ misafir (wc|tuvalet(i)?|vece|ve ce) /,'Misafir WC'],[/ misafir banyo(su)? /,'Misafir Banyo'],[/ misafir( odas[ıi])? /,'Misafir Odası'],[/ çamaşır( odas[ıi])? /,'Çamaşır Odası'],[/ oturma( odas[ıi])? /,'Oturma Odası'],[/ çalışma( odas[ıi])? /,'Çalışma Odası'],[/ salon /,'Salon'],[/ mutfak /,'Mutfak'],[/ (wc|tuvalet|vece|ve ce) /,'WC'],[/ banyo(su)? /,'Banyo'],[/ (antre|hol) /,'Antre'],[/ kiler /,'Kiler']];
   for(var i=0;i<ODA.length;i++){s=' '+s.trim()+' ';if(al(ODA[i][0],function(){r.a.oda=ODA[i][1]}))break}
   var TIP=[[/ kanatsız( kasa)? /,'kanatsiz'],[/ (sürgülü|sürme)( kapı)? /,'surgulu'],[/ (yabancı )?çıtalı( kasa)? /,'cita'],[/ kanatlı( kasa)? /,'kanatli']];
   for(i=0;i<TIP.length;i++){s=' '+s.trim()+' ';if(al(TIP[i][0],function(){r.a.tip=TIP[i][1]}))break}
