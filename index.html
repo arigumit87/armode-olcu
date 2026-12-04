@@ -907,7 +907,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 03:15';
+var SURUM='05.12 03:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -958,7 +958,8 @@ function plan(o,W0,H0,fs0){
         if(!L)return;
         var col=it.t==='pencere'?'var(--mavi)':'var(--uyari)';
         var ee=1.6/s;g+='<polygon points="'+Q([[x1+nx*ee,y1+ny*ee],[x2+nx*ee,y2+ny*ee],[x2-nx*(t+ee),y2-ny*(t+ee)],[x1-nx*(t+ee),y1-ny*(t+ee)]])+'" fill="var(--kart)"/>';
-        if(it.t==='pencere'){g+=ln([x1-nx*t,y1-ny*t],[x1-nx*t-nx*0,y1-ny*t],col,0)}
+        g+=ln([x1,y1],[x1-nx*t,y1-ny*t],'var(--yazi)',1)+ln([x2,y2],[x2-nx*t,y2-ny*t],'var(--yazi)',1);
+        if(it.t==='pencere'){g+=ln([x1,y1],[x2,y2],'var(--yazi)',.8)+ln([x1-nx*t,y1-ny*t],[x2-nx*t,y2-ny*t],'var(--yazi)',.8)+ln([x1-nx*t/2,y1-ny*t/2],[x2-nx*t/2,y2-ny*t/2],col,1.8)}
         else{var sagM=it.mnt==='sag',dis_=!!it.dsr,mx_=dis_?-nx:nx,my_=dis_?-ny:ny,of_=dis_?t:0,hx=(sagM?x2:x1)-nx*of_,hy=(sagM?y2:y1)-ny*of_,ox_=(sagM?x1:x2)-nx*of_,oy_=(sagM?y1:y2)-ny*of_,tipx=hx+mx_*L,tipy=hy+my_*L,cr=mx_*(oy_-hy)-my_*(ox_-hx);
           g+=ln([hx,hy],[tipx,tipy],col,1.6)+'<path d="M'+X(tipx)+' '+Y(tipy)+' A'+(L*s)+' '+(L*s)+' 0 0 '+(cr>0?1:0)+' '+X(ox_)+' '+Y(oy_)+'" fill="none" stroke="'+col+'" stroke-width=".9" stroke-dasharray="2.2 1.8"/>'}
       }
@@ -984,7 +985,7 @@ function plan(o,W0,H0,fs0){
       var cur=0,sg2=[];hs.forEach(function(r){if(r[0]>cur)sg2.push([cur,r[0]]);cur=Math.max(cur,r[1])});if(cur<w.L)sg2.push([cur,w.L]);
       sg2.forEach(function(r){ga+='<line x1="'+X(a.x+ux*r[0])+'" y1="'+Y(a.y+uy*r[0])+'" x2="'+X(a.x+ux*r[1])+'" y2="'+Y(a.y+uy*r[1])+'" stroke="var(--lazer)" stroke-width="3.2" stroke-linecap="round"/>'})}
     /* ölçü çizgisi: dış yüzün dışında, uç işaretli, yazı çizgi boyunca */
-    var gd0=gd,sd=true,dd=t+(EK[k]||0)+(15+(LV[k]||0)*13*fs)/s,pe=t+4/s,pf=dd+3/s,e1=[a.x-nx*dd,a.y-ny*dd],e2=[w.b.x-nx*dd,w.b.y-ny*dd];
+    var gd0=gd,sd=true,dd=t+(EK[k]||0)+(15+(LV[k]||0)*13*fs)/s,pe=t+(EK[k]||0)+4/s,pf=dd+3/s,e1=[a.x-nx*dd,a.y-ny*dd],e2=[w.b.x-nx*dd,w.b.y-ny*dd];
     gd+='<line x1="'+X(a.x-nx*pe)+'" y1="'+Y(a.y-ny*pe)+'" x2="'+X(a.x-nx*pf)+'" y2="'+Y(a.y-ny*pf)+'" stroke="var(--soluk)" stroke-width=".7"/><line x1="'+X(w.b.x-nx*pe)+'" y1="'+Y(w.b.y-ny*pe)+'" x2="'+X(w.b.x-nx*pf)+'" y2="'+Y(w.b.y-ny*pf)+'" stroke="var(--soluk)" stroke-width=".7"/>';
     gd+='<line x1="'+X(e1[0])+'" y1="'+Y(e1[1])+'" x2="'+X(e2[0])+'" y2="'+Y(e2[1])+'" stroke="var(--soluk)" stroke-width=".8"/>';
     [e1,e2].forEach(function(e){var tx=(ux+nx)*2.6,ty=(uy+ny)*2.6;gd+='<line x1="'+(X(e[0])-tx)+'" y1="'+(Y(e[1])-ty)+'" x2="'+(X(e[0])+tx)+'" y2="'+(Y(e[1])+ty)+'" stroke="var(--yazi)" stroke-width="1.1"/>'});
@@ -1014,7 +1015,7 @@ function plan(o,W0,H0,fs0){
   if(!acik)g+='<text x="'+X(MC.x)+'" y="'+(Y(MC.y)-1)+'" text-anchor="middle" style="font:700 '+(6.5*fs)+'px var(--font-sayi);fill:var(--yazi)">'+(alan>=0.05?alan.toFixed(2).replace('.',',')+' m²':'')+'</text>';
   if(o.h&&!(fs0>1))g+='<text x="'+(W-6)+'" y="'+(H-6)+'" text-anchor="end" style="font:600 '+(6.5*fs)+'px var(--font-sayi);fill:var(--soluk)">h '+cm(o.h)+'</text>';
   g+='<text x="6" y="'+(H-6)+'" style="font:600 '+(6.5*fs)+'px var(--font-sayi);fill:var(--soluk)">PLAN · ölçüler cm</text>';
-  AG.forEach(function(q,i){if(!q)return;var A=q.A,tas=!!A.tas,renk='var(--yazi)',XY=function(c){return X(c.x)+','+Y(c.y)},ln=function(a,b,col,sw,ek){return '<line x1="'+X(a.x)+'" y1="'+Y(a.y)+'" x2="'+X(b.x)+'" y2="'+Y(b.y)+'" stroke="'+col+'" stroke-width="'+sw+'"'+(ek||'')+'/>'};
+  AG.forEach(function(q,i){if(!q)return;var yz2='',A=q.A,tas=!!A.tas,renk='var(--yazi)',XY=function(c){return X(c.x)+','+Y(c.y)},ln=function(a,b,col,sw,ek){return '<line x1="'+X(a.x)+'" y1="'+Y(a.y)+'" x2="'+X(b.x)+'" y2="'+Y(b.y)+'" stroke="'+col+'" stroke-width="'+sw+'"'+(ek||'')+'/>'};
     var st_=araBas(P,acik,A.wall,A.off),sagT=A.sag!=null?A.sag:st_.f>st_.L/2,ara_=sagT?st_.L-st_.f:st_.f;
     if(ara_>10){var yn=araDis(P,acik,A)||(A.tas&&A.dis?[st_.u[1],-st_.u[0]]:[-st_.u[1],st_.u[0]]),b0=q.pts[0],kk=sagT?1:-1,c0={x:b0.x+st_.u[0]*ara_*kk,y:b0.y+st_.u[1]*ara_*kk},o_=9*fs/s,U=function(c){return {x:c.x+yn[0]*o_,y:c.y+yn[1]*o_}},c1=U(c0),b1=U(b0),an=Math.atan2(st_.u[1],st_.u[0])*180/Math.PI;if(an>90||an<=-90)an+=180;
       var mx_=(X(c1.x)+X(b1.x))/2,my_=(Y(c1.y)+Y(b1.y))/2;
@@ -1023,7 +1024,7 @@ function plan(o,W0,H0,fs0){
     if(q.N.length)g+='<polygon points="'+q.pts.concat(q.out.slice().reverse()).map(XY).join(' ')+'" fill="url(#hch)" stroke="'+renk+'" stroke-width="1"/>';
     if(tas)g+='<circle cx="'+X(q.pts[0].x)+'" cy="'+Y(q.pts[0].y)+'" r="'+4*fs+'" fill="var(--lazer)" stroke="#fff"/>';
     q.kapi.forEach(function(d){var k=d.k,t=q.t,o1={x:d.x1.x-d.nx*t,y:d.x1.y-d.ny*t},o2={x:d.x2.x-d.nx*t,y:d.x2.y-d.ny*t};
-      g+='<polygon points="'+[d.x1,d.x2,o2,o1].map(XY).join(' ')+'" fill="var(--kart)"/>';
+      g+='<polygon points="'+[d.x1,d.x2,o2,o1].map(XY).join(' ')+'" fill="var(--kart)"/>'+ln(d.x1,o1,'var(--yazi)',1)+ln(d.x2,o2,'var(--yazi)',1);
       var of_=k.dsr?t:0,mx=k.dsr?-d.nx:d.nx,my=k.dsr?-d.ny:d.ny,a=k.mnt==='sag'?d.x2:d.x1,b=k.mnt==='sag'?d.x1:d.x2,h={x:a.x-d.nx*of_,y:a.y-d.ny*of_},e={x:b.x-d.nx*of_,y:b.y-d.ny*of_},tip={x:h.x+mx*d.gen,y:h.y+my*d.gen},cr=mx*(e.y-h.y)-my*(e.x-h.x);
       g+=ln(h,tip,'var(--uyari)',1.6)+'<path d="M'+X(tip.x)+' '+Y(tip.y)+' A'+(d.gen*s)+' '+(d.gen*s)+' 0 0 '+(cr>0?1:0)+' '+X(e.x)+' '+Y(e.y)+'" fill="none" stroke="var(--uyari)" stroke-width=".9" stroke-dasharray="2.2 1.8"/>'});
     var no0=nw;for(var j_=0;j_<i;j_++)if(AG[j_])no0+=AG[j_].N.length;
@@ -1037,7 +1038,9 @@ function plan(o,W0,H0,fs0){
       g+=ln({x:a.x-nx*pe,y:a.y-ny*pe},{x:a.x-nx*pf,y:a.y-ny*pf},'var(--soluk)',.7)+ln({x:b.x-nx*pe,y:b.y-ny*pe},{x:b.x-nx*pf,y:b.y-ny*pf},'var(--soluk)',.7)+ln(e1,e2,'var(--soluk)',.8);
       [e1,e2].forEach(function(e){var tx=(ux+nx)*2.2,ty=(uy+ny)*2.2;g+='<line x1="'+(X(e.x)-tx)+'" y1="'+(Y(e.y)-ty)+'" x2="'+(X(e.x)+tx)+'" y2="'+(Y(e.y)+ty)+'" stroke="var(--yazi)" stroke-width="1"/>'});
       var tx0=X((e1.x+e2.x)/2),ty0=Y((e1.y+e2.y)/2),ox2=-nx*4*fs,oy2=-ny*4*fs;
-      g+='<text data-o="'+[tx0,ty0,ox2,oy2+2.4,ang].join(' ')+'" transform="translate('+(tx0+ox2)+' '+(ty0+oy2+2.4)+') rotate('+ang+')" text-anchor="middle" style="font:700 '+6.8*fs+'px var(--font-sayi);fill:'+renk+';paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+yazi+'</text>'+'<polygon points="'+[a,b,q.out[k+1],q.out[k]].map(XY).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="12" data-ara="'+i+':'+k+'"/>'+ln(a,b,'transparent',14,' data-ara="'+i+':'+k+'"')});
+      yz2+='<text data-o="'+[tx0,ty0,ox2,oy2+2.4,ang].join(' ')+'" transform="translate('+(tx0+ox2)+' '+(ty0+oy2+2.4)+') rotate('+ang+')" text-anchor="middle" style="font:700 '+6.8*fs+'px var(--font-sayi);fill:'+renk+';paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+yazi+'</text>';
+      g+='<polygon points="'+[a,b,q.out[k+1],q.out[k]].map(XY).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="12" data-ara="'+i+':'+k+'"/>'+ln(a,b,'transparent',14,' data-ara="'+i+':'+k+'"')});
+    g+=yz2;
     if(q.poly){var c={x:0,y:0};q.poly.forEach(function(z){c.x+=z.x/q.poly.length;c.y+=z.y/q.poly.length});
       var yz_=function(t,dy){return '<text pointer-events="none" x="'+X(c.x)+'" y="'+(Y(c.y)+dy*fs)+'" text-anchor="middle" style="font:600 '+6.5*fs+'px var(--font-sayi);fill:'+renk+'">'+t+'</text>'};
       g+=(A.ad?yz_(kapiQ(A.ad),-2):'')+yz_(q.alan.toFixed(2).replace('.',',')+' m²',A.ad?7:2)}});
