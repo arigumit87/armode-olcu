@@ -641,7 +641,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 15:30';
+var SURUM='04.12 09:55';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1322,21 +1322,27 @@ async function dosyaGonder(){kaydet();
   try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Paylaşım açılmadı ('+hata+') · dosya indirildi')}
   catch(x){toast('Dosya paylaşımı bu ortamda çalışmıyor')}}
 async function paylas(id){
-  kaydet();var f=DB.d[typeof id==='string'?id:DB.a],url;
+  if(!adHazir())return;kaydet();var f=DB.d[typeof id==='string'?id:DB.a],url;
   try{url=await linkYap(f)}catch(x){toast('Link hazırlanamadı');return}
   if(navigator.share){try{await navigator.share({title:'ARMODE Ölçü · '+f.ad,text:f.ad+' ölçüleri. Linke dokunun, aynı programda açılır:',url:url});return}catch(x){if(x&&x.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);toast('Link kopyalandı, mesaja yapıştırın')}catch(x){prompt('Linki kopyalayın',url)}}
 /* ---- Gelen kutusu: başkasından gelen ölçüler, gönderen adına göre ---- */
 function benimAd(){try{return (localStorage.getItem('armodeAd')||'').trim()}catch(x){return ''}}
 document.addEventListener('input',function(e){if(e.target.id==='dBenim')try{localStorage.setItem('armodeAd',e.target.value.trim())}catch(x){}});
-function adKutusu(){return '<div class="not">Benim adım (gönderdiğim ölçülerde görünür)</div><input class="metin" id="dBenim" placeholder="ör. Günay" autocomplete="off" value="'+benimAd().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="width:100%;margin-bottom:8px">'}
+function adKutusu(){return '<div class="not">Benim adım — KENDİ adını yaz (gönderdiğin kişide gönderen olarak görünür)</div><input class="metin" id="dBenim" placeholder="kendi adın" autocomplete="off" value="'+benimAd().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="width:100%;margin-bottom:8px">'}
+function adHazir(alici){var a=benimAd(),tr=function(x){return String(x).trim().toLocaleLowerCase('tr')};
+  if(a&&!(alici&&tr(a)===tr(alici)))return true;
+  ayarSayfa();toast(a?'Benim adım "'+a+'" yazılı, bu alıcının adı. Kendi adını yaz':'Önce kendi adını yaz, sonra tekrar gönder');return false}
 function gelenSayi(){return Object.keys(DB.d).filter(function(k){return DB.d[k].gelen}).length}
-function gelenEkle(ad,odalar,not,kimden){if(!Array.isArray(odalar))throw 0;kaydet();var id='f'+Date.now(),f=yeniDosya(id,String(ad||'Gelen ölçü'),odalar);f.not=not||'';f.gelen=Date.now();
+function gelenEkle(ad,odalar,not,kimden){if(!Array.isArray(odalar))throw 0;
+  var iz=JSON.stringify([ad,kimden,odalar,not]),n=0;for(var c=0;c<iz.length;c++)n=(n*31+iz.charCodeAt(c))|0;var imza=iz.length+'.'+n;
+  if(Object.keys(DB.d).some(function(i){return DB.d[i].imza===imza})){toast('Bu ölçü gelen kutusunda zaten var');return}
+  kaydet();var id='f'+Date.now(),f=yeniDosya(id,String(ad||'Gelen ölçü'),odalar);f.not=not||'';f.gelen=Date.now();
   var k=String(kimden||'').trim().slice(0,40)||'Bilinmeyen';
   /* aynı isim farklı büyük/küçük harfle gelirse aynı kişi say */
   Object.keys(DB.d).some(function(i){var e=DB.d[i].kimden;if(e&&e.toLocaleLowerCase('tr')===k.toLocaleLowerCase('tr')){k=e;return true}return false});
-  f.kimden=k;DB.d[id]=f;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw x}render();toast('Gelen kutusuna kaydedildi · '+k)}
-function gelenMetin(t){t=String(t||'').trim();var i=t.indexOf('#o=');if(i>=0){location.hash=t.slice(i).split(/\s/)[0];gelenAc();return}
+  f.kimden=k;f.imza=imza;DB.d[id]=f;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw x}render();toast('Gelen kutusuna kaydedildi · '+k)}
+function gelenMetin(t){t=String(t||'').trim();var i=t.indexOf('#o=');if(i>=0){location.hash=t.slice(i).split(/\s/)[0];gelenAc(true);return}
   try{var d=JSON.parse(t.replace(/^\uFEFF/,''));if(!d||!d.odalar)throw 0;gelenEkle(d.dosya,d.odalar,d.not,d.kimden);gelenSayfa()}catch(x){toast('Bu bir ölçü dosyası ya da linki değil')}}
 function gelenSayfa(){var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')},grup={};
   var h='<h3 id="gelenBas">📥 Gelen kutusu</h3><label class="btn ana" style="display:block;text-align:center;cursor:pointer;margin-bottom:8px">Gelen dosyayı aç<input type="file" id="gDosya" multiple style="display:none"></label>'+
@@ -1355,7 +1361,12 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(!DB.d[DB.a]){var ks=Object.keys(DB.d).filter(function(k){return !DB.d[k].gelen});if(!ks.length){var y='f'+Date.now();DB.d[y]=yeniDosya(y,'Yeni müşteri');ks=[y]}DB.a=ks[0];uygula()}
   kaydet();render();gelenSayfa()});
 document.addEventListener('change',function(e){if(e.target.id!=='gDosya')return;[].slice.call(e.target.files).forEach(function(d){var r=new FileReader();r.onload=function(){gelenMetin(r.result)};r.readAsText(d)});e.target.value=''});
-async function gelenAc(){var h=location.hash;if(h.indexOf('#o=')!==0)return;
+function programdaSor(h){
+  var uyg='intent://o/'+h.slice(3)+'#Intent;scheme=armodeolcu;package=tr.armode.olcu;S.browser_fallback_url='+encodeURIComponent(APK_URL)+';end';
+  $('sayfa').innerHTML='<h3>Ölçü geldi</h3><a class="btn ana" id="pAc" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">Programda aç</a><button class="btn" id="pWeb" style="margin-bottom:8px">Tarayıcıda aç</button><div class="not">Program yoksa ya da eskiyse "Programda aç" yeni APK dosyasını indirir; kurup linke tekrar dokunun.</div>';
+  $('pAc').href=uyg;$('pWeb').onclick=function(){gelenAc(true)};$('perde').classList.add('ac')}
+async function gelenAc(burada){var h=location.hash;if(h.indexOf('#o=')!==0)return;
+  if(!burada&&!window.APK&&/Android/i.test(navigator.userAgent)){programdaSor(h);return}
   try{var k=h.charAt(3),u8=unb64u(h.slice(4));
     if(k==='g'){u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
     var d=JSON.parse(new TextDecoder().decode(u8));if(!d||!d.o)throw 0;
@@ -1824,7 +1835,7 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
   /* Paylaşım */
   if(P.Share){var SH=P.Share;
     window.progGonder=async function(){try{await SH.share({title:'ARMODE Ölçü',text:'ARMODE Ölçü programı. Linke dokunun, ana ekrana ekleyin:',url:PROG_URL})}catch(x){}};
-    var op=window.paylas;window.paylas=async function(id){kaydet();var f=DB.d[typeof id==='string'?id:DB.a],url;
+    var op=window.paylas;window.paylas=async function(id){if(!adHazir())return;kaydet();var f=DB.d[typeof id==='string'?id:DB.a],url;
       try{url=await linkYap(f)}catch(x){toast('Link hazırlanamadı');return}
       try{await SH.share({title:'ARMODE Ölçü · '+f.ad,text:f.ad+' ölçüleri. Linke dokunun, aynı programda açılır:',url:url})}catch(x){}};
     if(P.Filesystem)window.dosyaGonder=async function(){kaydet();
@@ -1860,7 +1871,7 @@ function telDuzelt(t){var d=String(t).replace(/\D/g,'').replace(/^00/,'');if(d.l
 function ustaSayfa(){var h='<h3>Ustalar</h3><input class="metin" id="uAd" placeholder="Kısa ad (ör. Günay)" maxlength="12" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="dsatir"><input class="metin" id="uTel" type="tel" inputmode="tel" placeholder="Telefon (05xx…)" autocomplete="off"><button class="btn ana" id="uEkle">Ekle</button></div>';
   ustalar().sort(function(a,b){return b.t-a.t}).forEach(function(u){h+='<div class="dsatir"><button class="btn" data-ugon="'+u.tel+'">'+ustaKac(u.ad)+' · +'+u.tel+'</button><button class="btn kucuk" data-usil="'+u.tel+'">Sil</button></div>'});
   h+='<button class="btn" id="dBitti">Kapat</button>';$('sayfa').innerHTML=h;$('perde').classList.add('ac')}
-async function ustayaGonder(tel){var l=ustalar(),u=l.filter(function(x){return x.tel===tel})[0];if(!u)return;kaydet();var f=DB.d[DB.a],url;
+async function ustayaGonder(tel){var l=ustalar(),u=l.filter(function(x){return x.tel===tel})[0];if(!u||!adHazir(u.ad))return;kaydet();var f=DB.d[DB.a],url;
   if(!f||!(f.odalar||[]).length){toast('Bu müşteride gönderilecek oda yok');return}
   /* WhatsApp linki kısa kalsın: fotoğraflar eklenmez */
   var od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})});
@@ -1877,6 +1888,10 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   ustaYaz(ustalar().filter(function(x){return x.tel!==t.dataset.usil}));ustaSayfa()});
 ustaCiz();
 gelenAc();
+/* APK: "Programda aç" ya da link ile gelen ölçü */
+(function(){var A=window.APK&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!A)return;var son='';
+  function al(u){u=String(u||'');var m=u.match(/^armodeolcu:\/\/o\/([gr][\w-]+)/)||u.match(/#o=([gr][\w-]+)/);if(!m||son===m[1])return;son=m[1];setTimeout(function(){son=''},3000);location.hash='#o='+m[1];gelenAc(true)}
+  try{A.addListener('appUrlOpen',function(e){al(e&&e.url)});A.getLaunchUrl().then(function(r){al(r&&r.url)}).catch(function(){})}catch(x){}})();
 </script>
 </body>
 </html>
