@@ -700,7 +700,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 13:33';
+var SURUM='04.12 13:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2119,6 +2119,13 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
   st.textContent=kural(['.mikBtn.on'],'var(--grad,linear-gradient(var(--lazer),var(--lazer))) padding-box')
     +'html body .mikBtn.on{box-shadow:none!important;color:#fff!important}';
   document.head.appendChild(st)})();
+/* bütün tuş takımları: basılan tuş kısa süre tema renginde yanar */
+(function(){var st=document.createElement('style');
+  st.textContent='html body button.tusBas{background:var(--grad,var(--lazer))!important;border-color:transparent!important;color:#fff!important;transform:scale(.95)}html body button.tusBas *{color:#fff!important;opacity:1!important}';
+  document.head.appendChild(st);
+  document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button');
+    if(!b||b.disabled||b.classList.contains('mikBtn')||!b.closest('#kapiEkran .kpPanel,#kapiEkran .kpAlt,#kapiEkran .kpCip,.yzkp,.yzsatir,#skp2'))return;
+    clearTimeout(b._tb);b.classList.add('tusBas');b._tb=setTimeout(function(){b.classList.remove('tusBas')},220)},{capture:true,passive:true})})();
 render();
 
 (function(){var c=$('ciz'),pd=$('perde'),vv=window.visualViewport;
