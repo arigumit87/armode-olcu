@@ -920,7 +920,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 04:15';
+var SURUM='05.12 04:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1416,7 +1416,10 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
        TIPLER[it.t].alanlar.map(function(a){return alanHtml({i:i,f:a[0]},a[1])}).join('')+'</div>'+kapiYonHtml(it,i)+'<input class="inot" data-n="'+i+'" placeholder="Not (ör. kiriş devam ediyor)" value="'+(it.not||'').replace(/"/g,'&quot;')+'"></div>'});
   h+='<div class="oge"><div class="tipler">'+Object.keys(TIPLER).map(function(t){return '<button data-ekle="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div></div></div>';
   h+='<div class="kart"><h2>Oda notu · '+kapiQ(o.ad)+'</h2><button type="button" class="notKutu'+(o.not?'':' bos')+'" id="bOdaNot">'+(o.not?kapiQ(o.not):'Bu oda için not ekle +')+'</button></div>';
+  /* oda sekmeleri yenilenince kaydırma yerinde kalır */
+  var sk_=document.querySelector('#app .sekmeler'),skX=sk_?sk_.scrollLeft:0;
   $('app').innerHTML=h;mvUyg();try{SES.sync()}catch(x){}
+  sk_=document.querySelector('#app .sekmeler');if(sk_){sk_.scrollLeft=skX;var so=sk_.querySelector('.sekme.on');if(so){var a_=so.getBoundingClientRect(),b_=sk_.getBoundingClientRect();if(a_.left<b_.left)sk_.scrollLeft-=b_.left-a_.left;else if(a_.right>b_.right)sk_.scrollLeft+=a_.right-b_.right}}
   [].forEach.call(document.querySelectorAll('#app .alan input,#app #hzIn'),function(i){i.setAttribute('inputmode','none')});
   var inp=$('notEkran')?null:$('hzIn')&&S.sel?$('hzIn'):document.querySelector('.alan.sec input');if(inp){inp.focus();inp.select&&inp.select()}
   kaydet()}
