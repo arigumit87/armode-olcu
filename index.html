@@ -482,11 +482,14 @@ function yuruyus(ei,cizBasla){
   function czYonAd(v){return Math.abs(v[0])>=Math.abs(v[1])?(v[0]>0?'E':'W'):(v[1]>0?'S':'N')}
   function czKose(){var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u,k=CZ.sag?1:-1;return czYonAd([u[0]*k,u[1]*k])}
   function czKaydet(ad){if(CZ&&CZ.segs&&CZ.segs.length){ARA=ARA.concat([{wall:CZ.wall,off:czOff(),segs:CZ.segs,t:CZ.t,ad:ad&&ad!=='Adsız'?ad:'',kapi:[]}])}CZ=null;$('yuIn').value='';ciz()}
+  function czIc(){var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u;return czYonAd([-u[1],u[0]])}
+  function czOk(X,Y){if(!CZ||!CZ.wall||(CZ.stage!=='yer'&&CZ.stage!=='ciz'))return '';var q=czSon(),d=CZ.stage==='ciz'?yon:(CZ.dis?OPY[czIc()]:czIc()),v=AV[d],x=X(q.x),y=Y(q.y),x2=x+v[0]*44,y2=y+v[1]*44;
+    return '<g data-czok="'+d+'" stroke="var(--lazer)" stroke-width="3" fill="none" stroke-linecap="round"><line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke-dasharray="6 5"/><path d="M'+(x2-v[0]*8-v[1]*6)+' '+(y2-v[1]*8+v[0]*6)+'L'+x2+' '+y2+'L'+(x2-v[0]*8+v[1]*6)+' '+(y2-v[1]*8-v[0]*6)+'"/></g>'}
   function czGir(){var v=parseFloat(String($('yuIn').value).replace(',','.')),bos=String($('yuIn').value).trim()==='';
     if(CZ.stage==='duvar'){toast('Önce çizimde duvara dokunun');return}
     if(CZ.stage==='ad'){toast('Bölüme ad seçin');return}
     if(CZ.stage==='kapi'){if(isNaN(v)||v<0)return;var A=ARA[CZ.i],k=CZ.j!=null&&A.kapi[CZ.j];if(!k){A.kapi=(A.kapi||[]).concat([{seg:CZ.seg,d:Math.round(v*10),sag:false,gen:900,mnt:'sol',dsr:false}]);CZ.j=A.kapi.length-1}else k.gen=Math.max(100,Math.round(v*10));$('yuIn').value='';ciz();$('yuIn').focus();return}
-    if(CZ.stage==='yer'){if(!bos){if(isNaN(v)||v<0)return;CZ.d=Math.round(v*10)}CZ.stage='ciz';var u=araBas(noktalar(W).slice(0,-1),false,CZ.wall,0).u,sg=yonSg(noktalar(W).slice(0,-1),false);yon=czYonAd([-u[1],u[0]]);$('yuIn').value='';ciz();$('yuIn').focus();return}
+    if(CZ.stage==='yer'){if(!bos){if(isNaN(v)||v<0)return;CZ.d=Math.round(v*10)}CZ.stage='ciz';yon=CZ.dis?OPY[czIc()]:czIc();$('yuIn').value='';ciz();$('yuIn').focus();return}
     if(CZ.stage==='ciz'){if(isNaN(v)||v<=0)return;czCizgi(Math.round(v*10))}}
   function czDokun(e){if(CZ.stage==='kapiSec'){var q=e.target.closest&&e.target.closest('[data-ara]');if(!q){toast('Ara duvara dokunun');return}var z=q.getAttribute('data-ara').split(':');CZ={stage:'kapi',i:+z[0],seg:+z[1],j:null};ciz();$('yuIn').focus();return}
     var h=e.target.closest&&e.target.closest('[data-wall],[data-wi]'),w=h?+(h.dataset.wall||h.dataset.wi):0;if(w&&(CZ.stage==='duvar'||CZ.stage==='yer')){CZ.wall=w;CZ.stage='yer';ciz();$('yuIn').focus()}}
@@ -495,9 +498,10 @@ function yuruyus(ei,cizBasla){
     if(!CZ){if(kapali()&&!M){$('yuHz').insertAdjacentHTML('beforeend',czCip('ac','✏ Çiz',1)+(ARA.length?czCip('kapi','＋ Ara duvara kapı'):''))}
       if(SK==='eleman')$('yuList').insertAdjacentHTML('beforeend',ARA.map(function(A,i){return '<button class="sekme" data-arasil="'+i+'">'+kapiQ(A.ad||'Bölme')+' ✕</button>'}).join(''));return}
     var taraf=czCip('sol','Soldan ölç',!CZ.sag)+czCip('sag','Sağdan ölç',CZ.sag);
+    var icdis=CZ.wall&&CZ.segs&&!CZ.segs.length?czCip('ic','İçeri',CZ.stage==='ciz'?yon===czIc():!CZ.dis)+czCip('dis','Dışarı',CZ.stage==='ciz'?yon===OPY[czIc()]:!!CZ.dis):'';
     if(CZ.stage==='duvar'){b='Çiz: başlayacağınız duvara dokunun.';ph='Duvara dokunun'}
-    if(CZ.stage==='yer'){h=taraf+czCip('orta','Ortası',CZ.d==null);b='Duvar '+CZ.wall+' · başlangıç yeri. Ölçüyü yazıp ✓ (boş ✓ = ortası).';ph=(CZ.sag?'Sağdan':'Soldan')+' mesafe (cm)'}
-    if(CZ.stage==='ciz'){h=taraf+czCip('kadar','↦ Duvara kadar')+czCip('kal','Kalınlık '+cm(CZ.t))+czCip('bitir','✓ Bölümü bitir',1);b='Yön okuna basıp ölçüyü yazın. Sıradaki çizgi '+OKT[yon]+'.';ph='Ara duvar (cm)'}
+    if(CZ.stage==='yer'){h=icdis+taraf+czCip('orta','Ortası',CZ.d==null);b='Duvar '+CZ.wall+' · başlangıç yeri. Ölçüyü yazıp ✓ (boş ✓ = ortası).';ph=(CZ.sag?'Sağdan':'Soldan')+' mesafe (cm)'}
+    if(CZ.stage==='ciz'){h=icdis+taraf+czCip('kadar','↦ Duvara kadar')+czCip('kal','Kalınlık '+cm(CZ.t))+czCip('bitir','✓ Bölümü bitir',1);b='Yön okuna basıp ölçüyü yazın. Sıradaki çizgi '+OKT[yon]+'.';ph='Ara duvar (cm)'}
     if(CZ.stage==='ad'){h=AADLAR.map(function(a){return czCip('ad:'+a,a)}).join('');b='Bölümün adını seçin.';ph='Ad seçin'}
     if(CZ.stage==='kapiSec'){b='Kapı koyacağınız ara duvara dokunun.';ph='Ara duvara dokunun'}
     if(CZ.stage==='kapi'){var k=CZ.j!=null&&ARA[CZ.i].kapi[CZ.j];if(k){h=czCip('ksol','Soldan ölç',!k.sag)+czCip('ksag','Sağdan ölç',k.sag)+czCip('kmen','Menteşe: '+(k.mnt==='sag'?'Sağ':'Sol'),1)+czCip('kdis',(k.dsr?'Dışarı':'İçeri')+' açılır',1)+czCip('bitti','✓ Bitti',1)+czCip('ksil','🗑 Sil');b='Kapı eklendi. Genişliği değiştirmek için yazın.';ph='Genişlik (cm) · '+cm(k.gen)}else{b='Kapı mesafesini yazın (odadan bakışa göre soldan).';ph='Soldan mesafe (cm)'}}
@@ -509,6 +513,7 @@ function yuruyus(ei,cizBasla){
     if(a==='iptal'){if(CZ.stage==='kapi'&&k)ARA[CZ.i].kapi.splice(CZ.j,1);CZ=null}
     else if(a==='sol'||a==='sag')CZ.sag=a==='sag';
     else if(a==='orta')CZ.d=null;
+    else if(a==='ic'||a==='dis'){CZ.dis=a==='dis';if(CZ.stage==='ciz')yon=CZ.dis?OPY[czIc()]:czIc()}
     else if(a==='kal')CZ.t=CZ.t>=200?50:CZ.t+50;
     else if(a==='kadar'){var h=araCarp(noktalar(W).slice(0,-1),czSon(),yon);if(h==null){toast('Bu yönde duvar yok');return}czCizgi(h);return}
     else if(a==='bitir'){if(!CZ.segs.length){toast('Önce bir çizgi yazın');return}CZ.stage='ad'}
@@ -568,7 +573,7 @@ function yuruyus(ei,cizBasla){
         ov+='<line x1="'+tx+'" y1="'+ty+'" x2="'+(v[0]!==0?tx:ex)+'" y2="'+(v[0]!==0?ey:ty)+'" stroke="#2f6fd0" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><line x1="'+ex+'" y1="'+ey+'" x2="'+ax+'" y2="'+ay+'" stroke="#2f6fd0" stroke-width="1.6"/><circle cx="'+ax+'" cy="'+ay+'" r="4" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/><text x="'+((ex+ax)/2+(v[0]===0?-9:0))+'" y="'+((ey+ay)/2+(v[0]===0?4:-6))+'" text-anchor="'+(v[0]===0?'end':'middle')+'" style="font:700 11px var(--font-sayi);fill:#2f6fd0;paint-order:stroke;stroke:#f7f5ee;stroke-width:3px">'+cm(h.d)+'</text>'});
       if(!bE){var z=p[p.length-1];ov+=(GZ?'':'<line x1="'+ex+'" y1="'+ey+'" x2="'+(ex+v[0]*52)+'" y2="'+(ey+v[1]*52)+'" stroke="'+AC()+'" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><circle cx="'+(ex+v[0]*52)+'" cy="'+(ey+v[1]*52)+'" r="5" fill="'+AC()+'"/>')+'<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="6" fill="'+AC()+'" stroke="#fff" stroke-width="1.5"/><circle cx="'+X(z.x)+'" cy="'+Y(z.y)+'" r="5" fill="#d05a3a" stroke="#fff" stroke-width="1.5"/><circle cx="'+ex+'" cy="'+ey+'" r="11" fill="none" stroke="#2f6fd0" stroke-width="2.5"/>'}
       var uc='';if(!bE){var z2=p[p.length-1];uc='<circle data-uc="bas" cx="'+X(0)+'" cy="'+Y(0)+'" r="18" fill="transparent"/><circle data-uc="son" cx="'+X(z2.x)+'" cy="'+Y(z2.y)+'" r="18" fill="transparent"/>'}
-      al.innerHTML=sv.replace(/<\/svg>$/,'<g pointer-events="none">'+ov+'</g>'+uc+'</svg>');var sv2=al.querySelector('svg');sv2.style.width='100%';sv2.style.height='100%';sv2.dataset.bw=PLT.W;sv2.dataset.bh=PLT.H;panUygula()}
+      ov+=czOk(X,Y);al.innerHTML=sv.replace(/<\/svg>$/,'<g pointer-events="none">'+ov+'</g>'+uc+'</svg>');var sv2=al.querySelector('svg');sv2.style.width='100%';sv2.style.height='100%';sv2.dataset.bw=PLT.W;sv2.dataset.bh=PLT.H;panUygula()}
     else{D3O=oda2();var ts3=taslak();if(ts3)D3O.items=IT.concat([ts3]);D3O.ed=1;D3O.selw=(D3F&&selW)?selW:(M?M.wall:selW);D3O.fil=D3FIL;D3O.tv=D3TV;if(D3O.acik&&!bit&&!GZ&&!BS())D3O.ghost=yon;al.innerHTML=cizim3d(D3O);var s3=al.querySelector('svg'),nt=al.querySelector('.not');if(nt)nt.remove();if(s3){s3.style.width='100%';s3.style.height='100%';s3.dataset.bw=300;s3.dataset.bh=230;panUygula()}}
     var edC='';if(M&&M.edit!=null){var ei2=IT[M.edit];var LL=W[ei2.wall-1]?W[ei2.wall-1].mm:0,ex2=(ei2.t!=='kiris'&&ALAN[ei2.t].indexOf('off')>=0&&(ei2.gen!=null||NOKTA[ei2.t]))?'<button class="sekme'+(M.f==='sag'?' on':'')+'" data-f="sag">Sağdan '+cm(Math.max(0,LL-(ei2.off||0)-(ei2.gen||0)))+'</button>':'';
       edC=TIPLER[ei2.t].alanlar.map(function(a){return '<button class="sekme'+(M.f===a[0]?' on':'')+'" data-f="'+a[0]+'">'+a[1].split(' (')[0]+' '+(ei2[a[0]]!=null?cm(ei2[a[0]]):'—')+'</button>'}).join('')+ex2;if(ei2.t==='kiris'||ei2.t==='kolon'){(ei2.dis||[]).forEach(function(q,i){['a','g'].forEach(function(p){var ff='d'+(i+1)+p;edC+='<button class="sekme'+(M.f===ff?' on':'')+'" data-f="'+ff+'">'+disEt(ei2.t,ff).replace(/ \(.*\)/,'')+' '+(q[p]!=null?cm(q[p]):'—')+'</button>'});edC+='<button class="sekme" data-dsil="'+i+'" style="color:#c0392b;border-color:#c0392b">🗑 '+(i+1)+'. '+(ei2.t==='kiris'?'diş':'basamak')+'</button>'});edC+='<button class="sekme on" data-dis="1">＋ '+((ei2.dis||[]).length+1)+'. '+(ei2.t==='kiris'?'diş':'basamak')+'</button>'}}
@@ -769,6 +774,7 @@ function lzKontrolEkle(k,mm){k._l.unshift(mm);k._l=k._l.slice(0,6);
   k.querySelector('.lzkBuyuk').innerHTML=d(k._l[0],'lzkSon');k.querySelector('.lzkListe').innerHTML=k._l.slice(1).map(function(v){return d(v,'btn kucuk')}).join('')}
 function lazerOlcu(mm){
   var lzk=$('lzKontrol');if(lzk){lzKontrolEkle(lzk,mm);return}
+  if(window.LZDUR){toast('Lazer duraklatıldı · '+cm(mm)+' cm yazılmadı');return}
   if(window.KP_LZ&&window.KP_LZ(mm))return;
   if(window.YU_LZ&&window.YU_LZ(mm))return;
   if(P.open){pSet(mm);return} /* gerçek uygulamada Bluetooth bildirimi bu işlevi çağırır */
@@ -814,7 +820,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 22:00';
+var SURUM='04.12 22:15';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1201,9 +1207,11 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri;if(MV.k!
 })();
 function btDugme(){return '<button class="btn kucuk ic'+(bagli?' on':'')+'" id="bBt" aria-label="Bluetooth" title="Lazer Bluetooth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg></button><button class="btn kucuk ic" id="bAyr" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>'}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bBt'))window.baglan()});
-function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>';b.setAttribute('aria-label',bagli?'Lazer bağlı · bağlantıyı yönet':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.classList.toggle('lzAra',!bagli&&!!BLE.oto);b.style.color=bagli?'#fff':'';b.style.background=bagli?'linear-gradient(135deg,#00e5ff,#a020f0)':'';b.style.borderColor=bagli?'transparent':'';b.style.padding='';b.style.minWidth=''}}
+function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>';b.setAttribute('aria-label',bagli?'Lazer bağlı · bağlantıyı yönet':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.classList.toggle('lzAra',!bagli&&!!BLE.oto);b.style.color=bagli?'#fff':'';b.style.background=bagli?'linear-gradient(135deg,#00e5ff,#a020f0)':'';b.style.borderColor=bagli?'transparent':'';b.style.padding='';b.style.minWidth='';if(bagli&&window.LZDUR)b.innerHTML='<span style="font-size:16px">⏸</span>'}
+  var u=$('bBt');if(u){if(!u._ik)u._ik=u.innerHTML;var d=bagli&&!!window.LZDUR;if(d!==!!u._d){u._d=d;u.innerHTML=d?'<span style="font-size:16px">⏸</span>':u._ik}}}
 function geriAlHtml(){return S.silinen&&S.silinen.f===DB.a?'<button class="btn" id="bGeriAl" style="width:100%;margin-bottom:8px;border-color:var(--uyari)">↶ Silinen odayı geri al: '+S.silinen.o.ad+'</button>':''}
-function render(){try{lzEtiket()}catch(x){}
+function render(){try{setTimeout(lzEtiket,0)}catch(x){}
+  try{lzEtiket()}catch(x){}
   try{if(S.giris)sessionStorage.removeItem('armGiris');else sessionStorage.setItem('armGiris','0')}catch(x){}
   var o=oda(),h='';
   /* odasız müşteride ayrı boş sayfa yok: açılış sayfası gösterilir */
@@ -1226,9 +1234,8 @@ function render(){try{lzEtiket()}catch(x){}
     '<div class="not" style="margin-top:8px">İpucu: lazer metre varsa üstten Bluetooth ile bağla, ölçü seçili alana kendiliğinden düşer. Tavan yüksekliği varsayılan 260 cm.</div></div>';$('app').innerHTML=h;return}
   if(S.cw>nWall(o))S.cw=1;
   h+='<div class="ust"><div><h1><svg class="hev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ARMODE Ölçü</h1><small>'+(S.durum||'Hazır')+' · sürüm '+SURUM+' · <a class="gunBtn" style="color:var(--lazer);text-decoration:underline;padding:4px 2px">Güncelle</a></small></div><button class="btn kucuk ic mikBtn" id="bMik" aria-label="Sesli komut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+btDugme()+'<button class="btn kucuk ic" id="bTema" aria-label="Tema">'+TEMA_SVG[tema()]+'</button><button class="dosya" id="bDosya"><small style="display:block;font-weight:600;color:var(--soluk);font-size:10px;letter-spacing:.04em">MÜŞTERİ ▾</small>'+(S.dosya||'Adsız')+'</button></div>';
-  /* bağlantı üst bardaki Bluetooth simgesinden; kart yalnız bağlıyken (Duraklat) ya da hata varsa görünür */
-  if(bagli)h+='<div class="lazer bagli" style="padding-top:8px;padding-bottom:8px"><span class="nokta"></span><div class="grow"><div class="ad">Lazer bağlı</div></div>'+(!navigator.bluetooth&&!window.APK?'<button class="btn kucuk" id="bBenzet">Test ölçüsü</button> ':'')+'<button class="btn kucuk" id="bLzDur">⏸ Duraklat</button></div>';
-  else if(BLE.hata)h+='<div class="not" style="color:var(--uyari)">'+BLE.hata+'</div>';
+  /* bağlantı ve duraklatma üst bardaki Bluetooth simgesinden */
+  if(!bagli&&BLE.hata)h+='<div class="not" style="color:var(--uyari)">'+BLE.hata+'</div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
   h+=geriAlHtml();h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaCiz">✏ Çiz</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
   h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(nWall(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?plan(o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
@@ -2503,7 +2510,7 @@ function lazerMenu(){
   var k=document.createElement('div');k.className='kt';
   var h=document.createElement('h3');h.textContent=bagli?'Lazer bağlı':'Lazer';k.appendChild(h);
   var p=document.createElement('p');p.textContent=bagli?((BLE.ad||(son&&son.ad)||'Bosch lazer')+' · ölçü tuşuna basınca değer gelir'):'Son kullanılan lazer kayıtlı';k.appendChild(p);
-  if(bagli){k.appendChild(bt('Bağlantıyı kes',function(){baglanIlk()},false));k.appendChild(bt('Başka lazer ara',function(){BLE.elle=true;try{if(window.APK)window.Capacitor.Plugins.BluetoothLe.disconnect({deviceId:BLE.id})}catch(x){}bagli=false;render();window.lazerBaglan()},false))}
+  if(bagli){if(window.LZDUR)p.textContent='Duraklatıldı · ölçüler yazılmaz';k.appendChild(bt(window.LZDUR?'▶ Devam ettir':'⏸ Duraklat',function(){window.LZDUR=!window.LZDUR;render();toast(window.LZDUR?'Lazer duraklatıldı':'Lazer devam ediyor')},true));k.appendChild(bt('Bağlantıyı kes',function(){window.LZDUR=false;baglanIlk()},false));k.appendChild(bt('Başka lazer ara',function(){BLE.elle=true;try{if(window.APK)window.Capacitor.Plugins.BluetoothLe.disconnect({deviceId:BLE.id})}catch(x){}bagli=false;render();window.lazerBaglan()},false))}
   else{var bb=bt('Bağlan: '+(son.ad||'son lazer'),null,true);bb.onclick=async function(){if(bb.disabled)return;bb.disabled=true;bb.textContent='Bağlanıyor…';p.textContent='Lazer açık ve yakında olsun, birkaç saniye sürer';try{await window.lazerBaglan(son)}catch(x){BLE.hata=String(x&&x.message||x)}
     if(bagli){h.textContent='Lazer bağlı';bb.textContent='Bağlandı ✓';p.textContent=(BLE.ad||son.ad||'Bosch lazer')+' · ölçü tuşuna basınca değer gelir';setTimeout(kapat,1500)}else{bb.disabled=false;bb.textContent='Tekrar dene';p.textContent='Bağlanamadı'+(BLE.hata?': '+BLE.hata:'')}};k.appendChild(bb);k.appendChild(bt('Yeni lazer ara',function(){window.lazerBaglan()},false))}
   if(!bagli&&BLE.oto){p.textContent='Otomatik bağlanmayı bekliyor · lazeri açın';k.appendChild(bt('Otomatik aramayı durdur',function(){window.lazerOtoDur()},false))}
