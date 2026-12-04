@@ -644,7 +644,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='04.12 10:30';
+var SURUM='04.12 10:35';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1751,8 +1751,18 @@ render();
   window.ARMODE_CIK=function(){try{kaydet()}catch(x){}cik=true;try{window.Capacitor.Plugins.App.exitApp()}catch(x){}};
   window.addEventListener('popstate',function(){if(cik)return;if(acik){if(window.APK){window.ARMODE_CIK();return}vazgec();return}sor()})})();
 /* Güncelle: sürümü kontrol et, önbelleği temizle, yeniden yükle */
-document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.gunBtn');if(!g)return;
+/* APK içinde: daha yeni APK yayınlandıysa indirip Android kurulum ekranını açar */
+var APK_INIYOR=false;
+async function apkGuncelle(){var P=(window.Capacitor&&window.Capacitor.Plugins)||{};if(!window.APK||!P.Kurulum||!P.App||!P.Filesystem)return false;
+  if(APK_INIYOR){toast('Yeni APK indiriliyor…');return true}
+  try{var su=+(await P.App.getInfo()).build,j=await (await fetch('https://api.github.com/repos/arigumit87/armode-olcu/releases/tags/apk',{cache:'no-store'})).json(),m=String(j.body||'').match(/Derleme (\d+)/);if(!m||!(+m[1]>su))return false}catch(x){return false}
+  APK_INIYOR=true;toast('Yeni APK indiriliyor…');
+  try{try{kaydet()}catch(x){}var o={path:'ARMODE-Olcu.apk',directory:'CACHE'};await P.Filesystem.downloadFile({url:APK_URL,path:o.path,directory:o.directory});await P.Kurulum.kur({yol:(await P.Filesystem.getUri(o)).uri})}
+  catch(x){toast('APK indirilemedi, tekrar deneyin')}
+  APK_INIYOR=false;return true}
+document.addEventListener('click',async function(e){var g=e.target.closest&&e.target.closest('.gunBtn');if(!g)return;
   toast('Güncelleme kontrol ediliyor…');
+  if(await apkGuncelle())return;
   fetch('index.html?k='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/var SURUM='([^']+)'/),yeni=m&&m[1];
     if(yeni&&yeni===SURUM){toast('Güncel · sürüm '+SURUM);return}

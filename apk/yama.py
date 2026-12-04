@@ -1,7 +1,7 @@
 import re,sys,os,shutil,subprocess
 m='android/app/src/main/AndroidManifest.xml'
 s=open(m,encoding='utf8').read()
-izin=['RECORD_AUDIO','VIBRATE','WAKE_LOCK','MODIFY_AUDIO_SETTINGS','BLUETOOTH','BLUETOOTH_ADMIN','BLUETOOTH_CONNECT']
+izin=['RECORD_AUDIO','VIBRATE','WAKE_LOCK','MODIFY_AUDIO_SETTINGS','BLUETOOTH','BLUETOOTH_ADMIN','BLUETOOTH_CONNECT','REQUEST_INSTALL_PACKAGES']
 ek=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%i for i in izin if 'permission.%s"'%i not in s)
 # Android 12+: Bluetooth araması konum için kullanılmaz; konum izni yalnız "Konumu kaydet" (ve Android 11 altı Bluetooth) için
 if 'permission.BLUETOOTH_SCAN"' not in s: ek+='    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>\n'
@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RehberPlugin.class);
+        registerPlugin(KurulumPlugin.class);
         super.onCreate(savedInstanceState);
         WindowInsetsControllerCompat wc = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         wc.setAppearanceLightStatusBars(true);
@@ -104,3 +105,34 @@ public class RehberPlugin extends Plugin {
 }
 '''
 open('android/app/src/main/java/tr/armode/olcu/RehberPlugin.java','w',encoding='utf8').write(rehber)
+# "Güncelle": indirilen APK için Android'in kurulum ekranını açar (onayı kullanıcı verir)
+kurulum='''package tr.armode.olcu;
+
+import android.content.Intent;
+import android.net.Uri;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+
+@CapacitorPlugin(name = "Kurulum")
+public class KurulumPlugin extends Plugin {
+    @PluginMethod
+    public void kur(PluginCall call) {
+        try {
+            File f = new File(getContext().getCacheDir(), "ARMODE-Olcu.apk");
+            Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("kurulamadi");
+        }
+    }
+}
+'''
+open('android/app/src/main/java/tr/armode/olcu/KurulumPlugin.java','w',encoding='utf8').write(kurulum)
