@@ -255,6 +255,8 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .gKart{text-align:center;padding-top:18px}
 .kart.gKart{background:var(--grad,var(--lazer));border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kart.gKart .gUst{color:#fff}
+.gKart .gAd{margin-bottom:4px}.gOzet{font-size:13px;font-weight:600;margin-bottom:12px}
+.gDugme{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gDugme button,.gTel{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:11px 6px;font:700 15px var(--font-baslik);text-shadow:inherit}.gTel{margin-top:8px;border:0;background:transparent;padding:4px 10px}
 .gUst{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
 .gAd{font:700 24px var(--font-baslik);margin:2px 0 14px;overflow-wrap:anywhere}
 .gKart .gDevam{display:block;width:100%;padding:15px;font-size:17px}
@@ -978,7 +980,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 10:50';
+var SURUM='05.12 11:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1463,7 +1465,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
     var ik=function(d){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},gs=gelenSayi();
     var no=S.odalar.length,nk=kapiListe().length;
     h+='<div class="gUc"><button class="btn" id="bDosya">'+ik('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.5a4 4 0 0 1 0 7M18 14.500a7 7 0 0 1 4 6.500"/>')+'<span>Müşteri seç</span></button><button class="btn" id="bMusYeni">'+ik('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>')+'<span>Yeni müşteri</span></button><button class="btn" id="bGelen">'+ik('<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>')+'<span>Gelen kutusu</span>'+(gs?'<b class="gRozet">'+gs+'</b>':'')+'</button></div>'
-      +'<div class="kart gKart" id="bSecili" role="button" tabindex="0" style="cursor:pointer" aria-label="Müşteri seç"><div class="gUst">Seçili müşteri ▾</div><div class="gAd">'+(S.dosya||'Adsız')+'</div></div>'+geriAlHtml()
+      +'<div class="kart gKart" id="bSecili" role="button" tabindex="0" style="cursor:pointer" aria-label="Müşteri seç"><div class="gUst">Seçili müşteri ▾</div><div class="gAd">'+(S.dosya||'Adsız')+'</div>'+kartEk()+'</div>'+geriAlHtml()
       +'<div class="kart gBol"><div class="gBas">'+ik('<path d="M4 20V4h16v16zM4 10h6M10 4v16"/>')+'<b>Duvar ölçüsü</b><small>'+(no?no+' oda':'henüz oda yok')+'</small></div><div class="gIki'+(o?'':' tek')+'">'+(o?'<button class="btn ana" id="bGiris">Odaları gör →</button>':'')+'<button class="btn'+(o?'':' ana')+'" id="bYuru">+ Yeni oda</button></div></div>'
       +'<div class="kart gBol"><div class="gBas">'+ik('<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12h.5"/>')+'<b>Oda kapıları</b><small>'+(nk?nk+' satır':'henüz kapı yok')+'</small></div><div class="gIki tek"><button class="btn ana" id="bKapi">Oda kapıları →</button></div></div>'
       +'<div class="gNotKutu">'+(String(S.not||'').trim()?'<div class="kart"><div class="gUst">Müşteri notu</div><button type="button" class="notKutu" id="gNotEk">'+kapiQ(S.not)+'</button></div>':'<button type="button" class="btn" id="gNotEk">Not ekle +</button>')+'</div>'
@@ -1505,7 +1507,7 @@ document.addEventListener('click',function(e){
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl&&!e.target.closest('#yz')){duvarSayfa(+wl.getAttribute('data-wall'));return}
   var wa=e.target.closest('#app [data-ara]');if(wa&&oda()){var za=wa.getAttribute('data-ara').split(':'),La=ekListe(oda());for(var ja=0;ja<La.length;ja++)if(La[ja].i===+za[0]&&La[ja].k===+za[1]){duvarSayfa(nWall(oda())+ja+1);return}}
-  var t=e.target.closest('.sekme[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bSecili,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('.sekme[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bSecili,#bKartKonum,#bKartAra,#bKartTel,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
@@ -1522,6 +1524,9 @@ document.addEventListener('click',function(e){
   else if(t.id==='bTema'){temaDegis();return}
   else if(t.id==='bGiris'){S.giris=false}
   else if(t.classList.contains('hev')){S.giris=true}
+  else if(t.id==='bKartKonum'){kartKonum();return}
+  else if(t.id==='bKartAra'){kartAra();return}
+  else if(t.id==='bKartTel'){telDuzenle();return}
   else if(t.id==='bDosya'||t.id==='bSecili'){dosyaSayfa();return}
   else if(t.id==='bMusYeni'){musteriYeni();return}
   else if(t.id==='bOdaSil'){if(!S.silOnay){S.silOnay=1;toast('Silmek için tekrar dokunun: '+oda().ad);setTimeout(function(){S.silOnay=0},3000);return}S.silOnay=0;S.silinen={o:S.odalar[S.ri],i:S.ri,f:DB.a};S.odalar.splice(S.ri,1);S.ri=0;S.sel=null}
@@ -1585,7 +1590,7 @@ $('perde').addEventListener('click',function(e){if(e.target===this)this.classLis
 var SES_YARDIM=[
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
  ['Lazer',['lazere bağlan','lazer duraklat','lazer devam et','lazer bağlantısını kes']],
- ['Müşteri',['yapımcıya e posta gönder','müşteri seç','yeni müşteri','yeni müşteri Ahmet Yılmaz','Ahmet Yılmaz müşterisini aç','müşteri adı Ali','müşteriyi sil','silinen müşteriyi geri al','konumu kaydet / haritada aç / konumu gönder','gelen kutusu','not ekle kapılar beyaz','yaz …']],
+ ['Müşteri',['yapımcıya e posta gönder','seçili müşteri','müşteriyi ara','telefon ekle / telefon 0532…','haritada aç','konum kaydet','müşteri seç','yeni müşteri','yeni müşteri Ahmet Yılmaz','Ahmet Yılmaz müşterisini aç','müşteri adı Ali','müşteriyi sil','silinen müşteriyi geri al','konumu kaydet / haritada aç / konumu gönder','gelen kutusu','not ekle kapılar beyaz','yaz …']],
  ['Oda',['yeni oda','mutfak odasını aç / oda 2','oda adı salon','odayı düzenle','ek duvar çiz','odayı sil','silinen odayı geri al','oda notu zemin bozuk','plan / cephe / üç boyut','cephe duvar 3','duvar 2 fotoğraf']],
  ['Duvar çizimi',['350 sağ 280 aşağı','sağa dön 120','tavan 260','duvar 2 350','duvar 3 seç','odayı kapat (birleştir)','bitir / devam','sağdan / soldan','geri al / ileri al','sil','kaydet','ekranı kapat','önceki / sonraki duvar','duvara bak','yakınlaştır / uzaklaştır']],
  ['Eleman',['pencere, kapı, kiriş, kolon, niş, diş, tavan kademesi, priz, anahtar, evye, pano, kombi, boru, doğalgaz borusu','duvar 2 pencere','geç (boş bırak)','menteşe sağ / sol','içeri açılır / dışarı açılır','boru sağdan / soldan','karşı duvara kadar','pencereyi düzenle','genişlik 90 / yükseklik 210 / yerden 90','bitti']],
@@ -1659,6 +1664,10 @@ function sesCoz(s,ham){
   /* müşteri */
   if(!yzA){
     if(R(/^(seçili müşteri|müşteriler|müşteri listesi|müşteri (seç|aç)|müşterileri (aç|göster))$/)){dosyaSayfa();return true}
+    if(R(/^(müşteriyi |müşteri )?(ara|telefon et)$|^telefon aç$/)){kartAra();return true}
+    if(R(/^(telefon|telefon numarası|numara)( ekle| kaydet)? ([\d+ ]{7,})$/)){telYaz(m[3]);return true}
+    if(R(/^(telefon|telefon numarası|numara)(u|yu|ı|nı)?( ekle| değiştir| düzenle)$/)){telDuzenle();return true}
+    if(R(/^(haritada aç|haritada göster)$/)){var kk=DB.d[DB.a].konum;if(kk)window.open(haritaUrl(kk),'_blank');else toast('Konum kayıtlı değil');return true}
     if(R(/^(yapımcıya (e ?posta|mail)( gönder| yaz| at)?|yapımcıya yaz)$/)){location.href='mailto:umit-arig@outlook.com';return true}
     if(R(/^(yeni müşteri|müşteri ekle)( aç)?$/)){musteriYeni();return true}
     if(R(/^(yeni müşteri|müşteri ekle) (.+)$/)){var ad2=ham.replace(/^.*?(yeni müşteri|müşteri ekle)\s+/i,'').replace(/(^|\s)(\S)/g,function(_,a,b){return a+b.toLocaleUpperCase('tr-TR')});musteriYeni();$('dAd').value=ad2;musteriEkle();return true}
@@ -2000,7 +2009,7 @@ function konumSor(devam){var B=window.Capacitor.Plugins.BluetoothLe,e=document.c
 async function konumKaydet(tekrar){if(!navigator.geolocation){toast('Bu telefonda konum alınamıyor');return}var id=DB.a;
   try{if(window.APK){var le=await window.Capacitor.Plugins.BluetoothLe.isLocationEnabled();if(le&&le.value===false){if(tekrar===true)toast('Konum hâlâ kapalı');else konumSor(function(){if(DB.a===id)konumKaydet(true)});return}}}catch(x){}
   toast('Konum alınıyor…');
-  navigator.geolocation.getCurrentPosition(function(p){var f=DB.d[id];if(!f)return;f.konum={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),t:Date.now()};f.t=Date.now();f.kirli=true;kaydet();if($('perde').classList.contains('ac')&&$('dKonum'))dosyaSayfa();toast('Konum kaydedildi · '+f.ad)},
+  navigator.geolocation.getCurrentPosition(function(p){var f=DB.d[id];if(!f)return;f.konum={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),t:Date.now()};f.t=Date.now();f.kirli=true;kaydet();if($('perde').classList.contains('ac')&&$('dKonum'))dosyaSayfa();if(S.giris)render();toast('Konum kaydedildi · '+f.ad)},
   function(e){toast(e.code===1?'Konum izni yok · yeni APK kurulu mu, izin verildi mi?':'Konum alınamadı · telefonda konumu açıp tekrar deneyin')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 async function konumGonder(){var f=DB.d[DB.a],k=f&&f.konum;if(!k)return;var u=haritaUrl(k),d={title:f.ad,text:f.ad+' konumu',url:u};
   try{var SH=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(window.APK&&SH)await SH.share(d);else if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(u);toast('Konum linki kopyalandı')}}catch(x){if(!/cancel|abort/i.test(String(x&&(x.name+x.message))))toast('Konum paylaşılamadı')}}
@@ -2573,6 +2582,15 @@ var KAPI_ODA=['Salon','Oturma Odası','Mutfak','WC','Misafir WC','Yatak Odası',
 var KAPI_TIP=[['kanatli','Kanatlı kasa'],['kanatsiz','Kanatsız kasa'],['surgulu','Sürgülü'],['cita','Yabancı çıtalı']];
 var KAPI_AD={y:'Yükseklik',g:'Genişlik',d:'Derinlik'};
 function kapiListe(){var f=DB.d[DB.a];return (f&&f.kapilar)||[]}
+/* seçili müşteri kartı: özet, konum, arama. Telefon numarası yalnız bu telefonda tutulur */
+function kartEk(){var f=DB.d[DB.a]||{},n=S.odalar.length,k=kapiListe().reduce(function(t,x){return t+(x.adet||1)},0),d=new Date(f.t||Date.now());
+  return '<div class="gOzet">'+n+' oda · '+k+' kapı · son kayıt '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'</div>'
+    +'<div class="gDugme"><button type="button" id="bKartKonum">📍 '+(f.konum?'Haritada aç':'Konum kaydet')+'</button><button type="button" id="bKartAra">📞 '+(f.tel?'Ara':'Telefon ekle')+'</button></div>'
+    +(f.tel?'<button type="button" class="gTel" id="bKartTel">'+kapiQ(f.tel)+' ✎</button>':'')}
+function kartKonum(){var f=DB.d[DB.a];if(f.konum)window.open(haritaUrl(f.konum),'_blank');else konumKaydet()}
+function telYaz(v){var f=DB.d[DB.a],t=String(v||'').replace(/[^\d+ ]/g,'').trim();if(t&&t.replace(/\D/g,'').length<7){toast('Telefon numarası eksik');return}f.tel=t;kaydet();render();toast(t?'Telefon kaydedildi':'Telefon silindi')}
+function telDuzenle(){var f=DB.d[DB.a];kutuSor({baslik:'Telefon · '+f.ad,deger:f.tel||'',tamam:'Kaydet'},telYaz);var l=document.querySelectorAll('.cks.ac input'),i=l[l.length-1];if(i){i.type='tel';i.focus()}}
+function kartAra(){var f=DB.d[DB.a];if(!f.tel){telDuzenle();return}location.href='tel:'+f.tel.replace(/ /g,'')}
 function kapiTemiz(l){if(!Array.isArray(l))return [];return l.filter(function(x){return x&&typeof x==='object'}).map(function(x){
   var yz=function(v){return String(v==null?'':v).slice(0,40)},sy=function(v){var n=parseFloat(v);return isNaN(n)?null:n},ok=x.ok||{};
   return kapiGecerli({daire:yz(x.daire),kat:yz(x.kat),oda:yz(x.oda),y:sy(x.y),g:sy(x.g),d:sy(x.d),adet:sy(x.adet)||1,tip:KAPI_TIP.some(function(t){return t[0]===x.tip})?x.tip:'kanatli',yon:x.yon==='sol'||x.yon==='sag'?x.yon:'',ok:{y:!!ok.y,g:!!ok.g,d:!!ok.d},kop:{y:!!(x.kop&&x.kop.y),g:!!(x.kop&&x.kop.g),d:!!(x.kop&&x.kop.d)}})})}
