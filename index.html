@@ -797,7 +797,7 @@ function yuruyus(ei,cizBasla){
   /* yakınlaştırınca plan yazıları çizimden daha yavaş büyür */
   function BW(){var sv=$('yzAlan').querySelector('svg.cizim,svg#svg3d');return sv&&sv.dataset.bw?{w:+sv.dataset.bw,h:+sv.dataset.bh}:null}
   var dn=null,VB={x:0,y:0,z:1},PT={},pn=null,pz=null;
-  function panUygula(){if(gor==='3b'){if(!D3F&&VB.z>=2){D3F=true;VB.x=0;VB.y=0;VB.z=1;ciz();return}if(D3F&&VB.z<=0.7){D3F=false;VB.x=0;VB.y=0;VB.z=1;ciz();return}}else D3F=false;var sv=$('yzAlan').querySelector('svg.cizim,svg#svg3d');if(!sv||!BW())return;sv.setAttribute('viewBox',VB.x+' '+VB.y+' '+(BW().w/VB.z)+' '+(BW().h/VB.z));yaziOlcek(sv,VB.z)}
+  function panUygula(){if(gor==='3b'){if(D3F&&VB.z<=0.7){D3F=false;VB.x=0;VB.y=0;VB.z=1;ciz();return}}else D3F=false;var sv=$('yzAlan').querySelector('svg.cizim,svg#svg3d');if(!sv||!BW())return;sv.setAttribute('viewBox',VB.x+' '+VB.y+' '+(BW().w/VB.z)+' '+(BW().h/VB.z));yaziOlcek(sv,VB.z)}
   function pOrta(){var k=Object.keys(PT);return {x:(PT[k[0]].x+PT[k[1]].x)/2,y:(PT[k[0]].y+PT[k[1]].y)/2,d:Math.hypot(PT[k[0]].x-PT[k[1]].x,PT[k[0]].y-PT[k[1]].y)||1}}
   $('yzAlan').addEventListener('pointerdown',function(e){if(e.isPrimary){PT={};pn=null;pz=null}PT[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(PT).length;
     if(n===1){dn={x:e.clientX,y:e.clientY};pn={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y};pz=null}
@@ -1009,7 +1009,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 14:10';
+var SURUM='05.12 14:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -1412,7 +1412,7 @@ document.addEventListener('click',function(e){var ti=e.target;if(ti&&ti.tagName=
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#svg3d');if(!e.isPrimary){DR=null;return}if(el)TD3={x:e.clientX,y:e.clientY};if(el&&!D3F){DR={x:e.clientX,y:e.clientY}}});
 document.addEventListener('pointermove',function(e){
   if(!DR)return;if(!DR.go){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<8)return;DR.go=1}var dx=e.clientX-DR.x,dy=e.clientY-DR.y;DR={x:e.clientX,y:e.clientY,go:1};
-  YK.yaw+=dx*0.012;YK.pitch=Math.max(0.05,Math.min(1.5,YK.pitch+dy*0.008));
+  var sz_=$('svg3d'),yv_=sz_&&sz_.dataset.bw?Math.max(1,Math.sqrt(sz_.dataset.bw/sz_.getAttribute('viewBox').split(' ')[2])):1;YK.yaw+=dx*0.012/yv_;YK.pitch=Math.max(0.05,Math.min(1.5,YK.pitch+dy*0.008/yv_));
   var el=$('svg3d');if(el){var t=document.createElement('div');t.innerHTML=cizim3d(D3O||oda());var n3=t.querySelector('#svg3d');if(n3){['style','viewBox','data-bw','data-bh','data-by','data-bx'].forEach(function(a){var v=el.getAttribute(a);if(v!=null)n3.setAttribute(a,v)});el.replaceWith(n3);if(n3.dataset.bw)yaziOlcek(n3,n3.dataset.bw/n3.getAttribute('viewBox').split(' ')[2])}}});
 document.addEventListener('pointerup',function(){DR=null});
 document.addEventListener('pointercancel',function(){DR=null});
@@ -1477,7 +1477,9 @@ function duvarSayfa(n){
 })();
 var MV={x:0,y:0,z:1,k:''},MP={},MS=null;
 /* yakınlaştırınca yazılar ekranda ilk görünen boyunda kalır */
-function yaziOlcek(sv,z){var f=z>1?1/Math.sqrt(z):1,ci=z>1?1/z:1;
+function yaziOlcek(sv,z){
+  /* 3B'de yaklaşınca öndeki duvar silikleşir: içeri girilip iç duvarlar yandan görülür */
+  if(sv.id==='svg3d'){var ic=z>=1.5;sv.querySelectorAll('polygon[data-on]').forEach(function(p){p.style.fillOpacity=ic?'.03':'';p.style.strokeOpacity=ic?'.12':'';p.style.pointerEvents=ic?'none':''})}var f=z>1?1/Math.sqrt(z):1,ci=z>1?1/z:1;
   /* yakınlaştırınca çizgiler ekranda aynı kalınlıkta, yazı ve numara halkaları okunur büyüklükte */
   sv.querySelectorAll('line,polyline,polygon,path,rect,circle,g').forEach(function(c){var d=c.dataset;if(d.sg==null){var a=c.getAttribute('stroke-width');if(a==null||c.getAttribute('stroke')==='transparent')return;d.sg=a}c.setAttribute('stroke-width',d.sg*ci)});
   /* font kısayolunda var() olduğu için style.fontSize boş döner; style metni değiştirilir */
