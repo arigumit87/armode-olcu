@@ -1018,7 +1018,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 17:00';
+var SURUM='05.12 17:10';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -2073,7 +2073,14 @@ function idbAc(){return new Promise(function(ok,hata){if(IDB)return ok(IDB);var 
 function durumYaz(t){S.durum=t;var sm=document.querySelector('.ust small');if(sm)sm.textContent=t}
 function idbYaz(lsTamam){if(!window.indexedDB){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu');return}if(!IDBOKUNDU)return;
   idbAc().then(function(db){var t=db.transaction('kv','readwrite');t.objectStore('kv').put(DB,'db');t.onabort=t.onerror=function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')}}).catch(function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')})}
-function depoYaz(){if(IDBOKUNDU)DB.ts=Date.now();var ls=true;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){ls=false}idbYaz(ls);return ls||!!window.indexedDB}
+function depoYaz(){clearTimeout(DEPOT);DEPOT=0;DEPOILK=0;if(IDBOKUNDU)DB.ts=Date.now();var ls=true;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){ls=false}idbYaz(ls);return ls||!!window.indexedDB}
+/* tuşa basınca ekran donmasın: büyük kayıt (fotoğraflı) dokunuştan sonra, ara verince yazılır; uygulama kapanırken hemen */
+var DEPOT=0,DEPOILK=0;
+function depoYazIsle(){if(!depoYaz())durumYaz('Kayıt hatası: yer dolu')}
+function depoErtele(){var s=Date.now();if(!DEPOILK)DEPOILK=s;clearTimeout(DEPOT);DEPOT=setTimeout(depoYazIsle,s-DEPOILK>4000?0:900)}
+function depoBosalt(){if(DEPOT)depoYazIsle()}
+window.addEventListener('pagehide',depoBosalt);window.addEventListener('beforeunload',depoBosalt);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')depoBosalt()});
 function idbYukle(){if(!window.indexedDB){IDBOKUNDU=true;return}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
   var bitti=function(){IDBOKUNDU=true;idbYaz(true)};
@@ -2088,7 +2095,7 @@ function yukle(){
 function kaydet(){
   var f=DB.d[DB.a];if(!f)return;
   f.odalar=S.odalar;f.not=S.not;f.ad=S.dosya;f.t=Date.now();f.kirli=true;
-  S.durum=depoYaz()?'Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):''):'Kayıt hatası: yer dolu';
+  depoErtele();S.durum='Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):'');
   var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
@@ -3066,7 +3073,7 @@ render();
     e.querySelector('#cksV').onclick=vazgec;e.onclick=function(ev){if(ev.target===e)vazgec()};clearTimeout(zm);zm=setTimeout(function(){if(acik)vazgec()},window.APK?15000:5000)}
   function vazgec(){clearTimeout(zm);acik=false;if(el)el.classList.remove('ac');try{history.pushState({armode:1},'',location.href)}catch(e){}}
   try{history.pushState({armode:1},'',location.href)}catch(e){}
-  window.ARMODE_CIK=function(){try{kaydet()}catch(x){}cik=true;try{window.Capacitor.Plugins.App.exitApp()}catch(x){}};
+  window.ARMODE_CIK=function(){try{kaydet();depoBosalt()}catch(x){}cik=true;try{window.Capacitor.Plugins.App.exitApp()}catch(x){}};
   window.addEventListener('popstate',function(){if(cik)return;if($('pdfEkran')){pdfKapat();try{history.pushState({armode:1},'',location.href)}catch(x){}return}if(acik){if(window.APK){window.ARMODE_CIK();return}vazgec();return}
     /* açık sayfa/ekran varsa geri tuşu yalnız onu kapatır */
     if(geriKapat()){try{history.pushState({armode:1},'',location.href)}catch(x){}return}
@@ -3122,7 +3129,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
     toast('Yeni sürüm '+(yeni||'')+' yükleniyor…');
     var is=[];if(window.caches)is.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
     if(navigator.serviceWorker)is.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
-    Promise.all(is).catch(function(){}).then(function(){try{kaydet()}catch(x){}setTimeout(function(){location.reload()},500)})
+    Promise.all(is).catch(function(){}).then(function(){try{kaydet();depoBosalt()}catch(x){}setTimeout(function(){location.reload()},500)})
   }).catch(function(){toast('Güncelleme için internet gerekir')})});
 /* Android uygulaması (Capacitor) köprüsü: yalnız APK içinde çalışır */
 (function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
