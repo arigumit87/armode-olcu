@@ -265,7 +265,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .kart.gKart{background:var(--grad,var(--lazer));border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kart.gKart .gUst{color:#fff}
 .gKart .gAd{margin-bottom:4px}.gOzet{font-size:13px;font-weight:600;margin-bottom:12px}
-.gDugme{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gDugme button,.gTel{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:11px 6px;font:700 15px var(--font-baslik);text-shadow:inherit}.gTel{margin-top:8px;border:0;background:transparent;padding:4px 10px}
+.gDugme{display:grid;grid-template-columns:1.3fr 1.15fr 1fr;gap:6px}.gDugme button{white-space:nowrap;min-width:0}.gDugme button,.gTel{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:11px 2px;font:700 13.5px var(--font-baslik);text-shadow:inherit}.gTel{margin-top:8px;border:0;background:transparent;padding:4px 10px}
 .gUst{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
 .gAd{font:700 24px var(--font-baslik);margin:2px 0 14px;overflow-wrap:anywhere}
 .gKart .gDevam{display:block;width:100%;padding:15px;font-size:17px}
@@ -994,7 +994,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 12:20';
+var SURUM='05.12 12:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1540,7 +1540,7 @@ document.addEventListener('click',function(e){
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl&&!e.target.closest('#yz')){duvarSayfa(+wl.getAttribute('data-wall'));return}
   var wa=e.target.closest('#app [data-ara]');if(wa&&oda()){var za=wa.getAttribute('data-ara').split(':'),La=ekListe(oda());for(var ja=0;ja<La.length;ja++)if(La[ja].i===+za[0]&&La[ja].k===+za[1]){duvarSayfa(nWall(oda())+ja+1);return}}
-  var t=e.target.closest('[data-oac],.sekme[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bSecili,#bKartKonum,#bKartAra,#bKartTel,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('[data-oac],.sekme[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bSecili,#bKartKonum,#bKartAra,#bKartTel,#bKartGon,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.oac!=null){var oi=oda().items[+t.dataset.oac];if(OGE_AC.has(oi))OGE_AC['delete'](oi);else OGE_AC.add(oi)}
   else if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
@@ -1560,6 +1560,7 @@ document.addEventListener('click',function(e){
   else if(t.classList.contains('hev')){S.giris=true}
   else if(t.id==='bKartKonum'){kartKonum();return}
   else if(t.id==='bKartAra'){kartAra();return}
+  else if(t.id==='bKartGon'){paylasSec();return}
   else if(t.id==='bKartTel'){telDuzenle();return}
   else if(t.id==='bDosya'||t.id==='bSecili'){dosyaSayfa();return}
   else if(t.id==='bMusYeni'){musteriYeni();return}
@@ -1723,6 +1724,7 @@ function sesCoz(s,ham){
     if(R(/^oda kapıları( aç)?$|^kapı listesi$/)){var i=0;while(i++<3&&sesUst()&&!$('kapiEkran'))geriKapat();kapiAc();return true}
     if(R(/^(odayı kaydet|kaydet|ölçüyü kaydet)$/)&&sesAna())return sesBas('#bKaydet');
     if(R(/^(paylaş|projeyi paylaş)$/)){paylasSec();return true}
+    if(R(/^gönder$/)&&!kp){paylasSec();return true}
     if(R(/^pdf aç$/)&&sesBas('#pdfAc'))return true;
     if(R(/^pdf (paylaş|gönder)$/)&&sesBas('#pdfPay'))return true;
     if(R(/^pdf (kaydet|indir)$/)&&sesBas('#pdfKay'))return true;
@@ -2626,7 +2628,7 @@ function kapiListe(){var f=DB.d[DB.a];return (f&&f.kapilar)||[]}
 /* seçili müşteri kartı: özet, konum, arama. Telefon numarası yalnız bu telefonda tutulur */
 function kartEk(){var f=DB.d[DB.a]||{},n=S.odalar.length,k=kapiListe().reduce(function(t,x){return t+(x.adet||1)},0),d=new Date(f.t||Date.now());
   return '<div class="gOzet">'+n+' oda · '+k+' kapı · son kayıt '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'</div>'
-    +'<div class="gDugme"><button type="button" id="bKartKonum">📍 '+(f.konum?'Haritada aç':'Konum kaydet')+'</button><button type="button" id="bKartAra">📞 '+(f.tel?'Ara':'Telefon ekle')+'</button></div>'
+    +'<div class="gDugme"><button type="button" id="bKartKonum">📍 '+(f.konum?'Haritada aç':'Konum kaydet')+'</button><button type="button" id="bKartAra">📞 '+(f.tel?'Ara':'Telefon ekle')+'</button><button type="button" id="bKartGon">📤 Gönder</button></div>'
     +(f.tel?'<button type="button" class="gTel" id="bKartTel">'+kapiQ(f.tel)+' ✎</button>':'')}
 function kartKonum(){var f=DB.d[DB.a];if(f.konum)window.open(haritaUrl(f.konum),'_blank');else konumKaydet()}
 function telYaz(v){var f=DB.d[DB.a],t=String(v||'').replace(/[^\d+ ]/g,'').trim();if(t&&t.replace(/\D/g,'').length<7){toast('Telefon numarası eksik');return}f.tel=t;kaydet();render();toast(t?'Telefon kaydedildi':'Telefon silindi')}
