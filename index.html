@@ -962,7 +962,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 08:45';
+var SURUM='05.12 08:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1805,11 +1805,18 @@ var SES={acik:false,rec:null,hook:null,ac:null,
     var rec=SES.rec=new SR();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=6;
     rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;var r=e.results[i],alts=[];for(var k=0;k<r.length;k++)alts.push(r[k].transcript.trim());
       var ok=null;try{ok=SES.isle(alts)}catch(x){}
-      if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}}};
+      if(ok){if(SES.acik){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}}};
     rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){SES.acik=false;SES.sync();toast('Mikrofon izni verilmedi')}else if(e.error==='network'){SES.acik=false;SES.sync();toast('Sesli giriş için internet gerekir')}};
     rec.onend=function(){if(SES.acik){try{rec.start()}catch(x){}}else SES.sync()};
     try{rec.start()}catch(x){}},
-  toggle:function(){if(SES.acik){SES.acik=false;try{SES.rec.stop()}catch(x){}SES.sync();toast('Sesli giriş kapalı');return}SES.acik=true;SES.sync();toast('Dinliyorum · komut ya da ölçü söyleyin');SES.baslat()}};
+  /* açılış: yükselen ses + tek titreşim; kapanış: inen ses + çift titreşim */
+  toggle:function(){clearTimeout(SES.tz);
+    if(SES.acik){SES.acik=false;try{SES.rec.stop()}catch(x){}SES.sync();toast('Sesli giriş kapalı');
+      /* eski APK'da medya sesi kısık kalıyor: önce aç, sonra çal */
+      SES.tz=setTimeout(function(){if(SES.acik)return;try{var K=window.Capacitor.Plugins.Kurulum;if(!SES.yerli&&K&&K.sessiz)K.sessiz({ac:false}).catch(function(){})}catch(x){}SES.bip(false)},SES.yerli?0:800);return}
+    SES.acik=true;SES.sync();toast('Dinliyorum · komut ya da ölçü söyleyin');SES.bip(true);
+    /* tınlama bitmeden tanıyıcı başlamasın (medya sesi kısılıyor) */
+    SES.tz=setTimeout(function(){if(SES.acik)SES.baslat()},600)}};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.mikBtn'))SES.toggle()});
 /* Ekran açık kalsın: uygulama görünürken uyku kilidi; 10 dk dokunuş yoksa bırakılır */
 var EKRAN={kilit:null,zm:null,
@@ -2881,7 +2888,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
         catch(e){bekleme=250}
         dinle(false);
         if(alts.length){if(!SES.yerli){await bekle(400);await sessiz(false);await bekle(200)}var ok=null;try{ok=SES.isle(alts)}catch(x){}
-          if(ok){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
+          if(ok){if(SES.acik){SES.bip(true);toast('🎤 '+String(ok).slice(0,40))}}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
           bekleme=SES.yerli?650:1000} /* onay sesi (~0,5 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
         if(!SES.acik)break;
         await bekle(bekleme)}
