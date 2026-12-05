@@ -976,7 +976,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 10:00';
+var SURUM='05.12 10:15';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1451,6 +1451,8 @@ function geriAlHtml(){return S.silinen&&S.silinen.f===DB.a?'<button class="btn" 
 function render(){try{setTimeout(lzEtiket,0)}catch(x){}
   try{lzEtiket()}catch(x){}
   try{if(S.giris)sessionStorage.removeItem('armGiris');else sessionStorage.setItem('armGiris','0')}catch(x){}
+  /* seçili oda numarası bozulursa odalar kaybolmasın: ilk odaya dön */
+  if(!oda()&&S.odalar.length){S.ri=0;S.sel=null}
   var o=oda(),h='';
   /* odasız müşteride ayrı boş sayfa yok: açılış sayfası gösterilir */
   var gir=S.giris||!o;
@@ -1501,7 +1503,7 @@ document.addEventListener('click',function(e){
   var ra=e.target.closest('[data-radlar]');if(ra){odaAdDuz(+ra.dataset.radlar);return}
   var wl=e.target.closest('[data-wall]');if(wl&&!e.target.closest('#yz')){duvarSayfa(+wl.getAttribute('data-wall'));return}
   var wa=e.target.closest('#app [data-ara]');if(wa&&oda()){var za=wa.getAttribute('data-ara').split(':'),La=ekListe(oda());for(var ja=0;ja<La.length;ja++)if(La[ja].i===+za[0]&&La[ja].k===+za[1]){duvarSayfa(nWall(oda())+ja+1);return}}
-  var t=e.target.closest('[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
+  var t=e.target.closest('.sekme[data-r],[data-g],.alan,[data-ekle],[data-sil],#bBaglan,#bBenzet,.ust .hev,#bYuru,#hzAtla,#bOdaDuz,#bOdaCiz,#bDosya,#bMusYeni,#bGiris,#bGeriAl,#bOdaSil,#bTema');if(!t)return;
   if(t.dataset.r!=null){S.ri=+t.dataset.r;S.sel=null}
   else if(t.dataset.g){S.gorunum=t.dataset.g}
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
