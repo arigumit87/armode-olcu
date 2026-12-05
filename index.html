@@ -794,7 +794,7 @@ function yuruyus(ei,cizBasla){
   $('yuFl').onclick=function(){D3FIL=(D3FIL+1)%4;ciz()};$('yuTv').onclick=function(){D3TV=!D3TV;ciz()};
   if($('yuDv'))$('yuDv').onclick=function(){VB.x=0;VB.y=0;VB.z=1;if(D3F){D3F=false;ciz();return}AF=0;var w=M?M.wall:selW;if(!w){toast('Önce bir duvara dokunun');return}D3F=true;ciz()};
   /* içerideyken / yakındayken: geriye çekil, aynı yönden biraz üstten bak */
-  $('yuUst').onclick=function(){gor='3b';D3F=false;D3A=0;AF=0;YK.pitch=.75;VB.x=0;VB.y=0;VB.z=1;ciz()};
+  $('yuUst').onclick=function(){gor='3b';D3F=false;D3A=0;AF=0;/* tek sabit görünüm: bakılan yöne en yakın çapraz köşeden, hafif üstten */YK.yaw=Math.PI/4+Math.round((YK.yaw-Math.PI/4)/(Math.PI/2))*Math.PI/2;YK.pitch=.6;VB.x=0;VB.y=0;VB.z=1;ciz()};
   document.querySelectorAll('.yzseg button').forEach(function(b){b.onclick=function(){gor=b.dataset.g;D3F=false;VB.x=0;VB.y=0;VB.z=1;ciz()}});
   /* yakınlaştırınca plan yazıları çizimden daha yavaş büyür */
   function BW(){var sv=$('yzAlan').querySelector('svg.cizim,svg#svg3d');return sv&&sv.dataset.bw?{w:+sv.dataset.bw,h:+sv.dataset.bh}:null}
@@ -1011,7 +1011,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 14:30';
+var SURUM='05.12 14:40';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
