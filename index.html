@@ -1017,7 +1017,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 15:30';
+var SURUM='05.12 15:40';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -1675,7 +1675,7 @@ function pdfSec(){
   ciz();$('perde').classList.add('ac')}
 $('bOzet').onclick=pdfSec;
 function paylasSec(){kaydet();var f=DB.d[DB.a],n=(f&&f.odalar||[]).length;
-  $('sayfa').innerHTML='<h3>Projeyi paylaş</h3><div class="not"><b>'+String(f&&f.ad||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> · tüm ölçüler gider ('+n+' oda, '+kapiListe().length+' kapı)</div><button class="btn ana" id="psDosya">Dosya gönder (.json) · SketchUp</button><button class="btn" id="psLink">Link gönder · programda açılır</button><button class="btn" id="dBitti">Kapat</button>';
+  $('sayfa').innerHTML='<h3>Projeyi paylaş</h3><div class="not"><b>'+String(f&&f.ad||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> · tüm ölçüler gider ('+n+' oda, '+kapiListe().length+' kapı)'+(f&&(f.tel||f.konum)?' · '+[f.tel?'telefon':'',f.konum?'konum':''].filter(Boolean).join(' ve ')+' dahil':'')+'</div><button class="btn ana" id="psDosya">Dosya gönder (.json) · SketchUp</button><button class="btn" id="psLink">Link gönder · programda açılır</button><button class="btn" id="dBitti">Kapat</button>';
   $('psDosya').onclick=function(){$('perde').classList.remove('ac');dosyaGonder()};
   $('psLink').onclick=function(){$('perde').classList.remove('ac');paylas()};
   $('perde').classList.add('ac')}
@@ -2065,7 +2065,7 @@ function kaydet(){
   var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
-function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f});var ek=(o.items||[]).filter(function(x){return x.ek});if(ek.length){o.ekItems=ek;o.items=o.items.filter(function(x){return !x.ek})}})}return JSON.stringify({sema:1,dosya:f.ad,kimden:benimAd(),odalar:od,kapilar:f.kapilar||[],kapiNot:f.kapiNot||'',not:f.not||''},null,1)}
+function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f});var ek=(o.items||[]).filter(function(x){return x.ek});if(ek.length){o.ekItems=ek;o.items=o.items.filter(function(x){return !x.ek})}})}return JSON.stringify({sema:1,dosya:f.ad,kimden:benimAd(),odalar:od,kapilar:f.kapilar||[],kapiNot:f.kapiNot||'',not:f.not||'',tel:f.tel||undefined,konum:f.konum||undefined},null,1)}
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 /* Ayarlar: müşterilerden ayrı sayfa */
@@ -2179,7 +2179,7 @@ var PROG_URL='https://arigumit87.github.io/armode-olcu/';
 async function progGonder(){if(navigator.share){try{await navigator.share({title:'ARMODE Ölçü',text:'ARMODE Ölçü programı. Linke dokunun, ana ekrana ekleyin:',url:PROG_URL});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(PROG_URL);toast('Program linki kopyalandı')}catch(x){kutuSor({baslik:'Linki kopyalayın',deger:PROG_URL,tamam:'Tamam'})}}
 function b64u(buf){var b=new Uint8Array(buf),t='';for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var r=atob(t),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
-async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,p:f.kapilar||[],pn:f.kapiNot||'',n:f.not||'',k:benimAd()}),u8=new TextEncoder().encode(j);
+async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,p:f.kapilar||[],pn:f.kapiNot||'',n:f.not||'',k:benimAd(),t:f.tel||undefined,g:f.konum||undefined}),u8=new TextEncoder().encode(j);
   if(window.CompressionStream){var cs=new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip')));return location.origin+location.pathname+'#o=g'+b64u(await cs.arrayBuffer())}
   return location.origin+location.pathname+'#o=r'+b64u(u8)}
 async function dosyaGonder(){kaydet();
@@ -2205,18 +2205,19 @@ function adHazir(alici){var a=benimAd(),tr=function(x){return String(x).trim().t
   if(a&&!(alici&&tr(a)===tr(alici)))return true;
   ayarSayfa();toast(a?'Benim adım "'+a+'" yazılı, bu alıcının adı. Kendi adını yaz':'Önce kendi adını yaz, sonra tekrar gönder');return false}
 function gelenSayi(){return Object.keys(DB.d).filter(function(k){return DB.d[k].gelen}).length}
-function gelenEkle(ad,odalar,not,kimden,kapilar,kapiNot){if(!Array.isArray(odalar))throw 0;kapilar=kapiTemiz(kapilar);
+function gelenEkle(ad,odalar,not,kimden,kapilar,kapiNot,tel,konum){if(!Array.isArray(odalar))throw 0;kapilar=kapiTemiz(kapilar);
   odalar.forEach(function(o){if(o&&o.ekItems){o.items=(o.items||[]).concat(o.ekItems);delete o.ekItems}});
   kapiNot=String(kapiNot||'');
-  var iz=JSON.stringify(kapiNot?[ad,kimden,odalar,not,kapilar,kapiNot]:kapilar.length?[ad,kimden,odalar,not,kapilar]:[ad,kimden,odalar,not]),n=0;for(var c=0;c<iz.length;c++)n=(n*31+iz.charCodeAt(c))|0;var imza=iz.length+'.'+n;
+  tel=String(tel||'').replace(/[^\d+ ]/g,'').trim().slice(0,24);konum=konum&&isFinite(+konum.lat)&&isFinite(+konum.lng)?{lat:+konum.lat,lng:+konum.lng,acc:+konum.acc||0,t:+konum.t||0}:null;
+  var iz=JSON.stringify(kapiNot?[ad,kimden,odalar,not,kapilar,kapiNot]:kapilar.length?[ad,kimden,odalar,not,kapilar]:[ad,kimden,odalar,not]),n=0;if(tel||konum)iz+=JSON.stringify([tel,konum]);for(var c=0;c<iz.length;c++)n=(n*31+iz.charCodeAt(c))|0;var imza=iz.length+'.'+n;
   if(Object.keys(DB.d).some(function(i){return DB.d[i].imza===imza})){toast('Bu ölçü gelen kutusunda zaten var');return}
   kaydet();var id='f'+Date.now(),f=yeniDosya(id,String(ad||'Gelen ölçü'),odalar);f.not=not||'';f.kapilar=kapilar;f.kapiNot=kapiNot;f.gelen=Date.now();
   var k=String(kimden||'').trim().slice(0,40)||'Bilinmeyen';
   /* aynı isim farklı büyük/küçük harfle gelirse aynı kişi say */
   Object.keys(DB.d).some(function(i){var e=DB.d[i].kimden;if(e&&e.toLocaleLowerCase('tr')===k.toLocaleLowerCase('tr')){k=e;return true}return false});
-  f.kimden=k;f.imza=imza;DB.d[id]=f;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw x}render();toast('Gelen kutusuna kaydedildi · '+k)}
+  f.kimden=k;f.imza=imza;if(tel)f.tel=tel;if(konum)f.konum=konum;DB.d[id]=f;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw x}render();toast('Gelen kutusuna kaydedildi · '+k)}
 function gelenMetin(t){t=String(t||'').trim();var i=t.indexOf('#o=');if(i>=0){location.hash=t.slice(i).split(/\s/)[0];gelenAc(true);return}
-  try{var d=JSON.parse(t.replace(/^\uFEFF/,''));if(!d||!d.odalar)throw 0;gelenEkle(d.dosya,d.odalar,d.not,d.kimden,d.kapilar,d.kapiNot);gelenSayfa()}catch(x){toast('Bu bir ölçü dosyası ya da linki değil')}}
+  try{var d=JSON.parse(t.replace(/^\uFEFF/,''));if(!d||!d.odalar)throw 0;gelenEkle(d.dosya,d.odalar,d.not,d.kimden,d.kapilar,d.kapiNot,d.tel,d.konum);gelenSayfa()}catch(x){toast('Bu bir ölçü dosyası ya da linki değil')}}
 function gelenSayfa(){var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')},grup={};
   var h='<h3 id="gelenBas">'+CI('gelen')+'Gelen kutusu</h3><label class="btn ana" style="display:block;text-align:center;cursor:pointer;margin-bottom:8px">Gelen dosyayı aç<input type="file" id="gDosya" multiple style="display:none"></label>'+
     '<div class="dsatir"><input class="metin" id="gLink" placeholder="ya da gelen linki yapıştır" autocomplete="off"><button class="btn" id="gEkle">Ekle</button></div>';
@@ -2243,7 +2244,7 @@ async function gelenAc(burada){var h=location.hash;if(h.indexOf('#o=')!==0)retur
   try{var k=h.charAt(3),u8=unb64u(h.slice(4));
     if(k==='g'){u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
     var d=JSON.parse(new TextDecoder().decode(u8));if(!d||!d.o)throw 0;
-    history.replaceState(null,'',location.pathname+location.search);gelenEkle(d.a,d.o,d.n,d.k,d.p,d.pn);gelenSayfa()}
+    history.replaceState(null,'',location.pathname+location.search);gelenEkle(d.a,d.o,d.n,d.k,d.p,d.pn,d.t,d.g);gelenSayfa()}
   catch(x){toast('Paylaşılan link açılamadı')}}
 
 /* ---- Rapor / PDF: yazdır menüsünden PDF olarak kaydedilir ---- */
