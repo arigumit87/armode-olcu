@@ -1017,7 +1017,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 15:50';
+var SURUM='05.12 16:00';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -2053,6 +2053,19 @@ function openCiz(ei){P={edit:null,open:true,ad:'',segs:[],start:null,closed:fals
 var DB={d:{},a:null},DRV={cid:'',tok:null,exp:0,folder:null,acik:false,zaman:null};
 function yeniDosya(id,ad,odalar){return {id:id,ad:ad,odalar:odalar||[],not:'',t:Date.now()}}
 function uygula(){var f=DB.d[DB.a];S.odalar=f.odalar;S.not=f.not||'';S.dosya=f.ad;S.ri=0;S.sel=null;S.cw=1}
+/* KAYIT · küçük kopya localStorage'da, tam kopya IndexedDB'de (fotoğraflar için geniş alan); açılışta yeni olan kazanır */
+var IDB=null,IDBOKUNDU=false;
+function idbAc(){return new Promise(function(ok,hata){if(IDB)return ok(IDB);var r=indexedDB.open('armode_olcu',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){IDB=r.result;ok(IDB)};r.onerror=function(){hata(r.error)}})}
+function durumYaz(t){S.durum=t;var sm=document.querySelector('.ust small');if(sm)sm.textContent=t}
+function idbYaz(lsTamam){if(!window.indexedDB){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu');return}if(!IDBOKUNDU)return;
+  idbAc().then(function(db){var t=db.transaction('kv','readwrite');t.objectStore('kv').put(DB,'db');t.onabort=t.onerror=function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')}}).catch(function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')})}
+function depoYaz(){if(IDBOKUNDU)DB.ts=Date.now();var ls=true;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){ls=false}idbYaz(ls);return ls||!!window.indexedDB}
+function idbYukle(){if(!window.indexedDB){IDBOKUNDU=true;return}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
+  var bitti=function(){IDBOKUNDU=true;idbYaz(true)};
+  idbAc().then(function(db){var r=db.transaction('kv').objectStore('kv').get('db');r.onsuccess=function(){var j=r.result;
+      if(j&&j.d&&(j.ts||0)>(DB.ts||0)){var eski=DB;DB=j;Object.keys(eski.d).forEach(function(i){if(eski.d[i].gelen&&!DB.d[i])DB.d[i]=eski.d[i]});if(!DB.a||!DB.d[DB.a])DB.a=Object.keys(DB.d)[0];if(DB.a){uygula();render()}}
+      bitti()};r.onerror=bitti}).catch(bitti)}
 function yukle(){
   try{var j=JSON.parse(localStorage.getItem('armode_olcu')||'null');if(j&&j.d)DB=j}catch(x){}
   try{DRV.cid=localStorage.getItem('armode_cid')||'';DRV.folder=localStorage.getItem('armode_folder')||null;DRV.acik=localStorage.getItem('armode_drive')==='1'}catch(x){}
@@ -2061,7 +2074,7 @@ function yukle(){
 function kaydet(){
   var f=DB.d[DB.a];if(!f)return;
   f.odalar=S.odalar;f.not=S.not;f.ad=S.dosya;f.t=Date.now();f.kirli=true;
-  try{localStorage.setItem('armode_olcu',JSON.stringify(DB));S.durum='Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):'')}catch(x){S.durum='Kayıt hatası: yer dolu'}
+  S.durum=depoYaz()?'Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):''):'Kayıt hatası: yer dolu';
   var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
@@ -2216,7 +2229,7 @@ function gelenEkle(ad,odalar,not,kimden,kapilar,kapiNot,tel,konum){if(!Array.isA
   var k=String(kimden||'').trim().slice(0,40)||'Bilinmeyen';
   /* aynı isim farklı büyük/küçük harfle gelirse aynı kişi say */
   Object.keys(DB.d).some(function(i){var e=DB.d[i].kimden;if(e&&e.toLocaleLowerCase('tr')===k.toLocaleLowerCase('tr')){k=e;return true}return false});
-  f.kimden=k;f.imza=imza;if(tel)f.tel=tel;if(konum)f.konum=konum;DB.d[id]=f;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw x}render();toast('Gelen kutusuna kaydedildi · '+k)}
+  f.kimden=k;f.imza=imza;if(tel)f.tel=tel;if(konum)f.konum=konum;DB.d[id]=f;if(!depoYaz()){delete DB.d[id];toast('Kaydedilemedi: yer dolu');throw new Error('dolu')}render();toast('Gelen kutusuna kaydedildi · '+k)}
 function gelenMetin(t){t=String(t||'').trim();var i=t.indexOf('#o=');if(i>=0){location.hash=t.slice(i).split(/\s/)[0];gelenAc(true);return}
   try{var d=JSON.parse(t.replace(/^\uFEFF/,''));if(!d||!d.odalar)throw 0;gelenEkle(d.dosya,d.odalar,d.not,d.kimden,d.kapilar,d.kapiNot,d.tel,d.konum);gelenSayfa()}catch(x){toast('Bu bir ölçü dosyası ya da linki değil')}}
 function gelenSayfa(){var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')},grup={};
@@ -2396,12 +2409,12 @@ async function yedekle(){
         f.driveId=(await res.json()).id}
       else if(!res.ok){if(res.status===401)throw new Error('401');throw new Error('Drive '+res.status)}
       f.kirli=false;n++}
-    try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){}
+    depoYaz();
     S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
   catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Ayarlar → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
   var sm2=document.querySelector('.ust small');if(sm2)sm2.textContent=S.durum}
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}try{navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__rl)return;var y=document.getElementById('yz');if(y&&y.classList.contains('ac'))return;window.__rl=1;location.reload()})}catch(x){}}
-yukle();
+yukle();idbYukle();
 
 function pTemp(){return {ad:P.ad,dirs:P.segs.map(function(q){return q.dir}),len:P.segs.map(function(q){return q.mm}),px:P.segs.map(function(q){return Math.hypot(q.dx,q.dy)}),h:P.h,items:P.items||[]}}
 var ED={s:1,W:340};
