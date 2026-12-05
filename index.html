@@ -265,7 +265,8 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .kart.gKart{background:var(--grad,var(--lazer));border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kart.gKart .gUst{color:#fff}
 .gKart .gAd{margin-bottom:4px}.gOzet{font-size:13px;font-weight:600;margin-bottom:12px}
-.gDugme{display:grid;grid-template-columns:1.3fr 1.15fr 1fr;gap:6px}.gDugme button{white-space:nowrap;min-width:0}.gDugme button,.gTel{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:11px 2px;font:700 13.5px var(--font-baslik);text-shadow:inherit}.gTel{margin-top:8px;border:0;background:transparent;padding:4px 10px}
+.gDugme{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.gDugme button,.gTel{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:11px 2px;font:700 13.5px var(--font-baslik);text-shadow:inherit}.gTel{margin-top:8px;border:0;background:transparent;padding:4px 10px}
+.gDugme button{white-space:nowrap;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}.gDugme svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .gUst{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
 .gAd{font:700 24px var(--font-baslik);margin:2px 0 14px;overflow-wrap:anywhere}
 .gKart .gDevam{display:block;width:100%;padding:15px;font-size:17px}
@@ -994,7 +995,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 12:40';
+var SURUM='05.12 12:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -2626,9 +2627,12 @@ var KAPI_TIP=[['kanatli','Kanatlı kasa'],['kanatsiz','Kanatsız kasa'],['surgul
 var KAPI_AD={y:'Yükseklik',g:'Genişlik',d:'Derinlik'};
 function kapiListe(){var f=DB.d[DB.a];return (f&&f.kapilar)||[]}
 /* seçili müşteri kartı: özet, konum, arama. Telefon numarası yalnız bu telefonda tutulur */
+var KART_IKON={konum:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>',
+  tel:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  gonder:'<svg viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>'};
 function kartEk(){var f=DB.d[DB.a]||{},n=S.odalar.length,k=kapiListe().reduce(function(t,x){return t+(x.adet||1)},0),d=new Date(f.t||Date.now());
   return '<div class="gOzet">'+n+' oda · '+k+' kapı · son kayıt '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'</div>'
-    +'<div class="gDugme"><button type="button" id="bKartKonum">📍 '+(f.konum?'Haritada aç':'Konum kaydet')+'</button><button type="button" id="bKartAra">📞 '+(f.tel?'Ara':'Telefon ekle')+'</button><button type="button" id="bKartGon">📤 Gönder</button></div>'
+    +'<div class="gDugme"><button type="button" id="bKartKonum">'+KART_IKON.konum+(f.konum?'Haritada aç':'Konum kaydet')+'</button><button type="button" id="bKartAra">'+KART_IKON.tel+(f.tel?'Ara':'Telefon ekle')+'</button><button type="button" id="bKartGon">'+KART_IKON.gonder+'Gönder</button></div>'
     +(f.tel?'<button type="button" class="gTel" id="bKartTel">'+kapiQ(f.tel)+' ✎</button>':'')}
 function kartKonum(){var f=DB.d[DB.a];if(f.konum)window.open(haritaUrl(f.konum),'_blank');else konumKaydet()}
 function telYaz(v){var f=DB.d[DB.a],t=String(v||'').replace(/[^\d+ ]/g,'').trim();if(t&&t.replace(/\D/g,'').length<7){toast('Telefon numarası eksik');return}f.tel=t;kaydet();render();toast(t?'Telefon kaydedildi':'Telefon silindi')}
