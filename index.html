@@ -253,6 +253,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .dsatir .on{border-color:var(--lazer);background:var(--lazer-acik)}
 .sayfa input.metin{font:inherit;width:100%;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:8px 10px}
 .gKart{text-align:center;padding-top:18px}
+#app .tipler.odaUc{display:grid;grid-template-columns:1.35fr 1fr 1.1fr;gap:6px}#app .tipler.odaUc button{width:auto;min-width:0;min-height:0;margin:0;padding:8px 2px;font-size:13px;line-height:1.2;border-width:1.5px;border-radius:11px;white-space:nowrap}
 .kart.gKart{background:var(--grad,var(--lazer));border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .kart.gKart .gUst{color:#fff}
 .gKart .gAd{margin-bottom:4px}.gOzet{font-size:13px;font-weight:600;margin-bottom:12px}
@@ -980,7 +981,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 11:00';
+var SURUM='05.12 11:10';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1476,7 +1477,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
   /* bağlantı ve duraklatma üst bardaki Bluetooth simgesinden */
   if(!bagli&&BLE.hata)h+='<div class="not" style="color:var(--uyari)">'+BLE.hata+'</div>';
   if(BLE.log.length)h+='<div class="not mono">son paket: '+BLE.log[0]+'</div>';
-  h+=geriAlHtml();h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaCiz">✏ Ekle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
+  h+=geriAlHtml();h+='<div class="sekmeler">'+S.odalar.map(function(r,i){return '<button class="sekme'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+r.ad+(i===S.ri?' <span data-radlar="'+i+'" aria-label="Adı düzenle" style="margin-left:6px;opacity:.75">✎</span>':'')+'</button>'}).join('')+'<button class="sekme ekle" id="bYuru">+ Yeni oda</button></div><div class="tipler tg odaUc" style="margin-bottom:8px"><button id="bOdaDuz">✎ Odayı düzenle</button><button id="bOdaCiz">✏ Ekle</button><button id="bOdaSil">🗑 Odayı sil</button></div>'+hizliKart();
   h+='<div class="kart"><h2>Çizim<span class="gorunum"><button data-g="plan" class="'+(S.gorunum==='plan'?'on':'')+'">Plan</button><button data-g="cephe" class="'+(S.gorunum==='cephe'?'on':'')+'">Cephe</button><button data-g="3d" class="'+(S.gorunum==='3d'?'on':'')+'">3D</button>'+(S.gorunum==='cephe'?'<select data-cw aria-label="Cephe duvarı">'+secenek(tumDuvar(o),S.cw)+'</select>':'')+'</span></h2>'+(S.gorunum==='plan'?secimsiz(plan,o):S.gorunum==='3d'?cizim3d(o):cephe(o))+
      '<div class="not">Mavi pencere · turuncu kapı · dolu gri kolon/diş · kesikli kiriş · mavi noktalı niş · yeşil nokta boru</div></div>';
   h+='<div class="kart"><h2>📷 Fotoğraflar</h2><div class="not" style="margin-bottom:8px">Duvarı seç, açılan sayfada "📷 Çek" ile fotoğraf çek. Kiriş, kolon gibi elemanların kendi fotoğraf bölümü de aynı sayfada.</div><div class="tipler">'+Array.apply(null,{length:tumDuvar(o)}).map(function(_,k){var c=((o.wf||{})[k+1]||[]).length+o.items.reduce(function(t,it){return t+(it.wall===k+1?(it.f||[]).length:0)},0);return '<button data-wall="'+(k+1)+'">📷 Duvar '+(k+1)+(c?' ('+c+')':'')+'</button>'}).join('')+'</div></div>';
