@@ -138,7 +138,7 @@ svg .soluk{fill:var(--soluk)}
 select{font:inherit;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:5px 8px}
 textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:10px;padding:10px;resize:vertical}
 
-.alt-cubuk{position:fixed;left:0;right:0;bottom:0;background:var(--kart);border-top:1px solid var(--cizgi);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;background:var(--kart);border-top:1px solid var(--cizgi);padding:7px 16px calc(7px + env(safe-area-inset-bottom))}
 .alt-cubuk div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
 .perde{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
 .perde.ac{display:flex}
@@ -195,6 +195,8 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzalt .btn.ik svg{width:18px;height:18px}
 .yz{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
 .yzalt{gap:5px}
+.yzalt{align-items:center}.yzalt .btn.ik{height:36px;flex:0 0 auto;min-width:36px;padding:0 7px;font-size:17px}.yzalt #yuBitir{padding-left:8px;padding-right:8px}.yzalt .btn,.yzalt #yuBitir{height:36px;min-height:0;padding-top:0;padding-bottom:0}.yzalt .btn.ana{font-size:13px;line-height:1.1;padding:0 4px;min-width:0}
+.alt-cubuk .btn{display:flex;flex-direction:row;align-items:center;justify-content:center;white-space:nowrap;min-height:0;height:42px;padding:0 4px;gap:5px;font-size:15px}.alt-cubuk .btn .ci{margin:0;width:18px;height:18px}
 .yzkp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.yzkp button{height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;font:700 18px var(--font-sayi);padding:0}.yzkp button:active{background:var(--cizgi)}.yzkp .ok{grid-column:span 2;background:var(--lazer);color:#fff;border-color:var(--lazer)}
 .yzik{display:flex;gap:5px;overflow-x:auto}.yzik button{flex:0 0 auto;width:40px;height:38px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:8px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 8.5px var(--font-baslik)}.yzik button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}.yzik button.on{background:var(--lazer);color:#fff;border-color:var(--lazer)}
 
@@ -354,7 +356,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 <body>
 <div class="app" id="app"></div>
 <div class="alt-cubuk"><div>
-  <button class="btn ana" id="bKaydet"><svg class="ci" viewBox="0 0 24 24">yuOk</svg>Kaydet</button>
+  <button class="btn ana" id="bKaydet"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>Kaydet</button>
   <button class="btn" id="bAktar"><svg class="ci" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Paylaş</button>
   <button class="btn" id="bOzet"><svg class="ci" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>PDF</button>
 </div></div>
@@ -1000,7 +1002,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 13:10';
+var SURUM='05.12 13:20';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
