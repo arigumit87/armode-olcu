@@ -1017,7 +1017,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 15:40';
+var SURUM='05.12 15:50';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -1675,7 +1675,7 @@ function pdfSec(){
   ciz();$('perde').classList.add('ac')}
 $('bOzet').onclick=pdfSec;
 function paylasSec(){kaydet();var f=DB.d[DB.a],n=(f&&f.odalar||[]).length;
-  $('sayfa').innerHTML='<h3>Projeyi paylaş</h3><div class="not"><b>'+String(f&&f.ad||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> · tüm ölçüler gider ('+n+' oda, '+kapiListe().length+' kapı)'+(f&&(f.tel||f.konum)?' · '+[f.tel?'telefon':'',f.konum?'konum':''].filter(Boolean).join(' ve ')+' dahil':'')+'</div><button class="btn ana" id="psDosya">Dosya gönder (.json) · SketchUp</button><button class="btn" id="psLink">Link gönder · programda açılır</button><button class="btn" id="dBitti">Kapat</button>';
+  $('sayfa').innerHTML='<h3>Projeyi paylaş</h3><div class="not"><b>'+String(f&&f.ad||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b> · tüm ölçüler gider ('+n+' oda, '+kapiListe().length+' kapı)'+(f&&(f.tel||f.konum)?' · '+[f.tel?'telefon':'',f.konum?'konum':''].filter(Boolean).join(' ve ')+' dahil':'')+(fotoSayi(f)?'<br>'+fotoSayi(f)+' fotoğraf yalnız <b>dosya</b> ile gider':'')+'</div><button class="btn ana" id="psDosya">Dosya gönder (.json) · SketchUp'+(fotoSayi(f)?' · fotoğraflı':'')+'</button><button class="btn" id="psLink">Link gönder · programda açılır</button><button class="btn" id="dBitti">Kapat</button>';
   $('psDosya').onclick=function(){$('perde').classList.remove('ac');dosyaGonder()};
   $('psLink').onclick=function(){$('perde').classList.remove('ac');paylas()};
   $('perde').classList.add('ac')}
@@ -2065,7 +2065,7 @@ function kaydet(){
   var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
-function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f});var ek=(o.items||[]).filter(function(x){return x.ek});if(ek.length){o.ekItems=ek;o.items=o.items.filter(function(x){return !x.ek})}})}return JSON.stringify({sema:1,dosya:f.ad,kimden:benimAd(),odalar:od,kapilar:f.kapilar||[],kapiNot:f.kapiNot||'',not:f.not||'',tel:f.tel||undefined,konum:f.konum||undefined},null,1)}
+function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){var ek=(o.items||[]).filter(function(x){return x.ek});if(ek.length){o.ekItems=ek;o.items=o.items.filter(function(x){return !x.ek})}})}return JSON.stringify({sema:1,dosya:f.ad,kimden:benimAd(),odalar:od,kapilar:f.kapilar||[],kapiNot:f.kapiNot||'',not:f.not||'',tel:f.tel||undefined,konum:f.konum||undefined},null,1)}
 function tarih(t){var d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 
 /* Ayarlar: müşterilerden ayrı sayfa */
@@ -2179,7 +2179,8 @@ var PROG_URL='https://arigumit87.github.io/armode-olcu/';
 async function progGonder(){if(navigator.share){try{await navigator.share({title:'ARMODE Ölçü',text:'ARMODE Ölçü programı. Linke dokunun, ana ekrana ekleyin:',url:PROG_URL});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(PROG_URL);toast('Program linki kopyalandı')}catch(x){kutuSor({baslik:'Linki kopyalayın',deger:PROG_URL,tamam:'Tamam'})}}
 function b64u(buf){var b=new Uint8Array(buf),t='';for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var r=atob(t),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
-async function linkYap(f){var j=JSON.stringify({a:f.ad,o:f.odalar,p:f.kapilar||[],pn:f.kapiNot||'',n:f.not||'',k:benimAd(),t:f.tel||undefined,g:f.konum||undefined}),u8=new TextEncoder().encode(j);
+function fotoSayi(f){var n=0;((f&&f.odalar)||[]).forEach(function(o){Object.keys(o.wf||{}).forEach(function(w){n+=(o.wf[w]||[]).length});(o.items||[]).forEach(function(it){n+=(it.f||[]).length})});return n}
+async function linkYap(f){/* link fotoğraf taşıyamaz (çok uzar); fotoğraflar dosyayla gider */var od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){delete o.wf;(o.items||[]).forEach(function(it){delete it.f})});var j=JSON.stringify({a:f.ad,o:od,p:f.kapilar||[],pn:f.kapiNot||'',n:f.not||'',k:benimAd(),t:f.tel||undefined,g:f.konum||undefined}),u8=new TextEncoder().encode(j);
   if(window.CompressionStream){var cs=new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip')));return location.origin+location.pathname+'#o=g'+b64u(await cs.arrayBuffer())}
   return location.origin+location.pathname+'#o=r'+b64u(u8)}
 async function dosyaGonder(){kaydet();
