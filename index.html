@@ -1018,7 +1018,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 16:30';
+var SURUM='05.12 16:40';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;if(it.t==='kolon')return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(zb,Math.min(zt-10,pb+a)),nd=pd+g;out.push({z0:nb,z1:zt,d:nd,zp:pb,dp:pd});pb=nb;pd=nd}
@@ -1727,6 +1727,10 @@ var SES_ALANRE='('+SES_ALAN.map(function(a){return a[0]}).join('|')+')';
 function sesCoz(s,ham){
   var m,u=sesUst(),yzA=$('yz')&&$('yz').classList.contains('ac'),kp=u&&u.id==='kapiEkran';
   function R(re){m=s.match(re);return !!m}
+  /* açık seçim kartı: seçeneğin adını söylemek yeter */
+  if(u&&u.id==='secKart'){var sa=sesAnahtar(s.replace(/ (seç|olsun|yap|açılır|açılsın)$/,'')),sl=[].slice.call(u.querySelectorAll('[data-secno]'));
+    var sb=sl.filter(function(b){return sesAnahtar(b.textContent)===sa})[0]||(sa.length>2&&sl.filter(function(b){return sesAnahtar(b.textContent).indexOf(sa)===0})[0]);
+    if(sb){sb.click();return true}if(/^(evet|tamam|onayla|olur)$/.test(s))return false}
   /* her yerde */
   if(R(/^(komutlar|sesli komutlar|komut listesi|yardım|ne diyebilirim)$/)){if(!$('sesYardim'))sesYardim();return true}
   if(R(/^(tüm )?elemanları (aç|göster|kapat|gizle)$/)){if(sesOge('',/aç|göster/.test(m[2])))return true}
@@ -2837,6 +2841,18 @@ function kapiSilSor(i){var x=kapiListe()[i];if(!x)return;
   e.onclick=function(ev){if(ev.target===e||ev.target.closest('[data-v]')){e.remove();return}
     if(ev.target.closest('[data-s]')){e.remove();var j=kapiDizi().indexOf(x);if(j<0)return;kapiYedek();kapiDizi().splice(j,1);KP.i=Math.max(0,kapiDizi().length-1);KP.k=0;kaydet();kapiCiz();toast('Satır silindi · geri alınabilir')}};
   document.body.appendChild(e)}
+/* bütün açılır seçimler telefonun listesi yerine uygulamanın kartıyla açılır */
+function secKart(sel){if($('secKart'))return;sel.focus({preventScroll:true});
+  var td=sel.closest('td'),bas=sel.getAttribute('aria-label')||(td&&sel.closest('table').querySelectorAll('th')[td.cellIndex].textContent)||{tip:'Tip',yon:'Yön'}[sel.dataset.a]||'Seçin';
+  var e=document.createElement('div');e.className='cks ac';e.id='secKart';e.setAttribute('role','dialog');
+  e.innerHTML='<div class="kt" style="max-height:80vh;overflow:auto"><h3 style="margin-top:0">'+kapiQ(bas)+'</h3><div class="secListe">'+[].map.call(sel.options,function(o,i){var t=o.textContent.trim();return '<button type="button" data-secno="'+i+'"'+(i===sel.selectedIndex?' class="on"':'')+(o.disabled?' disabled':'')+'>'+kapiQ(t==='—'?'Seçilmedi':t)+'</button>'}).join('')+'</div><button type="button" class="btn" data-v="1" style="width:100%;margin-top:10px">Vazgeç</button></div>';
+  e.onclick=function(ev){var b=ev.target.closest('[data-secno]');if(ev.target===e||ev.target.closest('[data-v]')){e.remove();return}if(!b)return;var i=+b.dataset.secno;e.remove();
+    if(i!==sel.selectedIndex){sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}sel.blur()};
+  document.body.appendChild(e)}
+function secHedef(e){var t=e.target;return t&&t.tagName==='SELECT'&&!t.disabled?t:null}
+document.addEventListener('mousedown',function(e){if(secHedef(e))e.preventDefault()},true);
+document.addEventListener('click',function(e){var t=secHedef(e);if(t){e.preventDefault();e.stopPropagation();secKart(t)}},true);
+document.addEventListener('keydown',function(e){var t=secHedef(e);if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();secKart(t)}},true);
 /* bütün silmelerde aynı soru kartı (kapı listesindekiyle aynı) */
 var SIL_ONAY=false;
 document.addEventListener('click',function(e){if(SIL_ONAY)return;
@@ -3000,6 +3016,8 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
   +'.kpTablo th{position:sticky;top:0;z-index:2;padding:8px 6px;font-size:12px;color:var(--soluk);text-align:left}.kpTablo td:first-child,.kpTablo th:first-child{position:sticky;left:0;z-index:1}.kpTablo th:first-child{z-index:3}'
   +'.kpTablo input,.kpTablo select{border:0;background:transparent;color:inherit;font:inherit;padding:7px 6px;width:100%;outline-offset:-2px;border-radius:0}.kpTablo select{width:auto}.kpNo{display:inline-block;min-width:22px;padding-left:6px;color:var(--soluk);font-size:12px;text-align:center}.kpTablo .kpOda{width:104px}.kpTablo .kpSy{width:52px;text-align:center;font-weight:600}.kpTablo .kpAz{width:46px;text-align:center}.kpTablo .kpKat{width:72px}.kpTablo .bos{color:var(--soluk);font-weight:400;opacity:.6}'
   +'.kpKatSec{display:none}#kapiEkran.katsec .kpPanel>*{display:none}#kapiEkran.katsec .kpPanel>.kpKatSec{display:block}.kpKatSec>div:last-child{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.kpKatSec button{min-height:46px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);color:inherit;font:inherit;font-weight:600}.kpKatSec button.on{background:var(--lazer-acik);border-color:var(--lazer)}'
+  +'.secListe{display:grid;gap:8px}.secListe button{min-height:48px;border:1.5px solid var(--cizgi);border-radius:12px;background:var(--kart);color:var(--yazi);font:600 16px var(--font-baslik)}.secListe button.on{background:var(--grad,var(--lazer));border-color:transparent;color:#fff}'
+  +'.kpTablo tr.on td:first-child{background:linear-gradient(var(--lazer-acik),var(--lazer-acik)),var(--kart)!important}'
   +'.kpTablo tr.on td{background:var(--lazer-acik)}.kpTablo td .btn{margin:0 4px}.kpCip{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px}.kpCip .btn{flex:none}.kpPanel{flex:none;display:flex;flex-direction:column;gap:5px}#kapiEkran.yazim .kpPanel,#kapiEkran.yazim .kpAlt{display:none}#kapiEkran .kpPanel button{border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:10px;font:inherit}.kpAlan{display:grid;grid-template-columns:1fr 1fr 1fr .8fr;gap:5px}#kapiEkran .kpAlan .kpAyni{font-size:14px;font-weight:600}.kpAlan button{padding:3px 0}.kpAlan small{display:block;font-size:11px;color:var(--soluk)}.kpAlan b{font-size:20px}.kpAlan b.bos{opacity:.4;font-weight:400}.kpAlan b.tuhaf{color:#d32f2f}#kapiEkran .kpAlan button.on{border:2px solid var(--lazer);background:var(--lazer-acik)}.kpSira{display:flex;gap:5px;align-items:center}.kpSira button{flex:1;padding:7px 0;font-size:13px!important}.kpSira span{font-size:12px;color:var(--soluk);flex:.7}#kapiEkran .kpSira button.on{background:var(--lazer);border-color:var(--lazer);color:#fff;font-weight:600}.kpTus{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.kpTus button{height:clamp(38px,5.6vh,46px);font-family:var(--font-sayi)!important;font-size:19px!important;font-weight:600!important;padding:0}#kapiEkran .kpTus .ileri{grid-column:span 2;background:var(--lazer);border-color:var(--lazer);color:#fff;font-size:16px!important}.kpIpucu{font-size:11px;color:var(--soluk);text-align:center;margin-top:-2px}#kapiEkran .kpSira button.on,#kapiEkran .kpTus .ileri{background:var(--grad,var(--lazer));border-color:transparent;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}.kpNot{flex:none;width:100%;box-sizing:border-box;height:40px;min-height:0;line-height:20px;resize:none;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);color:var(--yazi);font:inherit;padding:9px 12px}.kpNot{overflow-y:auto}#kapiEkran .kpNotEk{flex:none;align-self:flex-start;border:0;background:none;color:var(--soluk);font:inherit;font-size:13px;padding:0 4px}.kpNot:focus{outline:2px solid var(--lazer);outline-offset:-2px}.kpTablo td.yonYok select{color:#d32f2f;font-weight:700}.kpTablo .kpSy.tuhaf{color:#d32f2f;background:rgba(211,47,47,.14);opacity:1}.kpAlt{display:grid;grid-template-columns:1.5fr 1.2fr .8fr 1fr;gap:6px}.kpAlt .btn{padding:12px 4px;font-size:13px}';
   document.head.appendChild(st)})();
 /* mikrofon açıkken: ARMODE panel dikey bardaki gökkuşağı halkası */
