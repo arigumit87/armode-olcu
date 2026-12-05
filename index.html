@@ -253,6 +253,9 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .dsatir .on{border-color:var(--lazer);background:var(--lazer-acik)}
 .sayfa input.metin{font:inherit;width:100%;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:8px 10px}
 .gKart{text-align:center;padding-top:18px}
+.ekBas{font:600 11px var(--font-govde);letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:8px 0 4px}
+.ekIzgara{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ekIzgara button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;padding:7px 2px;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart);color:inherit;font:500 11px/1.15 var(--font-govde)}
+.ekIzgara svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--lazer);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #app .oge.ince{border-top:0;margin-top:6px;padding-top:0;border:1px solid var(--cizgi);border-radius:12px}
 .ogeSatir{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;background:none;color:inherit;text-align:left}
 .ogeSatir i{font:700 20px/1 var(--font-baslik);font-style:normal;transition:transform .15s}.ogeSatir b{font:600 15px var(--font-baslik);white-space:nowrap}
@@ -411,6 +414,8 @@ var TIPLER={
 var NOKTA={kademe:['#7c3aed','↕'],priz:['#e0a040','P'],anahtar:['#e0a040','A'],evye:['#2563a8','S'],pano:['#475569','E'],kombi:['#c2410c','K'],boru:['#12a150',''],gaz:['#ca8a04','G']};
 /* Doğalgaz borusu: tavandan ölçülen yükseklikte duvarda yatay gider, ölçülen yerde 90° aşağı döner (tavandan iniş çizilmez). [duvarda soldan, yerden] noktaları; yatay boşsa köşeden gelir; yy = soldan/sağdan ölçü henüz yok, yalnız yatay hat */
 function gazYol(it,L,H){var off=it.off||0,z=Math.max(0,H-(it.tav!=null?it.tav:100)),sag=it.yd==='sag',xe=it.yat==null?(sag?L:0):Math.max(0,Math.min(L,off+(sag?it.yat:-it.yat)));if(it.yy)return [[0,z],[L,z],[L,z]];return [[xe,z],[off,z],[off,it.kot!=null?it.kot:700]]}
+var IKON={gaz:'<path d="M4 3v4h12v14"/><path d="M13 21h6"/>',kademe:'<path d="M3 18V12h9V6h9"/><path d="M3 21h18"/>',kiris:'<path d="M3 6h18v4H3z"/><path d="M3 10v8M21 10v8"/>',kolon:'<rect x="8" y="3" width="8" height="18"/>',pencere:'<rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/>',kapi:'<rect x="6" y="3" width="12" height="18"/><circle cx="15" cy="12" r=".8"/>',nis:'<path d="M4 4h16v16H4z"/><path d="M8 8h8v12"/>',boru:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',priz:'<rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>',anahtar:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 8v5"/>',pano:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M13 7l-3 5h4l-3 5"/>',evye:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',kombi:'<rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="12" cy="13" r="3"/>',dis:'<path d="M3 20V8h6v6h6V8h6v12"/>'};
+var EKLE_GRUP=[['Açıklık',['pencere','kapi','nis']],['Yapı',['kiris','kolon','dis','kademe']],['Elektrik',['priz','anahtar','pano']],['Su · gaz',['evye','boru','kombi','gaz']]];
 var ODA_ALAN=[['w','Duvar 1 (üst)'],['d','Duvar 2 (yan)'],['h','Yükseklik']];
 var S={giris:location.hash.indexOf('#o=')!==0&&!(function(){try{return sessionStorage.getItem('armGiris')==='0'}catch(e){return false}})(),ri:0,sel:null,gorunum:'plan',cw:1,not:'Priz ve gider noktası pencere tarafında. Tavan kirişi duvar 2 boyunca.',
  dosya:'Daire 3 · Yılmaz',
@@ -509,7 +514,6 @@ function yuruyus(ei,cizBasla){
   yz.classList.add('ac');setTimeout(function(){$('yuIn').focus()},60);
   if(ed){if(ed.dirs)ed.dirs.forEach(function(d,k){W.push({dir:d,mm:Math.round(ed.len[k]!=null?ed.len[k]:(ed.px[k]||0)*30)})});else if(ed.w&&ed.d)W=[{dir:'E',mm:ed.w},{dir:'S',mm:ed.d},{dir:'W',mm:ed.w},{dir:'N',mm:ed.d}];$('yuAd').value=ed.ad||'';if(ed.egik&&!ed.acik&&W.length>2){var eg=egikDuvar(W.slice(0,-1));eg.egik=W.length;W[W.length-1]=eg}$('yuH').value=ed.h?cm(ed.h).replace(',','.'):'260';yon=W.length?ADIM[(ADIM.indexOf(W[W.length-1].dir)+1)%4]:'E'}
   var SK='ekle',WE=null,bit=false,BAS=false,PRE=0,NOT=ed?(ed.not||''):'',IT=ed&&ed.items?ed.items.slice():[],M=null,selW=0,OPT={kiris:['off','gen'],kapi:['gen','yuk'],gaz:['tav','yat','kot']},DEF={kapi:{gen:900,yuk:2100},gaz:{tav:100,kot:700}},ALAN={kademe:['off','yuk'],kiris:['kot','der','off','gen'],kolon:['off','gen','der'],pencere:['off','gen','alt','yuk'],kapi:['off','gen','yuk'],priz:['off','kot'],anahtar:['off','kot'],evye:['off','kot'],pano:['off','kot'],kombi:['off','kot'],nis:['off','gen','der','yuk'],boru:['off','kot','gen'],gaz:['tav','off','yat','kot'],dis:['off','gen','der']};
-  var IKON={gaz:'<path d="M4 3v4h12v14"/><path d="M13 21h6"/>',kademe:'<path d="M3 18V12h9V6h9"/><path d="M3 21h18"/>',kiris:'<path d="M3 6h18v4H3z"/><path d="M3 10v8M21 10v8"/>',kolon:'<rect x="8" y="3" width="8" height="18"/>',pencere:'<rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/>',kapi:'<rect x="6" y="3" width="12" height="18"/><circle cx="15" cy="12" r=".8"/>',nis:'<path d="M4 4h16v16H4z"/><path d="M8 8h8v12"/>',boru:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',priz:'<rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>',anahtar:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 8v5"/>',pano:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M13 7l-3 5h4l-3 5"/>',evye:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',kombi:'<rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="12" cy="13" r="3"/>',dis:'<path d="M3 20V8h6v6h6V8h6v12"/>'};
   $('yuIk').innerHTML=Object.keys(ALAN).map(function(t){return '<button data-it="'+t+'" title="'+TIPLER[t].ad+'"><svg viewBox="0 0 24 24">'+IKON[t]+'</svg>'+TIPLER[t].ad.split(' ')[0]+'</button>'}).join('');
   function alanAd(t,f){if(/^d\d[ag]$/.test(f))return disEt(t,f);var a=TIPLER[t].alanlar.filter(function(x){return x[0]===f})[0];return a?a[1]:f}
   function disEkle(){if(!M)return;var it=M.it;(it.dis=it.dis||[]).push({a:null,g:null});var f='d'+it.dis.length+'a';if(M.edit!=null)M.f=f;else M.disF=f;$('yuIn').value='';ciz();$('yuIn').focus()}
@@ -986,7 +990,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='05.12 11:20';
+var SURUM='05.12 11:30';
 function DIS(it,zb,zt,d){var out=[],a0=it.dis||(it.kot2!=null?[{a:it.kot2,g:it.der2||0}]:[]),pb=zb,pt=zt,pd=d;
   a0.forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0,g=q.g||0;
     if(it.t==='kiris'){var nb=Math.max(0,pb-a),nd=Math.max(10,pd-g);out.push({z0:nb,z1:pb,d:nd});pb=nb;pd=nd}
@@ -1498,7 +1502,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
     var ac=OGE_AC.has(it);
     h+='<div class="oge ince'+(ac?' acik':'')+'"><button type="button" class="ogeSatir" data-oac="'+i+'" aria-expanded="'+ac+'"><i>›</i><b>'+TIPLER[it.t].ad+'</b><span class="rozet">Duvar '+it.wall+'</span><small>'+ogeOzet(it)+'</small></button><div class="ogeGovde"><div class="ogebas"><span><select data-w="'+i+'" aria-label="Duvar">'+secenek(tumDuvar(o),it.wall)+'</select> <button class="btn kucuk" data-sil="'+i+'" aria-label="Sil">Sil</button></span></div><div class="alanlar">'+
        TIPLER[it.t].alanlar.map(function(a){return alanHtml({i:i,f:a[0]},a[1])}).join('')+'</div>'+kapiYonHtml(it,i)+'<input class="inot" data-n="'+i+'" placeholder="Not (ör. kiriş devam ediyor)" value="'+(it.not||'').replace(/"/g,'&quot;')+'"></div></div>'});
-  h+='<div class="oge"><div class="tipler">'+Object.keys(TIPLER).map(function(t){return '<button data-ekle="'+t+'">+ '+TIPLER[t].ad+'</button>'}).join('')+'</div></div></div>';
+  h+='<div class="oge">'+EKLE_GRUP.map(function(g){return '<div class="ekBas">'+g[0]+'</div><div class="ekIzgara">'+g[1].map(function(t){return '<button data-ekle="'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[t]||'')+'</svg>'+TIPLER[t].ad+'</button>'}).join('')+'</div>'}).join('')+'</div></div>';
   h+='<div class="kart"><h2>Oda notu · '+kapiQ(o.ad)+'</h2><button type="button" class="notKutu'+(o.not?'':' bos')+'" id="bOdaNot">'+(o.not?kapiQ(o.not):'Bu oda için not ekle +')+'</button></div>';
   /* oda sekmeleri yenilenince kaydırma yerinde kalır */
   var sk_=document.querySelector('#app .sekmeler'),skX=sk_?sk_.scrollLeft:0;
