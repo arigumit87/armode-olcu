@@ -1103,7 +1103,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 03:45';
+var SURUM='07.12 04:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1805,6 +1805,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
   h+='<div class="kart"><h2>Tavan yüksekliği</h2><div class="alanlar">'+alanHtml({f:'h'},'Tavan yüksekliği')+'</div></div>';
   h+='<div class="kart"><h2>Kiriş · kolon · pencere · kapı</h2>';
   o.items.forEach(function(it,i){
+    if(it.t==='mobilya')return;
     var ac=OGE_AC.has(it);
     h+='<div class="oge ince'+(ac?' acik':'')+'"><button type="button" class="ogeSatir" data-oac="'+i+'" aria-expanded="'+ac+'"><i>›</i><b>'+mobAd(it)+'</b><span class="rozet">Duvar '+it.wall+'</span><small>'+ogeOzet(it)+'</small></button><div class="ogeGovde"><div class="ogebas"><span><select data-w="'+i+'" aria-label="Duvar">'+secenek(tumDuvar(o),it.wall)+'</select> <button class="btn kucuk" data-sil="'+i+'" aria-label="Sil">Sil</button></span></div><div class="alanlar">'+
        TIPLER[it.t].alanlar.map(function(a){return alanHtml({i:i,f:a[0]},a[1])}).join('')+'</div>'+kapiYonHtml(it,i)+'<input class="inot" data-n="'+i+'" placeholder="Not (ör. kiriş devam ediyor)" value="'+(it.not||'').replace(/"/g,'&quot;')+'"></div></div>'});
