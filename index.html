@@ -1031,7 +1031,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 14:05';
+var SURUM='06.12 14:25';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1431,7 +1431,9 @@ function cizim3d(o){
       var sk=sagMi(it),sm=Math.round(L-off-gw);if((sk?sm:off)>1&&(gw||NOKTA[it.t])){if(sk)Hh(x1,y1,b.x,b.y,60,cm(sm),'var(--soluk)');else Hh(a.x,a.y,x0,y0,60,cm(off),'var(--soluk)')}
       if(it.t==='pencere'||it.t==='kapi'){var z0=it.t==='kapi'?0:(it.alt||0),z1=z0+(it.yuk!=null?it.yuk:(it.t==='kapi'?2100:1200)),cl=it.t==='pencere'?'var(--mavi)':'var(--uyari)';
         Hh(x0,y0,x1,y1,z1+90,cm(gw),cl);V(x0,y0,z0,z1,cm(z1-z0),cl);if(z0>1)V(x1,y1,0,z0,cm(z0),cl);return}
-      if(it.t==='kademe'){V(x0,y0,0,it.yuk||H0,cm(it.yuk||H0),'#7c3aed');return}
+      if(it.t==='kademe'){if(it.sark!=null){var kb_=o.tvc?kademeBilgi(it,H0):null;if(kb_&&kb_.w>0&&kb_.d){var w_=DW[k],mx_=(w_.a.x+w_.b.x)/2,my_=(w_.a.y+w_.b.y)/2,zr2_=kb_.d>0?H0-kb_.d:H0,zc2_=kb_.d>0?H0:H0-kb_.d,ex_=mx_+w_.nx*kb_.w,ey_=my_+w_.ny*kb_.w;
+          DM.push({wk:k,a:pt(mx_,my_,zr2_),b:pt(ex_,ey_,zr2_),t:cm(kb_.w),c:'#7c3aed',tum:1});DM.push({wk:k,a:pt(ex_,ey_,zr2_),b:pt(ex_,ey_,zc2_),t:cm(Math.abs(kb_.d)),c:'#7c3aed',tum:1})}return}
+        V(x0,y0,0,it.yuk||H0,cm(it.yuk||H0),'#7c3aed');return}
       if(it.t==='gaz'){var Y4=gazYol(it,L,H0);if(!it.yy)V(x0,y0,0,Y4[2][1],cm(Y4[2][1]),NOKTA.gaz[0]);V(x0,y0,Y4[1][1],H0,cm(H0-Y4[1][1]),NOKTA.gaz[0]);return}
       if(NOKTA[it.t]&&it.t!=='boru'){V(x0,y0,0,it.kot||0,cm(it.kot||0),NOKTA[it.t][0]);return}
       if(it.t==='nis'||it.t==='boru')return;
