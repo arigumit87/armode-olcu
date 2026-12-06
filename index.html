@@ -1038,7 +1038,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 17:00';
+var SURUM='06.12 17:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1477,7 +1477,7 @@ function cizim3d(o){
     F=F.filter(function(f){return f.w2==null||f.w2===fw});DW=DW.map(function(w,k){return k+1===fw?w:Object.assign({},w,{hid:1})})}
   /* kameraya sırtı dönük (öndeki saydam) duvar dokunmada atlanır */
   function onde(f){var k=f.wi!=null?f.wi-1:f.aw?nw+f.aw-1:-1,w=DW[k];if(D3F||!w||(f.aw&&!w.dis))return false;return pr([w.nx,-w.ny,0]).d-pr([0,0,0]).d>=0}
-  if(o.hid)F=F.filter(function(f){var w=f.ii!=null?(o.items[f.ii]||{}).wall:f.fl!=null?f.fl:f.wi!=null?f.wi:f.aw?nw+f.aw:0;return !(w&&o.hid[w])});
+  if(o.hid)F=F.filter(function(f){var ti_=f.ii!=null?o.items[f.ii]:null;if(ti_&&(ti_.t==='kiris'||ti_.t==='kademe'))return true;var w=f.ii!=null?(o.items[f.ii]||{}).wall:f.fl!=null?f.fl:f.wi!=null?f.wi:f.aw?nw+f.aw:0;return !(w&&o.hid[w])});
   var all=[];
   F.forEach(function(f){f.q=f.p.map(pr);f.d=f.q.reduce(function(t,q){return t+q.d},0)/f.q.length;f.q.forEach(function(q){all.push(q)})});
   /* yaklaşınca silikleşecek duvarlar: odanın ortasından kameraya yakın duran her duvar (ara duvar, bölme, girinti dahil) */
