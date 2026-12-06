@@ -1047,7 +1047,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 18:05';
+var SURUM='06.12 18:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2583,9 +2583,17 @@ function pdfGoster(say,ad){
   $('pdfX').onclick=pdfKapat;
   $('pdfPay').onclick=paylasPdf;
   $('pdfYaz').onclick=function(){yazdirPdf(ad)};
-  $('pdfKay').onclick=async function(){
-    if(P&&P.Filesystem){try{await P.Filesystem.writeFile({path:dad,data:await b64(blob),directory:'DOCUMENTS'});toast('Kaydedildi: Belgeler / '+dad)}catch(x){paylasPdf()}return}
-    indir();toast('PDF indirildi: '+dad)}}
+  function kaydet(){
+    if(P&&P.Filesystem){return b64(blob).then(function(d){return P.Filesystem.writeFile({path:dad,data:d,directory:'DOCUMENTS'})}).then(function(){toast('Kaydedildi: Belgeler / '+dad)}).catch(function(){paylasPdf()})}
+    indir();toast('PDF indirildi: '+dad)}
+  $('pdfKay').onclick=function(){
+    var eski=$('pdfSor');if(eski){eski.remove();return}
+    var yol=(P&&P.Filesystem)?'Belgeler / '+dad:'İndirilenler / '+dad,q=document.createElement('div');q.id='pdfSor';
+    q.style.cssText='padding:10px 12px;background:var(--kart);color:var(--yazi);border-top:1px solid var(--cizgi,#8884);display:flex;flex-direction:column;gap:8px';
+    q.innerHTML='<b>Kaydedilsin mi?</b><span style="font:600 13px var(--font-sayi);word-break:break-all">'+yol.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span><div style="display:flex;gap:8px"><button class="btn ana" id="pdfSorE" style="flex:1">Kaydet</button><button class="btn" id="pdfSorH" style="flex:1">Vazgeç</button></div>';
+    e.children[0].insertAdjacentElement('afterend',q);
+    $('pdfSorH').onclick=function(){q.remove()};
+    $('pdfSorE').onclick=function(){q.remove();kaydet()}}}
 
 /* ---- Google Drive otomatik yedek (drive.file izni: sadece uygulamanın kendi dosyaları) ---- */
 function gisYukle(cb){
