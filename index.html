@@ -1045,7 +1045,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 21:30';
+var SURUM='06.12 21:45';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1370,7 +1370,7 @@ function cizim3d(o){
         F.push({ns:true,tv:1,p:[pt(P[ki_].x,P[ki_].y,zr_),pt(P[kj_].x,P[kj_].y,zr_),pt(IN_[kj_][0],IN_[kj_][1],zr_),pt(IN_[ki_][0],IN_[ki_][1],zr_)],c:lc_,op:lo_});
         F.push({p:[pt(IN_[ki_][0],IN_[ki_][1],zr_),pt(IN_[kj_][0],IN_[kj_][1],zr_),pt(IN_[kj_][0],IN_[kj_][1],zc_),pt(IN_[ki_][0],IN_[ki_][1],zc_)],c:'#7c3aed',op:.35})}
       F.push({tv:1,p:IN_.map(function(q){return pt(q[0],q[1],zc_)}),c:lc_,op:lo_});F.push({p:IN_.map(function(q){return pt(q[0],q[1],zr_)}),c:'none',op:0});tvYuz(zr_)}
-    var TK_=Math.max(10,o.tvk||200);if(kd_&&kd_.d<0)TK_=Math.max(TK_,-kd_.d+50); /* havuz: tavan kalınlığı havuz derinliğinden 5 cm fazla */F.push({p:P.map(function(q){return pt(q.x,q.y,H0+TK_)}),c:lc_,op:lo_+.1});tvYuz(H0+TK_,1);
+    var TK_=Math.max(10,o.tvk||200);if(kd_&&kd_.d<0)TK_=Math.max(TK_,-kd_.d+50); /* havuz: tavan kalınlığı havuz derinliğinden 5 cm fazla */F.push({ns:true,p:OUT.map(function(q){return pt(q[0],q[1],H0+TK_)}),c:lc_,op:lo_+.1});
     for(var ti_=0;ti_<n;ti_++){var tj_=(ti_+1)%n;F.push({p:[pt(OUT[ti_][0],OUT[ti_][1],H0),pt(OUT[tj_][0],OUT[tj_][1],H0),pt(OUT[tj_][0],OUT[tj_][1],H0+TK_),pt(OUT[ti_][0],OUT[ti_][1],H0+TK_)],c:'var(--soluk)',op:.6})} /* tavan: duvarların üstünü, duvar kalınlığıyla birebir kapatır; yalnız 3B */}
   DW.forEach(function(w,k){curW=k+1;curI=null;curWq=k+1;var A0=[w.a.x,w.a.y],B0=[w.b.x,w.b.y],A1=OUT[k],B1=OUT[(k+1)%n];
     var icol=o.selw===k+1&&!o.tvm?'var(--lazer)':'var(--soluk)',iop=o.selw===k+1&&!o.tvm?.55:.32,L0w=Math.hypot(B0[0]-A0[0],B0[1]-A0[1])||1,OPS=[];
