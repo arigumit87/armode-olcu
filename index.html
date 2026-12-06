@@ -1072,7 +1072,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 23:55';
+var SURUM='07.12 00:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3185,7 +3185,7 @@ function kapiCiz(){var e=$('kapiEkran');if(!e)return;kapiSirala();var l=kapiList
   function sec(a,v,d){return '<select data-a="'+a+'">'+d.map(function(q){return '<option value="'+q[0]+'"'+(q[0]===v?' selected':'')+'>'+q[1]+'</option>'}).join('')+'</select>'}
   w.innerHTML='<table><thead><tr><th><span class="kpNo">#</span>Oda</th><th>Yük.</th><th>Gen.</th><th>Der.</th><th>Adet</th><th>Tip</th><th>Yön</th><th>Daire</th><th>Kat</th><th></th></tr></thead><tbody>'+l.map(function(x,i){
     return grup(x,i)+'<tr data-i="'+i+'"><td><span class="kpNo">'+(i+1)+'</span><input data-a="oda" class="kpOda" placeholder="Oda adı" value="'+kapiQ(x.oda)+'"></td>'+sy(x,i,'y')+sy(x,i,'g')+sy(x,i,'d')
-      +'<td><input data-a="adet" inputmode="numeric" class="kpAz" value="'+kapiQ(x.adet)+'"></td><td>'+sec('tip',x.tip,KAPI_TIP)+'</td><td'+(kapiYonEksik(x)?' class="yonYok"':'')+'>'+sec('yon',x.yon,[['',kapiYonEksik(x)?'Seç':'—'],['sol','Sol'],['sag','Sağ']])+'</td>'
+      +'<td><select data-a="adet" class="kpAz">'+(function(){var n=Math.max(1,parseInt(x.adet,10)||1),o='';for(var q=1;q<=Math.max(30,n);q++)o+='<option value="'+q+'"'+(q===n?' selected':'')+'>'+q+'</option>';return o})()+'</select></td><td>'+sec('tip',x.tip,KAPI_TIP)+'</td><td'+(kapiYonEksik(x)?' class="yonYok"':'')+'>'+sec('yon',x.yon,[['',kapiYonEksik(x)?'Seç':'—'],['sol','Sol'],['sag','Sağ']])+'</td>'
       +'<td><input data-a="daire" class="kpAz" readonly inputmode="none" placeholder="Seç" value="'+kapiQ(x.daire)+'"></td><td><input data-a="kat" class="kpKat" readonly inputmode="none" placeholder="Seç" value="'+kapiQ(x.kat)+'"></td><td><button type="button" class="btn kucuk" data-kpsil="'+i+'" aria-label="Satırı sil">✕</button></td></tr>'}).join('')+'</tbody></table>';
   kapiSecili();kapiPanel();var tr=w.querySelector('tr.on');if(tr){var r=tr.getBoundingClientRect(),rw=w.getBoundingClientRect();if(r.bottom>rw.bottom)w.scrollTop+=r.bottom-rw.bottom;else if(r.top<rw.top+34)w.scrollTop-=rw.top+34-r.top}}
 function kapiSecili(){var e=$('kapiEkran');if(!e)return;[].forEach.call(e.querySelectorAll('tr[data-i]'),function(t){t.classList.toggle('on',+t.dataset.i===KP.i)})}
