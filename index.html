@@ -767,8 +767,9 @@ function yuruyus(ei,cizBasla){
   yzYenile=function(){if($('yz')&&$('yz').classList.contains('ac'))ciz()};
   function zemNeed(it,b0){var bl=b0||0,br=bl,mx=bl;(it.dis||[]).forEach(function(q){if(q.a==null&&q.g==null)return;var a=q.a||0;if((q.g||0)<1)return;var up=(q.dy||'as')==='yu';if(q.yon==='sol'){bl=Math.max(0,up?bl+a:bl-a);mx=Math.max(mx,bl)}else{br=Math.max(0,up?br+a:br-a);mx=Math.max(mx,br)}});return mx}
   function zemKontrol(){var it=M&&M.it&&M.it.sarkit?M.it:(SON&&SON.sarkit?SON:null);if(!it)return;var H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,base=it.zem?it.kot:(it.ust!=null?H-it.ust:it.kot);if(base==null)return;var need=zemNeed(it,base);
-    if(!it.zem){var rc=need-H;if(rc<=0||rc<=D3TK*10||it.zno===need)return;it.zno=need;
-      kutuSor({baslik:'Tavan kalınlığı kaç cm olsun?',metin:'Yukarı diş tavanın '+cm(rc)+' üstüne çıkıyor. Tavan kalınlığı şu an '+D3TK+' cm; yukarı doğru kalınlaşır. Tavan yüksekliği ve sarkıt ölçüleri değişmez.',deger:String(Math.ceil(rc/10)),tamam:'Uygula'},function(v){var nv=parseFloat(String(v).replace(',','.'));if(nv>=1&&nv<=300){D3TK=nv;D3TC=true;ciz()}});return}
+    var rc=need-H;if(rc>0){var rq=rc+50;if(rq<=D3TK*10||it.zno===need)return;it.zno=need;
+      kutuSor({baslik:'Tavan kalınlığı kaç cm olsun?',metin:'Yukarı diş tavanın '+cm(rc)+' üstüne çıkıyor. Tavanın üstü sarkıttan 5 cm yukarıda kalacak şekilde '+cm(rq)+' önerildi (şu an '+D3TK+' cm); yukarı doğru kalınlaşır. Tavan yüksekliği ve sarkıt ölçüleri değişmez.',deger:String(Math.ceil(rq/10)),tamam:'Uygula'},function(v){var nv=parseFloat(String(v).replace(',','.'));if(nv>=1&&nv<=300){D3TK=nv;D3TC=true;ciz()}});return}
+    if(!it.zem)return;
     if(need<=H-100||it.zno===need)return;
     var yH=need+100,zm=!!it.zem;it.zno=need;if(zm){it.kot=Math.max(0,Math.min(it.kot,H-100));it.ust=Math.max(10,H-it.kot);it.yuk=it.ust}
     kutuSor({baslik:'Tavan yüksekliği kaç cm olsun?',metin:'Girdiğin ölçü tavana ulaşıyor ya da geçiyor. '+cm(yH)+' önerildi, istediğin değeri yazabilirsin. (Vazgeçersen tavan '+cm(H)+' kalır.)',deger:String(yH/10),tamam:'Yükselt'},function(v){var nv=Math.round(parseFloat(String(v).replace(',','.'))*10);if(!(nv>=1500))return;$('yuH').value=String(nv/10);it.kot=base;it.ust=Math.max(10,nv-base);it.yuk=it.ust;it.h0=nv;ciz();$('yuIn').focus()});ciz()}
@@ -1056,7 +1057,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 17:50';
+var SURUM='06.12 18:05';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
