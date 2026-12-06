@@ -1072,7 +1072,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='06.12 23:25';
+var SURUM='06.12 23:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2649,8 +2649,23 @@ function pdfGoster(say,ad){
     +'<button class="btn kucuk ic" id="pdfKay" aria-label="PDF kaydet">'+ik('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')+'</button>'
     +'<button class="btn kucuk ic" id="pdfPay" aria-label="PDF paylaş">'+ik('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>')+'</button>'
     +'<button class="btn kucuk ic" id="pdfYaz" aria-label="Yazdır">'+ik('<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/>')+'</button></div>'
-    +'<div style="flex:1;overflow:auto;padding:8px;touch-action:pan-x pan-y pinch-zoom">'+say.map(function(u){return '<img src="'+u+'" alt="" style="display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff">'}).join('')+'</div>';
+    +'<div id="pdfKay2" style="flex:1;overflow:auto;padding:8px;touch-action:pan-x pan-y"><div id="pdfIc" style="width:100%;max-width:900px;margin:0 auto">'+say.map(function(u){return '<img src="'+u+'" alt="" style="display:block;width:100%;margin:0 0 8px;background:#fff">'}).join('')+'</div></div>';
   document.body.appendChild(e);
+  /* iki parmakla yaklaştırma (1x–6x) ve çift dokunuşla 2,5x */
+  (function(){var sc=$('pdfKay2'),ic=$('pdfIc'),z=1,z0=1,d0=0,fx=0,fy=0,son=0;
+    function uygula(nz){z=Math.max(1,Math.min(6,nz));ic.style.width=(z*100)+'%';ic.style.maxWidth=(z*900)+'px'}
+    function orta(t){var r=sc.getBoundingClientRect();return {x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top}}
+    function mes(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+    sc.addEventListener('touchstart',function(ev){
+      if(ev.touches.length===2){var m=orta(ev.touches);d0=mes(ev.touches);z0=z;fx=(sc.scrollLeft+m.x-ic.offsetLeft)/ic.offsetWidth;fy=(sc.scrollTop+m.y)/ic.offsetHeight}
+      else if(ev.touches.length===1){var n=Date.now(),t=ev.touches[0];if(n-son<300){var r=sc.getBoundingClientRect(),x=t.clientX-r.left,y=t.clientY-r.top,a=(sc.scrollLeft+x-ic.offsetLeft)/ic.offsetWidth,b=(sc.scrollTop+y)/ic.offsetHeight;uygula(z>1.2?1:2.5);sc.scrollLeft=a*ic.offsetWidth+ic.offsetLeft-x;sc.scrollTop=b*ic.offsetHeight-y;son=0;ev.preventDefault()}else son=n}
+    },{passive:false});
+    sc.addEventListener('touchmove',function(ev){
+      if(ev.touches.length!==2||!d0)return;ev.preventDefault();
+      var m=orta(ev.touches);uygula(z0*mes(ev.touches)/d0);
+      sc.scrollLeft=fx*ic.offsetWidth+ic.offsetLeft-m.x;sc.scrollTop=fy*ic.offsetHeight-m.y},{passive:false});
+    sc.addEventListener('touchend',function(ev){if(ev.touches.length<2)d0=0});
+  })();
   function indir(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=dad;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000)}
   async function paylasPdf(){
     try{
