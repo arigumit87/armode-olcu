@@ -1072,7 +1072,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 00:30';
+var SURUM='07.12 00:45';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1325,7 +1325,8 @@ function tvKart(o,it,ad){var al=TIPLER[it.t].alanlar.map(function(a){return alan
   if(it.not)dd.push('Not: '+it.not);
   return '<div class="kd"><div>'+ad+' · duvar '+it.wall+'</div>'+ln.map(function(x){return '<div>'+x+'</div>'}).join('')+(dd.length?'<div>Dişler:</div>':'')+dd.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>'}
 function tavanCizim(o,pdf){o=kirisKirpO(o);var hs=o.h||2600,L=o.items.filter(tavanOge),h='';
-  var o2=Object.assign({},o,{items:L,tvPlan:true});h+='<div class="pl"><div>Tavan planı (kiriş ve kademeler)</div>'+secimsiz(plan,o2)+'</div>';
+  var o2=Object.assign({},o,{items:L,tvPlan:true});var hc_=0;L.forEach(function(it){if(it.t!=='kiris'||!it.sarkit||!(it.dis||[]).length)return;var zb_=it.kot||0,zt_=zb_+(it.yuk!=null?it.yuk:(hs-zb_));try{PROF(it,zb_,zt_,it.der||80).pcs.forEach(function(c){if(c.rc>hc_)hc_=c.rc})}catch(e){}});
+  h+='<div class="pl"><div>Tavan planı (kiriş ve kademeler)</div><div class="not" style="margin:2px 0">Tavan yüksekliği: '+cm(hs)+(hc_>0?' → yükselen tavan alt yüzü: '+cm(hs+hc_):'')+'</div>'+secimsiz(plan,o2)+'</div>';
   var n=0;L.forEach(function(it){if(it.t!=='kiris')return;n++;h+='<div><div>K'+n+' · '+(it.sarkit?'Sarkıt ':'Kiriş ')+n+' kesiti</div>'+kirisKesit(it,hs,n)+kirisKesitG(it,hs,n)+(pdf?tvKart(o,it,(it.sarkit?'Sarkıt ':'Kiriş ')+n):'')+'</div>'});
   var nk=0;L.forEach(function(it){if(it.t!=='kademe')return;nk++;h+='<div><div>T'+nk+' · Tavan kademesi '+nk+' kesiti</div>'+kademeKesit(it,hs,nk)+(pdf?tvKart(o,it,'Tavan kademesi '+nk):'')+'</div>'});
   if(!pdf)return '<div class="cizler tavanC">'+h+'</div>'+(L.length?'':'<div class="not">Bu odada tavanda kiriş ya da kademe yok.</div>');
