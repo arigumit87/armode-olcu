@@ -1103,7 +1103,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 11:35';
+var SURUM='07.12 11:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1151,7 +1151,7 @@ function kirisKirp(o,it){try{
 function kolonEf(it){var ks=(it.dis||[]).filter(function(q){return q.k});if(!ks.length)return it;var G=it.gen||0,ref=it.ref,LX=0,RX=0,ef=[],lx=0,rx=0;
   ks.forEach(function(q){var a=q.a||0;if(q.yon==='sol'||(!q.yon&&ref==='sag'))LX+=a;else RX+=a});
   (it.dis||[]).filter(function(q){return !q.k}).forEach(function(q){var a=Math.min(q.a||G/2,G);ef.push(q.yon==='sag'?{u0:LX+G-a,u1:LX+G,g:q.g||0}:{u0:LX,u1:LX+a,g:q.g||0})});
-  ks.forEach(function(q){var a=q.a||0,g=(q.g||0)*(q.ic==='dis'?-1:1),sol=q.yon==='sol'||(!q.yon&&ref==='sag');if(!a)return;if(sol){if(g)ef.push({u0:0,u1:LX-lx,g:g});lx+=a}else{if(g)ef.push({u0:LX+G+rx,u1:LX+G+RX,g:g});rx+=a}});
+  ks.forEach(function(q){var a=q.a||0,g=q.g||0,ons=q.ic==='dis',sol=q.yon==='sol'||(!q.yon&&ref==='sag');if(!a)return;if(ons){if(g)ef.push({u0:LX-lx,u1:LX+G+rx,g:g})}else if(sol){if(g)ef.push({u0:0,u1:LX-lx,g:g})}else{if(g)ef.push({u0:LX+G+rx,u1:LX+G+RX,g:g})}if(sol)lx+=a;else rx+=a});
   return Object.assign({},it,{off:(it.off||0)-LX,gen:G+LX+RX,dis:ef,_ke:1})}
 function kolonNorm(o){if(!o||!o.items||!o.items.some(function(i){return i.t==='kolon'&&(i.dis||[]).some(function(q){return q.k})}))return o;var c=Object.assign({},o);c.items=o.items.map(function(i){return i.t==='kolon'?kolonEf(i):i});return c}
 function kirisKirpO(o){o=kolonNorm(o);if(!o||!o.items||!o.items.some(function(i){return i.t==='kiris'&&(i.sarkit||i.mod==='ust')}))return o;
