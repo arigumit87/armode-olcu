@@ -1113,7 +1113,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='08.12 02:15';
+var SURUM='08.12 02:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1417,10 +1417,10 @@ function cephe(o,pdf){
   });
   /* eleman ölçüleri: 3B'deki gibi, mesafe hangi taraftan girildiyse oradan */
   var gd='',RC=[],SAT=[],YT=[];
-  function yz(cx,cy,t,col,dik){var tw=String(t).length*4.6+3,bw=dik?9:tw,bh=dik?tw:9,k=[0,1,-1,2,-2,3,-3],j,px,py,q;
+  function yz(cx,cy,t,col,dik){var tw=String(t).length*5.2+4,bw=dik?10:tw,bh=dik?tw:9,k=[0,1,-1,2,-2,3,-3],j,px,py,q;
     for(j=0;j<k.length;j++){px=cx+(dik?0:k[j]*(tw+1));py=cy+(dik?k[j]*(tw+1):k[j]*10);q=[px-bw/2,py-bh/2,px+bw/2,py+bh/2];if(!RC.some(function(r){return q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1]}))break}
     if(j===k.length){px=cx;py=cy;q=[px-bw/2,py-bh/2,px+bw/2,py+bh/2]}
-    RC.push(q);YT.push('<text text-anchor="middle" transform="translate('+px+' '+py+')'+(dik?' rotate(-90)':'')+'" y="2.7" style="font:700 7.5px var(--font-sayi);fill:'+col+';paint-order:stroke;stroke:var(--kart);stroke-width:2.4px">'+t+'</text>')}
+    RC.push(q);YT.push('<text text-anchor="middle" transform="translate('+px+' '+py+')'+(dik?' rotate(-90)':'')+'" y="2.9" style="font:700 8.2px var(--font-sayi);fill:'+col+';paint-order:stroke;stroke:var(--kart);stroke-width:3.4px;stroke-linejoin:round">'+t+'</text>')}
   function ciz2(ax,ay,bx,by,col){var d=ax===bx;gd+='<path d="M'+ax+' '+ay+'L'+bx+' '+by+(d?'M'+(ax-2.2)+' '+ay+'h4.4M'+(bx-2.2)+' '+by+'h4.4':'M'+ax+' '+(ay-2.2)+'v4.4M'+bx+' '+(by-2.2)+'v4.4')+'" fill="none" stroke="'+col+'" stroke-width=".8"/>'}
   function dikey(x,za,zb,col,yan){if(zb-za<=1)return;var a=y0+h-za*s,b=y0+h-zb*s;ciz2(x,a,x,b,col);yz(x+(yan||1)*5,(a+b)/2,cm(Math.round(zb-za)),col,1)}
   function renk(i){return i.t==='pencere'||i.t==='nis'||i.t==='kiris'?'var(--mavi)':i.t==='kapi'?'var(--uyari)':KUTU[i.t]?KUTU[i.t]:i.t==='kademe'?'#7c3aed':NOKTA[i.t]?NOKTA[i.t][0]:'var(--yazi)'}
@@ -1441,8 +1441,9 @@ function cephe(o,pdf){
     z0=i.t==='kapi'||i.t==='nis'?0:i.t==='pencere'?(i.alt||0):(i.kot||0);
     z1=z0+(i.yuk!=null?i.yuk:i.t==='kapi'?2100:i.t==='pencere'?1200:(HH-z0));
     var ust=y0+h-z1*s;if(i.t!=='kolon'||!(i.dis||[]).length)yz(xx+ww/2,ust-y0>10?ust-5:ust+6,cm(gw),c);
-    if(i.yuk!=null||i.t==='kapi'||i.t==='pencere')dikey(xx+3,z0,z1,c);
-    if(z0>1)dikey(xx+ww-3,0,z0,c,-1)});
+    var dar_=ww<22;
+    if(i.yuk!=null||i.t==='kapi'||i.t==='pencere')dikey(dar_?xx-3:xx+3,z0,z1,c,dar_?-1:1);
+    if(z0>1)dikey(dar_?xx+ww+3:xx+ww-3,0,z0,c,dar_?1:-1)});
   yz(x0+w/2,yT-4.5,cm(L0),'var(--yazi)');
   g+=gd+YT.join('')+'<text x="'+(x0-4)+'" y="'+(y0+h/2)+'" text-anchor="end" class="soluk">'+cm(HH)+'</text>';
   return '<svg class="cizim" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Duvar cephesi">'+g+'</svg>'}
@@ -3467,7 +3468,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
   toast('Güncelleme kontrol ediliyor…');
   if(await apkGuncelle())return;
   fetch('index.html?k='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-    var m=t.match(/var SURUM='([^']+)'/),yeni=m&&m[1];
+    var m=t.match(/var SURUM='08.12 02:40']+)'/),yeni=m&&m[1];
     if(yeni&&yeni===SURUM){toast('Güncel · sürüm '+SURUM);return}
     toast('Yeni sürüm '+(yeni||'')+' yükleniyor…');
     var is=[];if(window.caches)is.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
