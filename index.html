@@ -565,8 +565,8 @@ function yuruyus(ei,cizBasla){
     if(t==='kapi'&&it.yuk==null)it.yuk=2100;
     if(t==='kademe'){if(it.sark==null)it.sark=200;it.yuk=it.havuz?H+it.sark:Math.max(10,H-it.sark);it.h0=H}
     if(t==='kolon'||t==='dis'){it.kot=0;it.yuk=H}
-    if(it.dis&&!disDef(it))it.dis=it.dis.filter(function(q){return q.a!=null||q.g!=null}).map(function(q){return {a:q.a||0,g:q.g||0,yon:q.yon,dy:q.dy,w:q.w,s:q.s,r:q.r,f:q.f}});
-    IT.push(it);SON=it;M=null;if(!kapali()){bit=true;toast('Eleman eklendi · duvar çizimi beklemede')}}
+    if(it.dis&&!disDef(it))it.dis=it.dis.filter(function(q){return q.a!=null||q.g!=null}).map(function(q){return Object.assign({},q,{a:q.a||0,g:q.g||0})});
+    IT.push(it);SON=it;M=(t==='kolon'?{t:t,wall:it.wall,edit:IT.length-1,f:null,it:it}:null);if(t==='kolon')selW=it.wall;if(!kapali()){bit=true;toast('Eleman eklendi · duvar çizimi beklemede')}}
   var ARA=ed&&ed.ara?JSON.parse(JSON.stringify(ed.ara)):[],CZ=null; /* Çiz: ara duvar */
   var AADLAR=['Giyinme Odası','Banyo','Kiler','Çamaşır Odası','Adsız'];
   function czAc(){if(!kapali()){toast('Önce odayı tam tur kapatın');return}M=null;SON=null;WE=null;selW=0;gor='plan';D3F=false;CZ={stage:'duvar',wall:0,d:null,sag:false,dis:true,segs:[],t:100};ciz()}
@@ -1103,7 +1103,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 10:45';
+var SURUM='07.12 11:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
