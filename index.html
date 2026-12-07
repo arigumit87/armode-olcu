@@ -1111,7 +1111,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 19:05';
+var SURUM='07.12 19:15';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1547,7 +1547,7 @@ function cizim3d(o){
       var z0=it.t==='kapi'?0:(it.alt||0),z1=z0+(it.yuk!=null?it.yuk:(it.t==='kapi'?2100:1200));curFl=it.wall;
       quad(pt(x0,y0,z0),pt(x1,y1,z0),pt(x1,y1,z1),pt(x0,y0,z1),it.t==='pencere'?'var(--mavi)':'var(--uyari)',.14);
       if(it.t==='kapi'&&gw>0){var sgm=it.mnt==='sag',hx=sgm?x1:x0,hy=sgm?y1:y0,ox=sgm?x0:x1,oy=sgm?y0:y1,dr=it.dsr?-1:1,mx=dr*nx,my=dr*ny,tx=hx+mx*gw,ty=hy+my*gw,qx=ox+mx*gw*.6,qy=oy+my*gw*.6,wl=(ox-hx)/gw*14,wm=(oy-hy)/gw*14;
-        var ux_=(ox-hx)/gw,uy_=(oy-hy)/gw,ap_=function(k){var th=k/10*Math.PI/2;return pt(hx+gw*(ux_*Math.cos(th)+mx*Math.sin(th)),hy+gw*(uy_*Math.cos(th)+my*Math.sin(th)),3)};for(var ak_=0;ak_<10;ak_++)quad(pt(hx,hy,3),ap_(ak_),ap_(ak_+1),ap_(ak_+1),'var(--uyari)',.16);quad(pt(hx,hy,4),pt(tx,ty,4),pt(tx+wl,ty+wm,4),pt(hx+wl,hy+wm,4),'var(--uyari)',.28)}
+        var ux_=(ox-hx)/gw,uy_=(oy-hy)/gw,ap_=function(k){var th=k/10*Math.PI/2;return pt(hx+gw*(ux_*Math.cos(th)+mx*Math.sin(th)),hy+gw*(uy_*Math.cos(th)+my*Math.sin(th)),3)};var aps_=[pt(hx,hy,3)];for(var ak_=0;ak_<=12;ak_++)aps_.push(ap_(ak_*10/12));quad(aps_[0],aps_[1],aps_[2],aps_[3],'var(--uyari)',.14);F[F.length-1].p=aps_;quad(pt(hx,hy,4),pt(tx,ty,4),pt(tx+wl,ty+wm,4),pt(hx+wl,hy+wm,4),'var(--uyari)',.28)}
       curFl=null;return}
     if(it.t==='kademe')return;
     if(it.t==='gaz'){curFl=it.wall;var Y3=gazYol(it,L,H0),gq=function(u,z){return pt(a.x+ux*u+nx*15,a.y+uy*u+ny*15,z)};
