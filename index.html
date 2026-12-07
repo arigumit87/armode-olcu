@@ -3468,7 +3468,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
   toast('Güncelleme kontrol ediliyor…');
   if(await apkGuncelle())return;
   fetch('index.html?k='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-    var m=t.match(/var SURUM='08.12 02:40']+)'/),yeni=m&&m[1];
+    var m=t.match(/var SURUM='([^']+)'/),yeni=m&&m[1];
     if(yeni&&yeni===SURUM){toast('Güncel · sürüm '+SURUM);return}
     toast('Yeni sürüm '+(yeni||'')+' yükleniyor…');
     var is=[];if(window.caches)is.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
