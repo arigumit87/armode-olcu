@@ -813,7 +813,9 @@ function yuruyus(ei,cizBasla){
     if(need<=H-100||it.zno===need)return;
     var yH=need+100,zm=!!it.zem;it.zno=need;if(zm){it.kot=Math.max(0,Math.min(it.kot,H-100));it.ust=Math.max(10,H-it.kot);it.yuk=it.ust}
     kutuSor({baslik:'Tavan yüksekliği kaç cm olsun?',metin:'Girdiğin ölçü tavana ulaşıyor ya da geçiyor. '+cm(yH)+' önerildi, istediğin değeri yazabilirsin. (Vazgeçersen tavan '+cm(H)+' kalır.)',deger:String(yH/10),tamam:'Yükselt'},function(v){var nv=Math.round(parseFloat(String(v).replace(',','.'))*10);if(!(nv>=1500))return;$('yuH').value=String(nv/10);it.kot=base;it.ust=Math.max(10,nv-base);it.yuk=it.ust;it.h0=nv;ciz();$('yuIn').focus()});ciz()}
-  function ekle(){ekle0();try{zemKontrol()}catch(x){}}
+  function kirisTavan(){var it=M&&M.it&&M.it.t==='kiris'&&!LAT(M.it)?M.it:(SON&&SON.t==='kiris'&&!LAT(SON)?SON:null);if(!it||it.kot==null)return;var H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,need=it.kot;(it.dis||[]).forEach(function(q){if(q.a==null&&q.g==null)return;if((q.g||0)<1)return;need+=(q.a||0)});if(need<=H-100||it.zno===need)return;
+    var yH=need+100;it.zno=need;kutuSor({baslik:'Tavan yüksekliği kaç cm olsun?',metin:'Yukarı çıkan diş tavana ulaşıyor ya da geçiyor. '+cm(yH)+' önerildi, istediğin değeri yazabilirsin. (Vazgeçersen tavan '+cm(H)+' kalır.)',deger:String(yH/10),tamam:'Yükselt'},function(v){var nv=Math.round(parseFloat(String(v).replace(',','.'))*10);if(!(nv>=1500))return;$('yuH').value=String(nv/10);it.yuk=Math.max(10,nv-it.kot);it.h0=nv;ciz();$('yuIn').focus()});ciz()}
+  function ekle(){ekle0();try{zemKontrol()}catch(x){}try{kirisTavan()}catch(x){}}
   function ekle0(){if(CZ){czGir();return}var es=ekSec();if(es){var ve=parseFloat(String($('yuIn').value).replace(',','.'));if(isNaN(ve)||ve<=0)return;es.A.segs[es.k].mm=Math.round(ve*10);EW=null;$('yuIn').value='';ciz();$('yuIn').focus();return}if(WE!=null&&!M){var vw=parseFloat(String($('yuIn').value).replace(',','.'));if(isNaN(vw)||vw<=0)return;if(W[WE].egik){toast('Eğik duvar diğer duvarlardan hesaplanır');return}W[WE].mm=Math.round(vw*10);WE=null;$('yuIn').value='';ciz();$('yuIn').focus();return}if(bit&&!M){toast('Duvar çizmeye devam için üstteki düğmeye dokunun');return}var v=parseFloat(String($('yuIn').value).replace(/^[-−–]/,'').replace(',','.'));
     if(M&&M.edit==null&&M.disF&&String($('yuIn').value).trim()===''&&'ag'.indexOf(M.disF.charAt(2))>=0){disBitir();return}
     if(M&&M.edit==null&&M.disF){if(isNaN(v)&&'srf'.indexOf(M.disF.charAt(2))>=0)v=0;if(isNaN(v)||v<0)return;var dq2=M.it.dis[+M.disF.charAt(1)-1];dq2[M.disF.charAt(2)]=Math.round(v*10);var pc2=M.disF.charAt(2),nf2=disNext(dq2,pc2,M.it);M.disF=nf2?'d'+M.disF.charAt(1)+nf2:null;$('yuIn').value='';ciz();$('yuIn').focus();return}
@@ -1104,7 +1106,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 13:20';
+var SURUM='07.12 13:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
