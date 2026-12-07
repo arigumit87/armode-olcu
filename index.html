@@ -1113,7 +1113,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='08.12 01:15';
+var SURUM='08.12 01:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1776,7 +1776,7 @@ function mvSvg(){return document.querySelector('#app svg.cizim')}
 function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri+'|'+S.cw;if(MV.k!==kk){MV={x:0,y:0,z:1,k:kk}}
   if(!sv.dataset.bw){var a=sv.getAttribute('viewBox').split(' '),vw=+a[2],vh=+a[3],bx=0,by=0;
     if(mvG()){sv.style.cssText+=';height:'+(S.gorunum==='3d'?56:45)+'vh;width:calc(100% + 22px);margin:0 -11px';if(S.gorunum==='3d'){bx=8;vw-=16}else{try{var bb=sv.getBBox();if(bb.width>50){bx=bb.x-3;vw=bb.width+6;by=bb.y-3;vh=bb.height+6}}catch(x){}}
-      if(S.gorunum!=='3d'){var w0=sv.getBoundingClientRect().width;if(w0&&vw>0){sv.style.height=Math.round(Math.max(190,Math.min(innerHeight*.45,w0*vh/vw)))+'px'}}
+      if(S.gorunum!=='3d'){var w0=sv.getBoundingClientRect().width;if(w0&&vw>0){sv.style.height=Math.round(Math.max(190,innerHeight*.45))+'px'}}
       var br=sv.getBoundingClientRect(),yh=br.width?vw*br.height/br.width:vh;if(yh>vh){by-=(yh-vh)/2;vh=yh}sv.setAttribute('viewBox',bx+' '+by+' '+vw+' '+vh)}
     sv.dataset.bw=vw;sv.dataset.bh=vh;sv.dataset.by=by;sv.dataset.bx=bx}
   if(!mvG()){return}
