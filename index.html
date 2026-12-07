@@ -1113,7 +1113,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 22:25';
+var SURUM='07.12 22:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3269,13 +3269,13 @@ function kapiCiz(){var e=$('kapiEkran');if(!e)return;kapiSirala();var l=kapiList
   var grupVar=l.some(function(x){return kapiGrupAd(x)});
   function grup(x,i){if(!grupVar||(i&&l[i-1].kat===x.kat&&l[i-1].daire===x.daire))return '';return '<tr class="kpGrup"><td colspan="10"><div>'+kapiQ(kapiGrupAd(x)||'Kat / daire seçilmedi')+'</div></td></tr>'}
   if(!l.length){w.innerHTML='<div class="not" style="padding:14px">Henüz kapı yok. Oda adına dokunun ya da mikrofonu açıp “salon 209 87 16” deyin.</div>';kapiPanel();return}
-  function sy(x,i,a){return '<td'+(i===KP.i&&['y','g','d'][KP.k]===a?' class="akt"':'')+'><input data-a="'+a+'" readonly inputmode="none" aria-label="'+KAPI_AD[a]+'" class="kpSy'+(kapiSonuk(x,a)?' bos':'')+(kapiTuhaf(x,a)&&!(KP.yaz&&i===KP.i&&['y','g','d'][KP.k]===a)?' tuhaf':'')+'" value="'+(x[a]==null?'':String(x[a]).replace('.',','))+'"></td>'}
+  function sy(x,i,a){return '<td data-c="'+a+'"'+(i===KP.i&&['y','g','d'][KP.k]===a?' class="akt"':'')+'><input data-a="'+a+'" readonly inputmode="none" aria-label="'+KAPI_AD[a]+'" class="kpSy'+(kapiSonuk(x,a)?' bos':'')+(kapiTuhaf(x,a)&&!(KP.yaz&&i===KP.i&&['y','g','d'][KP.k]===a)?' tuhaf':'')+'" value="'+(x[a]==null?'':String(x[a]).replace('.',','))+'"></td>'}
   function sec(a,v,d){return '<select data-a="'+a+'">'+d.map(function(q){return '<option value="'+q[0]+'"'+(q[0]===v?' selected':'')+'>'+q[1]+'</option>'}).join('')+'</select>'}
   w.innerHTML='<table><thead><tr><th><span class="kpNo">#</span>Oda</th><th>Yük.</th><th>Gen.</th><th>Der.</th><th>Adet</th><th>Tip</th><th>Yön</th><th>Daire</th><th>Kat</th><th></th></tr></thead><tbody>'+l.map(function(x,i){
-    return grup(x,i)+'<tr data-i="'+i+'"><td'+(i===KP.i&&KP.k===4?' class="akt"':'')+'><span class="kpNo">'+(i+1)+'</span><input data-a="oda" class="kpOda" placeholder="Oda adı" value="'+kapiQ(x.oda)+'"></td>'+sy(x,i,'y')+sy(x,i,'g')+sy(x,i,'d')
-      +'<td><select data-a="adet" class="kpAz">'+(function(){var n=Math.max(1,parseInt(x.adet,10)||1),o='';for(var q=1;q<=Math.max(30,n);q++)o+='<option value="'+q+'"'+(q===n?' selected':'')+'>'+q+'</option>';return o})()+'</select></td><td>'+sec('tip',x.tip,KAPI_TIP)+'</td><td class="'+(kapiYonEksik(x)?'yonYok':'')+(i===KP.i&&KP.k===3?' akt':'')+'">'+sec('yon',x.yon,[['',kapiYonEksik(x)?'Seç':'—'],['sol','Sol'],['sag','Sağ']])+'</td>'
+    return grup(x,i)+'<tr data-i="'+i+'"><td data-c="oda"'+(i===KP.i&&KP.k===4?' class="akt"':'')+'><span class="kpNo">'+(i+1)+'</span><input data-a="oda" class="kpOda" placeholder="Oda adı" value="'+kapiQ(x.oda)+'"></td>'+sy(x,i,'y')+sy(x,i,'g')+sy(x,i,'d')
+      +'<td><select data-a="adet" class="kpAz">'+(function(){var n=Math.max(1,parseInt(x.adet,10)||1),o='';for(var q=1;q<=Math.max(30,n);q++)o+='<option value="'+q+'"'+(q===n?' selected':'')+'>'+q+'</option>';return o})()+'</select></td><td data-c="tip">'+sec('tip',x.tip,KAPI_TIP)+'</td><td data-c="yon" class="'+(kapiYonEksik(x)?'yonYok':'')+(i===KP.i&&KP.k===3?' akt':'')+'">'+sec('yon',x.yon,[['',kapiYonEksik(x)?'Seç':'—'],['sol','Sol'],['sag','Sağ']])+'</td>'
       +'<td><input data-a="daire" class="kpAz" readonly inputmode="none" placeholder="Seç" value="'+kapiQ(x.daire)+'"></td><td><input data-a="kat" class="kpKat" readonly inputmode="none" placeholder="Seç" value="'+kapiQ(x.kat)+'"></td><td><button type="button" class="btn kucuk" data-kpsil="'+i+'" aria-label="Satırı sil">✕</button></td></tr>'}).join('')+'</tbody></table>';
-  kapiSecili();kapiPanel();w.scrollLeft=sl0;w.scrollTop=st0;var ak_=w.querySelector('td.akt');if(KP.sol0){w.scrollLeft=0;KP.sol0=false}else if(ak_&&KP.sonK!==KP.k){var ar_=ak_.getBoundingClientRect(),wr_=w.getBoundingClientRect();w.scrollLeft+=(ar_.left-wr_.left)-(w.clientWidth-ar_.width)/2}KP.sonK=KP.k;var tr=w.querySelector('tr.on');if(tr){var r=tr.getBoundingClientRect(),rw=w.getBoundingClientRect();if(r.bottom>rw.bottom)w.scrollTop+=r.bottom-rw.bottom;else if(r.top<rw.top+34)w.scrollTop-=rw.top+34-r.top}}
+  kapiSecili();kapiPanel();w.scrollLeft=sl0;w.scrollTop=st0;var ak_=w.querySelector('td.akt');if(KP.sol0){w.scrollLeft=0;KP.sol0=false}else if(ak_&&KP.sonK!==KP.k){var ar_=ak_.getBoundingClientRect(),wr_=w.getBoundingClientRect();w.scrollLeft+=(ar_.left-wr_.left)-(w.clientWidth-ar_.width)/2}KP.sonK=KP.k;if(KP.hedef){var hc_=w.querySelector('tr.on td[data-c="'+KP.hedef+'"]');if(hc_){hc_.classList.add('akt');var hr_=hc_.getBoundingClientRect(),hw_=w.getBoundingClientRect();w.scrollLeft+=(hr_.left-hw_.left)-(w.clientWidth-hr_.width)/2}KP.hedef=null}var tr=w.querySelector('tr.on');if(tr){var r=tr.getBoundingClientRect(),rw=w.getBoundingClientRect();if(r.bottom>rw.bottom)w.scrollTop+=r.bottom-rw.bottom;else if(r.top<rw.top+34)w.scrollTop-=rw.top+34-r.top}}
 function kapiSecili(){var e=$('kapiEkran');if(!e)return;[].forEach.call(e.querySelectorAll('tr[data-i]'),function(t){t.classList.toggle('on',+t.dataset.i===KP.i)})}
 function kapiNotBoy(t){t.style.height='40px';t.style.height=Math.min(180,Math.max(40,t.scrollHeight+2))+'px'}
 function kapiNotGor(ac){var e=$('kapiEkran');if(!e)return;var t=e.querySelector('.kpNot'),v=ac||!!t.value.trim();t.style.display=v?'':'none';e.querySelector('.kpNotEk').style.display=v?'none':'';if(v)kapiNotBoy(t)}
@@ -3292,10 +3292,10 @@ function kapiTik(e){var c=e.target,ca=c.dataset&&c.dataset.a;if((ca==='kat'||ca=
     kapiYedek();r[al]=v;kaydet();kapiCiz();return}
   kapiKatGor(false);
   if(b.dataset.kp==='notac'){kapiNotGor(true);$('kapiEkran').querySelector('.kpNot').focus();return}
-  if(b.dataset.kpoda){var l=kapiDizi(),x=l[KP.i];kapiYedek();if(KP.k===4&&x){x.oda=b.dataset.kpoda;KP.yaz=false;kaydet();kapiCiz();toast('İleri ile bitir');return}if(!x||(x.oda&&x.ok&&(x.ok.y||x.ok.g)))x=kapiYeni();x.oda=b.dataset.kpoda;KP.k=0;KP.yaz=false;kaydet();kapiCiz();return}
+  if(b.dataset.kpoda){var l=kapiDizi(),x=l[KP.i];kapiYedek();KP.hedef='oda';if(KP.k===4&&x){x.oda=b.dataset.kpoda;KP.yaz=false;kaydet();kapiCiz();toast('İleri ile bitir');return}if(!x||(x.oda&&x.ok&&(x.ok.y||x.ok.g)))x=kapiYeni();x.oda=b.dataset.kpoda;KP.k=0;KP.yaz=false;kaydet();kapiCiz();return}
   if(b.dataset.kpt){kapiTus(b.dataset.kpt);return}
   if(b.dataset.kpk!=null){if(!kapiDizi()[KP.i]){kapiYedek();kapiYeni()}KP.k=+b.dataset.kpk;KP.yaz=false;kapiCiz();return}
-  if(b.dataset.kptip||b.dataset.kpyon){var q=kapiDizi()[KP.i];kapiYedek();if(!q)q=kapiYeni();if(b.dataset.kptip)q.tip=b.dataset.kptip;else q.yon=q.yon===b.dataset.kpyon?'':b.dataset.kpyon;kaydet();kapiCiz();return}
+  if(b.dataset.kptip||b.dataset.kpyon){var q=kapiDizi()[KP.i];kapiYedek();if(!q)q=kapiYeni();KP.hedef=b.dataset.kptip?'tip':'yon';if(b.dataset.kptip)q.tip=b.dataset.kptip;else q.yon=q.yon===b.dataset.kpyon?'':b.dataset.kpyon;kaydet();kapiCiz();return}
   if(b.dataset.kpsil!=null){kapiSilSor(+b.dataset.kpsil);return}
   var k=b.dataset.kp;
   if(k==='kapat')kapiKapat();
@@ -3354,6 +3354,7 @@ function kapiUygula(r){
   x.ok=x.ok||{};
   Object.keys(r.a).forEach(function(a){if(KAPI_AD[a])kapiOlcu(x,a,r.a[a]);else x[a]=r.a[a]});
   r.n.forEach(function(n){if(KP.k>2){x=kapiYeni();x.ok=x.ok||{}}var a=['y','g','d'][KP.k];kapiOlcu(x,a,n);KP.k++});
+  var ks_=Object.keys(r.a);KP.hedef=r.n.length?['y','g','d'][Math.min(2,KP.k-1)]:(ks_.length?ks_[ks_.length-1]:null);
   kaydet();kapiCiz();return true}
 window.KP_SES=function(alts){if(!$('kapiEkran')||$('perde').classList.contains('ac')||$('pdfEkran'))return null;
   for(var i=0;i<alts.length;i++){var r=kapiCoz(alts[i]);if(r&&kapiUygula(r))return alts[i]}return null};
