@@ -1110,7 +1110,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='07.12 18:10';
+var SURUM='07.12 18:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1544,7 +1544,10 @@ function cizim3d(o){
     var off=it.off||0,gw=it.gen||0,x0=a.x+ux*off,y0=a.y+uy*off,x1=x0+ux*gw,y1=y0+uy*gw;
     if(it.t==='pencere'||it.t==='kapi'){
       var z0=it.t==='kapi'?0:(it.alt||0),z1=z0+(it.yuk!=null?it.yuk:(it.t==='kapi'?2100:1200));curFl=it.wall;
-      quad(pt(x0,y0,z0),pt(x1,y1,z0),pt(x1,y1,z1),pt(x0,y0,z1),it.t==='pencere'?'var(--mavi)':'var(--uyari)',.14);curFl=null;return}
+      quad(pt(x0,y0,z0),pt(x1,y1,z0),pt(x1,y1,z1),pt(x0,y0,z1),it.t==='pencere'?'var(--mavi)':'var(--uyari)',.14);
+      if(it.t==='kapi'&&gw>0){var sgm=it.mnt==='sag',hx=sgm?x1:x0,hy=sgm?y1:y0,ox=sgm?x0:x1,oy=sgm?y0:y1,dr=it.dsr?-1:1,mx=dr*nx,my=dr*ny,tx=hx+mx*gw,ty=hy+my*gw,qx=ox+mx*gw*.6,qy=oy+my*gw*.6,wl=(ox-hx)/gw*14,wm=(oy-hy)/gw*14;
+        quad(pt(hx,hy,3),pt(tx,ty,3),pt(qx,qy,3),pt(ox,oy,3),'var(--uyari)',.1);quad(pt(hx,hy,4),pt(tx,ty,4),pt(tx+wl,ty+wm,4),pt(hx+wl,hy+wm,4),'var(--uyari)',.28)}
+      curFl=null;return}
     if(it.t==='kademe')return;
     if(it.t==='gaz'){curFl=it.wall;var Y3=gazYol(it,L,H0),gq=function(u,z){return pt(a.x+ux*u+nx*15,a.y+uy*u+ny*15,z)};
       for(var gi_=0;gi_<2;gi_++){var A_=Y3[gi_],B_=Y3[gi_+1],u0=Math.min(A_[0],B_[0]),u1=Math.max(A_[0],B_[0]),v0=Math.min(A_[1],B_[1]),v1=Math.max(A_[1],B_[1]);if(u1-u0<1&&v1-v0<1)continue;if(u1-u0<1){u0-=18;u1+=18}else{v0-=18;v1+=18}quad(gq(u0,v0),gq(u1,v0),gq(u1,v1),gq(u0,v1),NOKTA.gaz[0],.95)}curFl=null;return}
