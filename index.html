@@ -1113,7 +1113,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='08.12 00:35';
+var SURUM='08.12 00:45';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -1216,7 +1216,7 @@ function plan(o,W0,H0,fs0){
       if(it.t==='pencere'||it.t==='kapi'){
         if(!L)return;
         var col=it.t==='pencere'?'var(--mavi)':'var(--uyari)';
-        var ee=1.6/s;g+='<polygon points="'+Q([[x1+nx*ee,y1+ny*ee],[x2+nx*ee,y2+ny*ee],[x2-nx*(t+ee),y2-ny*(t+ee)],[x1-nx*(t+ee),y1-ny*(t+ee)]])+'" fill="var(--kart)"/>';
+        var ee=1.6/s;g+='<polygon points="'+Q([[x1+nx*ee,y1+ny*ee],[x2+nx*ee,y2+ny*ee],[x2-nx*(t+ee),y2-ny*(t+ee)],[x1-nx*(t+ee),y1-ny*(t+ee)]])+'" fill="'+(it.t==='kapi'?'url(#hch)':'var(--kart)')+'"/>';
         g+=ln([x1,y1],[x1-nx*t,y1-ny*t],'var(--yazi)',1)+ln([x2,y2],[x2-nx*t,y2-ny*t],'var(--yazi)',1);
         if(it.t==='pencere'){g+=ln([x1,y1],[x2,y2],'var(--yazi)',.8)+ln([x1-nx*t,y1-ny*t],[x2-nx*t,y2-ny*t],'var(--yazi)',.8)+ln([x1-nx*t/2,y1-ny*t/2],[x2-nx*t/2,y2-ny*t/2],col,1.8)}
         else{g+=ln([x1,y1],[x2,y2],'var(--yazi)',.8)+ln([x1-nx*t,y1-ny*t],[x2-nx*t,y2-ny*t],'var(--yazi)',.8);var sagM=it.mnt==='sag',dis_=!!it.dsr,mx_=dis_?-nx:nx,my_=dis_?-ny:ny,of_=dis_?t:0,hx=(sagM?x2:x1)-nx*of_,hy=(sagM?y2:y1)-ny*of_,ox_=(sagM?x1:x2)-nx*of_,oy_=(sagM?y1:y2)-ny*of_,tipx=hx+mx_*L,tipy=hy+my_*L,cr=mx_*(oy_-hy)-my_*(ox_-hx);
