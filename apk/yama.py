@@ -7,7 +7,7 @@ ek=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%i for
 if 'permission.BLUETOOTH_SCAN"' not in s: ek+='    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>\n'
 if 'permission.ACCESS_FINE_LOCATION"' not in s: ek+='    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n'
 if 'permission.ACCESS_COARSE_LOCATION"' not in s: ek+='    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n'
-ek+='    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n'
+ek+='    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n'
 s=s.replace('</manifest>',ek+'</manifest>')
 # ölçü linkleri programda açılsın
 if 'armodeolcu' not in s:
