@@ -501,7 +501,7 @@ var GEM={mesgul:false,
     throw new Error(hata)},
   cumle:async function(c){if(GEM.mesgul)return;GEM.mesgul=true;toast('Gemini düşünüyor…');
     try{var dugme=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.getClientRects().length}).map(function(b){return (b.textContent||b.getAttribute('aria-label')||'').trim()}).filter(function(x){return x&&x.length<30}).slice(0,70);
-      var j=await GEM.sor([{text:'Türkçe bir ölçü uygulamasının sesli komut çeviricisisin. Kullanıcının serbest cümlesini, sırayla çalıştırılacak kısa uygulama komutlarına çevir. Yalnız JSON döndür: {"komutlar":["..."]}. Anlamıyorsan boş dizi. Ölçüler cm ve rakamla yazılır. Cümlede olmayan ölçü uydurma. Silme komutunu yalnız cümle açıkça silmeyi isterse ver. Eleman eklerken önce "duvar N pencere" gibi, sonra "soldan 50", "genişlik 90", "yükseklik 120" gibi ver.\nKomut listesi: '+JSON.stringify(SES_YARDIM)+'\nEkrandaki düğmeler: '+JSON.stringify(dugme)+'\nCümle: '+c}]);
+      var j=await GEM.sor([{text:'Türkçe bir ölçü uygulamasının sesli komut çeviricisisin. Kullanıcının serbest cümlesini, sırayla çalıştırılacak kısa uygulama komutlarına çevir. Yalnız JSON döndür: {"komutlar":["..."]}. Anlamıyorsan boş dizi. Ölçüler cm ve rakamla yazılır. Cümlede olmayan ölçü uydurma. Silme komutunu yalnız cümle açıkça silmeyi isterse ver. Mobilya modülü için önce "mobilya", sonra modül adı, sonra "soldan 0" ya da "yanına koy" ver. Eleman eklerken önce "duvar N pencere" gibi, sonra "soldan 50", "genişlik 90", "yükseklik 120" gibi ver.\nKomut listesi: '+JSON.stringify(SES_YARDIM)+'\nEkrandaki düğmeler: '+JSON.stringify(dugme)+'\nCümle: '+c}]);
       var l=(j&&j.komutlar||[]).slice(0,20),n=0;if(!/sil|kaldır/i.test(c))l=l.filter(function(q){return !/sil/i.test(q)});
       for(var i=0;i<l.length;i++){var ok=null;try{ok=SES.isle([String(l[i])])}catch(x){}if(!ok)break;n++;await new Promise(function(r){setTimeout(r,450)})}
       if(SES.acik)SES.bip(n>0&&n===l.length);
@@ -514,7 +514,7 @@ var GEM={mesgul:false,
     im.onload=function(){var M=1800,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82))};
     im.onerror=function(){URL.revokeObjectURL(u);hata(new Error('fotoğraf açılamadı'))};im.src=u})},
   foto:async function(file){if(GEM.mesgul)return;GEM.mesgul=true;$('perde').classList.remove('ac');toast('Fotoğraf okunuyor…');var dosya=DB.a;
-    try{var u=await GEM.kucult(file),j=await GEM.sor([{text:'Bu fotoğraf el yazısı bir inşaat ölçü defteri sayfası: bir odanın üstten krokisi. Yalnız JSON döndür: {"ad":"","tavan":null,"duvarlar":[{"yon":"sag","cm":350}],"elemanlar":[{"tur":"pencere","duvar":1,"soldan":50,"genislik":140,"yukseklik":120,"yerden":90}]}. duvarlar: sol üst köşeden başlayıp saat yönünde sırayla; yon: sag, asagi, sol, yukari (krokide o duvarın gidiş yönü). duvar: bu dizideki sıra numarası (1den). soldan: odanın içinden duvara bakınca sol köşeden mesafe. tur: pencere, kapi, nis, kolon, priz, anahtar. Hepsi cm. Okuyamadığın ya da yazmayan değeri null bırak, ölçü uydurma.'},{inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}}]);
+    try{var u=await GEM.kucult(file),j=await GEM.sor([{text:'Bu fotoğraf el yazısı bir inşaat ölçü defteri sayfası: bir odanın üstten krokisi. Yalnız JSON döndür: {"ad":"","tavan":null,"duvarlar":[{"yon":"sag","cm":350}],"elemanlar":[{"tur":"pencere","duvar":1,"soldan":50,"genislik":140,"yukseklik":120,"yerden":90}]}. duvarlar: sol üst köşeden başlayıp saat yönünde sırayla; yon: sag, asagi, sol, yukari (krokide o duvarın gidiş yönü). duvar: bu dizideki sıra numarası (1den). soldan: odanın içinden duvara bakınca sol köşeden mesafe. tur: pencere, kapi, nis, kolon, dis (duvar dişi), kiris, priz, anahtar, evye, pano, kombi, led (LED kablo ucu), ahize (diyafon), gider, radyator (petek), boru, gaz (doğalgaz borusu), mobilya. Ek alanlar: derinlik (nis, kolon, dis, kiris); yerden (kiriste alt yüzün yerden yüksekliği, gazda alt uç); tavandan (yalnız gaz); cesit (priz: ikili/ocak/dav; anahtar: ikili/ap; ahize: g7); modul (yalnız mobilya: buz, fboy, alt, ust, boy, firin, evyed, cek2, kap2, cam, lav, ayna). Hepsi cm. Okuyamadığın ya da yazmayan değeri null bırak, ölçü uydurma.'},{inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}}]);
       if(DB.a!==dosya){toast('Müşteri değişti, tekrar deneyin')}else GEM.onay(j)}
     catch(x){toast('Gemini: '+x.message)}
     GEM.mesgul=false},
@@ -523,11 +523,21 @@ var GEM={mesgul:false,
     var x=0,y=0;w.forEach(function(q){var v=VEC[Y[q.yon]];x+=v[0]*mm(q.cm);y+=v[1]*mm(q.cm)});
     var o={ad:String(j.ad||'').slice(0,30)||('Oda '+(S.odalar.length+1)),dirs:w.map(function(q){return Y[q.yon]}),len:w.map(function(q){return mm(q.cm)}),px:w.map(function(q){return mm(q.cm)/30}),h:mm(j.tavan)||2600,t:150,th:w.map(function(){return [null,null]}),items:[],not:'Fotoğraftan okundu · ölçüleri kontrol edin'};
     if(w.length<3||Math.abs(x)>10||Math.abs(y)>10)o.acik=true;
-    (j.elemanlar||[]).forEach(function(e){var t=e&&e.tur,n=e&&e.duvar;if(['pencere','kapi','nis','kolon','priz','anahtar'].indexOf(t)<0||!(n>=1&&n<=w.length)||mm(e.soldan)==null)return;
-      var it={t:t,wall:Math.round(n),off:mm(e.soldan)},g=mm(e.genislik),yk=mm(e.yukseklik),k=mm(e.yerden);
-      if(t==='priz'||t==='anahtar')it.kot=k!=null?k:(t==='priz'?400:1100);
-      else{it.gen=g||(t==='kolon'?300:900);if(t==='pencere'){it.alt=k!=null?k:900;it.yuk=yk||1200}if(t==='kapi')it.yuk=yk||2100;if(t==='nis'){it.der=200;it.yuk=yk||1000}if(t==='kolon'){it.der=250;it.kot=0;it.yuk=o.h}}
-      o.items.push(it)});
+    var NOK={priz:400,anahtar:1100,evye:500,kombi:600,led:2000,ahize:1400,gider:500,boru:500};
+    (j.elemanlar||[]).forEach(function(e,sira){var t=e&&e.tur,n=Math.round(e&&e.duvar);if(!TIPLER[t]||t==='kademe'||t==='kdolap'||!(n>=1&&n<=w.length))return;
+      var L=o.len[n-1],off=mm(e.soldan),g=mm(e.genislik),yk=mm(e.yukseklik),k=mm(e.yerden),dr=mm(e.derinlik),H=o.h;if(off==null){if(t!=='kiris')return;off=0}
+      if(t==='mobilya'){var m=MT[e.modul]?e.modul:'alt';if(m==='ser')m='alt';(MT[m].kit?MT[m].kit(H):[Object.assign({off:0},mtD(m,H),g?{gen:g}:{})]).forEach(function(c){var q={t:'mobilya',wall:n,mt:MT[m].kit?'ser':m,off:off+c.off,gen:c.gen,der:c.der,kot:c.kot,yuk:c.yuk};if(c.not)q.not=c.not;if(MT[m].kit)q.gr='f'+sira;o.items.push(q)});return}
+      var it={t:t,wall:n,off:off};
+      if(NOK[t]){it.kot=k!=null?k:NOK[t];if(t==='boru')it.gen=g||50;if((TCESIT[t]||[]).some(function(y){return y[0]&&y[0]===e.cesit}))it.pt=e.cesit}
+      else if(t==='gaz'){it.tav=mm(e.tavandan);if(it.tav==null)it.tav=100;it.kot=k!=null?k:700;it.yat=null}
+      else if(t==='kiris'){it.gen=g||Math.max(10,L-off);it.der=dr||300;it.kot=k!=null?k:H-300;it.yuk=Math.max(10,H-it.kot);it.sag=Math.max(0,L-off-it.gen);it.h0=H}
+      else if(t==='kolon'||t==='dis'){it.gen=g||(t==='kolon'?400:600);it.der=dr||300;it.kot=0;it.yuk=H}
+      else if(t==='pano'){it.gen=g||400;it.kot=k!=null?k:1500;it.yuk=yk||600}
+      else if(t==='radyator'){it.gen=g||1000;it.kot=k!=null?k:150;it.yuk=yk||600}
+      else{it.gen=g||900;if(t==='pencere'){it.alt=k!=null?k:900;it.yuk=yk||1200}if(t==='kapi')it.yuk=yk||2100;if(t==='nis'){it.der=dr||150;it.alt=k!=null?k:900;it.yuk=yk||600}}
+      TIPLER[t].alanlar.forEach(function(f){if(it[f[0]]===undefined)it[f[0]]=null});
+      o.items.push(it);
+      if(t==='kombi'){var kx=Math.max(0,Math.min(Math.max(0,L-400),off-100));[[1200,1100,'Üst bölüm'],[0,600,'Alt bölüm']].forEach(function(q){o.items.push({t:'kdolap',wall:n,off:kx,gen:400,kot:q[0],yuk:q[1],der:350,not:'Kombi dolabı · '+q[2]})})}});
     return o},
   bekleyen:null,
   onay:function(j){var o=GEM.odaYap(j);if(!o){toast('Duvar ölçüleri okunamadı, daha net çekin');return}GEM.bekleyen={o:o,d:DB.a};
@@ -1210,7 +1220,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='10.12 16:40';
+var SURUM='10.12 17:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2049,6 +2059,7 @@ $('perde').addEventListener('click',function(e){if(e.target===this)this.classLis
 /* SESLİ KOMUTLAR · KURAL: uygulamaya eklenen her yeni özelliğin sesli komutu bu listeye (ve SES_YARDIM'a) da eklenir. */
 var SES_YARDIM=[
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
+ ['Hazır modül',['mobilya (önce bunu söyle)','buzdolabı / fırın boy / alt dolap / üst dolap / evye dolabı','soldan 0 / sağdan 50','yanına koy']],
  ['Gemini',['gemini aç / gemini kapat','fotoğraftan oda','açıkken serbest cümle: “ikinci duvara soldan elli, doksanlık kapı koy”']],
  ['Lazer',['lazere bağlan','lazer duraklat','lazer devam et','lazer bağlantısını kes']],
  ['Tavan ve duvar',['dişi bitir / sarkıtı bitir (diş ölçüsü girerken istediğin yerde)','tavanı göster / tavanı gizle (oda ekranında 3D ve çizimde)','duvarı gizle / duvarları göster','geri al / ileri (eleman ölçüleri tek tek)']],
