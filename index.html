@@ -513,13 +513,13 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
   sohbet:function(){return GEM.al('armode_gem_sohbet')==='1'},
   SESLER:[['Sulafat','Sıcak'],['Aoede','Rahat'],['Puck','Neşeli'],['Charon','Bilgili'],['Orus','Tok'],['Achird','Samimi'],['Zephyr','Parlak'],['Autonoe','Aydınlık'],['Leda','Genç'],['Callirrhoe','Yumuşak başlı'],['Despina','Pürüzsüz'],['Algieba','Akıcı'],['Achernar','Yumuşak'],['Vindemiatrix','Nazik'],['Laomedeia','Canlı'],['Sadachbia','Hareketli'],['Fenrir','Coşkulu'],['Umbriel','Sakin'],['Zubenelgenubi','Gündelik'],['Enceladus','Nefesli'],['Algenib','Boğuk'],['Gacrux','Olgun'],['Iapetus','Net'],['Erinome','Duru'],['Kore','Kararlı'],['Alnilam','Sağlam'],['Pulcherrima','Atak'],['Schedar','Dengeli'],['Rasalgethi','Anlatıcı'],['Sadaltager','Bilge']],tumSes:false,sira:0,calan:null,sesHata:'',hazirSes:{},
   secSes:function(){return GEM.al('armode_gem_ses')||'Sulafat'},
-  sesSec:function(v){GEM.yaz('armode_gem_ses',v);GEM.sus();if($('gDurum'))ayarSayfa();GEM.konus('Merhaba, bundan sonra bu sesle konuşacağım.')},
+  sesSec:function(v){GEM.yaz('armode_gem_ses',v);GEM.sus();if($('gDurum'))ayarSayfa();toast('Ses hazırlanıyor…');GEM.konus('Merhaba, bundan sonra bu sesle konuşacağım.',true)},
   sus:function(){GEM.sira++;try{if(GEM.calan){GEM.calan.pause();GEM.calan=null}}catch(x){}GEM.konusuyor=false;GEM.soruyor=false;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(x){}try{var T=window.Capacitor.Plugins.TextToSpeech;if(T)T.stop().catch(function(){})}catch(x){}},
   /* sesle cevap: konuşurken mikrofon dinlemez, kendi sesini komut sanmasın */
   /* Gemini'nin doğal sesi; alınamazsa null döner, telefon sesi okur */
-  dogalSes:async function(m){var k=GEM.al('armode_gem_key');if(!k||navigator.onLine===false)return null;var mods=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'],an=GEM.secSes()+'|'+m;
+  dogalSes:async function(m,uzun){var k=GEM.al('armode_gem_key');if(!k||navigator.onLine===false)return null;var mods=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'],an=GEM.secSes()+'|'+m;
     if(GEM.hazirSes[an])return URL.createObjectURL(GEM.hazirSes[an]);
-    for(var i=0;i<mods.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},i?3500:6000);
+    for(var i=0;i<mods.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},uzun?20000:i?3500:6000);
       try{var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mods[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:[{text:m,speech_metadata:{style:'samimi, sıcak, doğal ve akıcı günlük sohbet tonu; karşısındaki kişiyle rahatça konuşuyor, okur gibi değil'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:GEM.secSes()}}}})});
         if(r.ok){var j=await r.json(),d=j.candidates[0].content.parts[0].inlineData.data,b=atob(d),u=new Uint8Array(b.length);for(var q=0;q<b.length;q++)u[q]=b.charCodeAt(q);
           if(b.slice(0,4)!=='RIFF'){var h=new DataView(new ArrayBuffer(44)),y=function(o,t){for(var n=0;n<t.length;n++)h.setUint8(o+n,t.charCodeAt(n))};y(0,'RIFF');h.setUint32(4,36+u.length,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,24000,true);h.setUint32(28,48000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,u.length,true);u=new Blob([h.buffer,u])}
@@ -529,10 +529,12 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
       finally{clearTimeout(z)}}
     return null},
   /* sesle cevap: konuşurken mikrofon dinlemez, kendi sesini komut sanmasın */
-  konus:async function(m){m=String(m||'').slice(0,300);if(!m)return;toast(m);if(!GEM.sohbet())return;var no=++GEM.sira;GEM.konusuyor=true;
+  konus:async function(m,dene){m=String(m||'').slice(0,300);if(!m)return;toast(m);if(!GEM.sohbet())return;var no=++GEM.sira;GEM.konusuyor=true;
     var sinir=function(){return new Promise(function(r){setTimeout(r,3000+m.length*110)})};
-    try{var C=window.Capacitor,P=(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins)||null,url=await GEM.dogalSes(m),oldu=false;
+    try{var C=window.Capacitor,P=(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins)||null,url=await GEM.dogalSes(m,dene),oldu=false;
       if(no!==GEM.sira)return;
+      /* ses denemesi: alınamazsa telefon sesiyle okuma, hepsi aynı sanılmasın */
+      if(dene){if($('gDurum'))ayarSayfa();if(!url){GEM.konusuyor=false;toast('Bu ses dinletilemedi: '+(GEM.sesHata||'internet yok'));return}}
       try{if(P&&P.Kurulum&&P.Kurulum.sessiz)await P.Kurulum.sessiz({ac:false})}catch(x){}
       if(url){try{var a=GEM.calan=new Audio(url),bitti=new Promise(function(r){a.onended=a.onerror=a.onpause=r});await a.play();oldu=true;await Promise.race([bitti,new Promise(function(r){setTimeout(r,30000)})])}catch(x){GEM.sesHata='ses çalınamadı'}URL.revokeObjectURL(url)}
       if(!oldu&&no===GEM.sira){if(P&&P.TextToSpeech)await Promise.race([P.TextToSpeech.speak({text:m,lang:'tr-TR',rate:1.05}),sinir()]);
@@ -552,7 +554,7 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
     return '<div class="aBas">Gemini yardımcısı <span class="aDurum'+(m!=='kapali'?' on':'')+'">'+AD[m]+'</span></div><div class="aKutu aIc">'
     +'<div style="display:flex;gap:6px">'+[['kapali','Kapalı'],['sessiz','🔇 Sessiz'],['sesli','🔊 Sesli']].map(function(q){return '<button class="btn'+(q[0]===m?' ana':'')+'" data-gmod="'+q[0]+'" style="flex:1;padding-left:2px;padding-right:2px">'+q[1]+'</button>'}).join('')+'</div>'
     +'<small><b>'+AC[m]+'</b></small>'
-    +(m==='sesli'?'<div style="display:flex;flex-wrap:wrap;gap:6px">'+GEM.SESLER.filter(function(q,i){return GEM.tumSes||i<5||q[0]===GEM.secSes()}).map(function(q){return '<button class="sekme'+(q[0]===GEM.secSes()?' on':'')+'" data-gses="'+q[0]+'">'+q[1]+' ses</button>'}).join('')+'<button class="sekme" data-gtum="1">'+(GEM.tumSes?'Az göster':'Tüm sesler (30)')+'</button></div>'+(GEM.sesHata?'<small>Doğal ses alınamadı, telefon sesi okudu: '+kc(GEM.sesHata)+'</small>':''):'')
+    +(m==='sesli'?'<div style="display:flex;flex-wrap:wrap;gap:6px">'+GEM.SESLER.filter(function(q,i){return GEM.tumSes||i<5||q[0]===GEM.secSes()}).map(function(q){return '<button class="sekme'+(q[0]===GEM.secSes()?' on':'')+'" data-gses="'+q[0]+'">'+q[1]+' ses</button>'}).join('')+'<button class="sekme" data-gtum="1">'+(GEM.tumSes?'Az göster':'Tüm sesler (30)')+'</button></div>'+(GEM.sesHata?'<small>Doğal ses alınamadı: '+kc(GEM.sesHata)+'</small>':''):'')
     +(k?'<div style="display:flex;gap:8px;align-items:center"><small id="gDurum" style="flex:1">✓ Anahtar kayıtlı (…'+kc(k.slice(-4))+')</small><button class="btn" id="gSil">Anahtarı sil</button></div>':'<input class="metin mono" id="gKey" type="password" placeholder="Gemini API anahtarı" autocomplete="off"><small id="gDurum">Anahtar kayıtlı değil</small><button class="btn ana" id="gKaydet">Anahtarı kaydet</button>')
     +'<small>İnternet gerekir; cümle ve fotoğraf Google\'a gönderilir. Anahtar yalnız bu telefonda kalır.</small></div>'},
   ayarla:function(v){var i=$('gKey');if(i)GEM.yaz('armode_gem_key',i.value.trim());
@@ -1323,7 +1325,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='10.12 22:00';
+var SURUM='10.12 22:15';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
