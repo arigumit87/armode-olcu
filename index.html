@@ -447,8 +447,8 @@ var MT={alt:{ad:'Alt dolap',d:{gen:800,der:600,kot:0,yuk:860}},ust:{ad:'Üst 2 k
  fboy:{ad:'Fırın boy dolabı',gen:600,d:{gen:600,der:700,kot:0,yuk:1400},kit:function(H,G){G=G||600;return [{off:0,gen:G,kot:0,yuk:440,der:700,not:'Fırın boy · 2 çekmeceli'},{off:0,gen:G,kot:440,yuk:600,der:700,not:'Fırın boy · fırın gözü',cihaz:'firin'},{off:0,gen:G,kot:1040,yuk:360,der:700,not:'Fırın boy · mikrodalga gözü',cihaz:'mikro'},{off:0,gen:G,kot:1400,yuk:Math.max(300,H-100-1400),der:700,not:'Fırın boy · üst tek kapaklı'}]}},
  firin:{ad:'Fırın dolabı',d:{gen:600,der:600,kot:0,yuk:860}},
  evyed:{ad:'Evye dolabı',d:{gen:800,der:600,kot:0,yuk:860}},
- cek2:{ad:'2 çekmeceli modül',d:{gen:600,der:600,kot:0,yuk:860}},
- cek3:{ad:'3 çekmeceli modül',d:{gen:600,der:600,kot:0,yuk:860}},
+ cek2:{ad:'2 çekmeceli modül',d:{gen:800,der:600,kot:0,yuk:860}},
+ cek3:{ad:'3 çekmeceli modül',d:{gen:800,der:600,kot:0,yuk:860}},
  tek:{ad:'Tek kapaklı modül',d:{gen:450,der:600,kot:0,yuk:860}},
  ustt:{ad:'Üst tek kapaklı',d:{gen:450,der:350,kot:1480,yuk:720},f:function(H){return {yuk:Math.max(300,H-100-1480)}}},
  kap2:{ad:'2 kapaklı modül',d:{gen:800,der:600,kot:0,yuk:860}},
@@ -532,7 +532,7 @@ function mobTemel(it,H){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800,Z=it.kot|
   if(!cek&&!kap)return null;
   r(0,Z,G,T,'#ffffff');
   var baza=Z>0?0:{alt:120,kap2:120,tek:120,evyed:120,cek2:120,cek3:120,boy:100,elb:100,ves:100}[mt]||0,A=Z+baza;if(baza)yatay(A);
-  if(cek){var h=(T-A)/cek;for(var j=1;j<=cek;j++){if(j<cek)yatay(A+h*j);var z=A+h*j-Math.min(80,h*.3);r(G*.35,z-7,G*.65,z+7)}return L}
+  if(cek){var h=T-A,SN=cek===3?[0,.5,.75,1]:[0,.5,1];/* 3 çekmece: altta yarım boy tek, üstteki yarım ortadan ikiye */for(var j=1;j<SN.length;j++){var za=A+h*SN[j-1],zu=A+h*SN[j];if(j<SN.length-1)yatay(zu);var z=zu-Math.min(80,(zu-za)*.3);r(G*.35,z-7,G*.65,z+7)}return L}
   var w=G/kap,boy=Math.min(180,(T-A)*.3),ust=Z>=1000,orta=T-A>1400;
   for(var i=0;i<kap;i++){if(i)dikey(w*i,A,T);var sag=kap===1||i%2===0,u=sag?w*(i+1)-45:w*i+45,z0=orta?Math.max(A,1000-boy/2):ust?A+45:T-45-boy;r(u-7,z0,u+7,z0+boy)}
   return L}
@@ -1501,7 +1501,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.12 04:30';
+var SURUM='11.12 04:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
