@@ -495,7 +495,7 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
   acik:function(){return GEM.al('armode_gem_acik')==='1'},
   hazir:function(){return GEM.acik()&&!!GEM.al('armode_gem_key')},
   ayar:function(kc){var a=GEM.acik();return '<div class="aBas">Gemini yardımcısı <span class="aDurum'+(a?' on':'')+'">'+(a?'Açık':'Kapalı')+'</span></div><div class="aKutu aIc"><small>Serbest cümleyle sesli komut ve defter fotoğrafından oda taslağı. İnternet gerekir; cümle ve fotoğraf Google\'a gönderilir. Anahtar yalnız bu telefonda kalır.</small>'
-    +'<input class="metin mono" id="gKey" type="password" placeholder="Gemini API anahtarı" autocomplete="off" value="'+kc(GEM.al('armode_gem_key'))+'"><small id="gDurum">'+(GEM.al('armode_gem_key')?'✓ Anahtar kayıtlı':'Anahtar kayıtlı değil')+'</small><div style="display:flex;gap:8px"><button class="btn ana" id="gKaydet" style="flex:1">Anahtarı kaydet</button><button class="btn" id="gSil" style="flex:1">Anahtarı sil</button></div><button class="btn'+(a?'':' ana')+'" id="gDegis">'+(a?'Gemini\'yi kapat':'Gemini\'yi aç')+'</button>'+'<button class="btn" id="gSohbet">Sesli sohbet: '+(a&&GEM.sohbet()?'Açık':'Kapalı')+'</button>'+'</div>'},
+    +(GEM.al('armode_gem_key')?'<small id="gDurum">✓ Anahtar kayıtlı (sonu …'+kc(GEM.al('armode_gem_key').slice(-4))+')</small><button class="btn" id="gSil">Anahtarı sil</button>':'<input class="metin mono" id="gKey" type="password" placeholder="Gemini API anahtarı" autocomplete="off"><small id="gDurum">Anahtar kayıtlı değil</small><button class="btn ana" id="gKaydet">Anahtarı kaydet</button>')+'<button class="btn'+(a?'':' ana')+'" id="gDegis">'+(a?'Gemini\'yi kapat':'Gemini\'yi aç')+'</button>'+'<button class="btn" id="gSohbet">Sesli sohbet: '+(a&&GEM.sohbet()?'Açık':'Kapalı')+'</button>'+'</div>'},
   ayarla:function(v){var i=$('gKey');if(i)GEM.yaz('armode_gem_key',i.value.trim());
     if(v&&!GEM.al('armode_gem_key')){ayarSayfa();toast('Önce Ayarlar’a Gemini anahtarını yazın');return}
     GEM.yaz('armode_gem_acik',v?'1':'');if(!v){GEM.sus();GEM.gecmis=[]}if($('gKey'))ayarSayfa();render();toast('Gemini '+(v?'açıldı':'kapatıldı'))},
@@ -507,14 +507,19 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
       if(i===0&&GEM.soruyor&&!GEM.calisiyor&&GEM.hazir()&&GEM.sohbet()&&!/^(komutlar|kapat|vazgeç|mikrofonu? kapat)$/.test(s)){GEM.cumle(alts[0]);return alts[0]}
       if(/^(fotoğraftan|defterden) oda( oluştur| ekle| çiz)?$/.test(s)){if(!GEM.hazir()){toast('Önce Gemini’yi açın');return alts[i]}GEM.fotoSayfa();return alts[i]}}
     return null},
-  sor:async function(parts){var k=GEM.al('armode_gem_key'),modeller=['gemini-3.1-flash-lite','gemini-2.5-flash'],hata='bağlantı yok';
-    for(var i=0;i<modeller.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},45000);
-      try{var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modeller[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:0,maxOutputTokens:8192,responseMimeType:'application/json'}})});
-        if(r.ok){var j=await r.json(),t=j.candidates[0].content.parts.map(function(p){return p.text||''}).join('');return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim())}
-        hata=r.status===429?'ücretsiz kullanım sınırı doldu':(r.status===400||r.status===401||r.status===403)?'anahtar geçersiz':'hata '+r.status}
-      catch(x){hata=navigator.onLine===false?'internet yok':'cevap alınamadı'}
+  sor:async function(parts){var k=GEM.al('armode_gem_key'),kok='https://generativelanguage.googleapis.com/v1beta/',modeller=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash'],hata='',bakildi=false;
+    var iyi=GEM.al('armode_gem_model');if(iyi)modeller=[iyi].concat(modeller.filter(function(m){return m!==iyi}));
+    for(var i=0;i<modeller.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},45000),h='';
+      try{var r=await fetch(kok+'models/'+modeller[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{maxOutputTokens:8192,responseMimeType:'application/json'}})});
+        if(r.ok){var j=await r.json(),t=j.candidates[0].content.parts.map(function(p){return p.thought?'':p.text||''}).join('');var c=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());GEM.yaz('armode_gem_model',modeller[i]);return c}
+        var m='';try{m=((await r.json()).error||{}).message||''}catch(x){}
+        h=r.status===429?'ücretsiz kullanım sınırı doldu':(r.status===401||r.status===403||/api.?key/i.test(m))?'anahtar geçersiz':'hata '+r.status+(m?' · '+m.slice(0,120):'');
+        if(r.status===404&&!bakildi&&i===modeller.length-1){bakildi=true;try{var l=await (await fetch(kok+'models?pageSize=200',{headers:{'x-goog-api-key':k}})).json();
+          (l.models||[]).filter(function(q){return /flash/.test(q.name)&&!/tts|image|live|audio|embed/.test(q.name)&&(q.supportedGenerationMethods||[]).indexOf('generateContent')>=0}).map(function(q){return q.name.replace('models/','')}).reverse().slice(0,3).forEach(function(n){if(modeller.indexOf(n)<0)modeller.push(n)})}catch(x){}}
+        if(!hata||r.status!==404)hata=h}
+      catch(x){if(!hata)hata=navigator.onLine===false?'internet yok':'cevap alınamadı'}
       finally{clearTimeout(z)}}
-    throw new Error(hata)},
+    throw new Error(hata||'bağlantı yok')},
   cumle:async function(c){if(GEM.mesgul)return;GEM.mesgul=true;GEM.soruyor=false;toast('Gemini düşünüyor…');
     try{var dugme=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.getClientRects().length}).map(function(b){return (b.textContent||b.getAttribute('aria-label')||'').trim()}).filter(function(x){return x&&x.length<30}).slice(0,70);
       var j=await GEM.sor([{text:'Sen Türkçe bir mobilyacı ölçü uygulamasının sesli asistanısın; ustayla sahada konuşuyorsun. Yalnız JSON döndür: {"komutlar":["..."],"cevap":"","soru":false}. komutlar: sırayla çalıştırılacak kısa uygulama komutları (yoksa boş). cevap: sesle okunacak en çok iki kısa Türkçe cümle. Bir eleman için gereken ölçü eksikse önce verilebilen komutları ver, sonra eksik olanı tek soru olarak sor ve soru=true yap. Odayla ilgili sorulara ekran durumundan cevap ver (durumdaki ölçüler mm, söylerken cm). Ölçüler cm ve rakamla; söylenmeyen ölçü uydurma. Silme komutunu yalnız kullanıcı açıkça silmeyi isterse ver. Mobilya modülü için önce "mobilya", sonra modül adı, sonra "soldan 0" ya da "yanına koy". Eleman için önce "duvar N pencere" gibi, sonra "soldan 50", "genişlik 90", "yükseklik 120".\nKomut listesi: '+JSON.stringify(SES_YARDIM)+'\nEkrandaki düğmeler: '+JSON.stringify(dugme)+'\nEkran durumu: '+JSON.stringify(GEM.durum())+'\nÖnceki konuşma: '+JSON.stringify(GEM.gecmis)+'\nKullanıcı: '+c}]);
@@ -565,8 +570,8 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
       +o.items.map(function(it){return '<div>Duvar '+it.wall+' · '+mobAd(it)+' · soldan '+cm(it.off)+(it.gen?' · en '+cm(it.gen):'')+'</div>'}).join('')+'</div><button class="btn ana" id="gTamam">Tamam</button><button class="btn" id="dBitti">Vazgeç</button>';$('perde').classList.add('ac')},
   ekle:function(){var b=GEM.bekleyen;GEM.bekleyen=null;$('perde').classList.remove('ac');if(!b||b.d!==DB.a)return;S.odalar.push(b.o);S.ri=S.odalar.length-1;S.sel=null;S.cw=1;S.gorunum='plan';render();try{kaydet()}catch(x){}toast('Oda eklendi · ölçüleri kontrol edin')}};
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#gKaydet,#gSil,#gDegis,#gSohbet,[data-gfb],#gTamam');if(!t)return;
-  if(t.id==='gKaydet'){var gk=$('gKey').value.trim();if(!gk){toast('Önce anahtarı yazın');return}GEM.yaz('armode_gem_key',gk);ayarSayfa();toast('Anahtar kaydedildi')}else if(t.id==='gSil'){$('gKey').value='';GEM.ayarla(false);ayarSayfa();toast('Anahtar silindi')}else if(t.id==='gDegis')GEM.ayarla(!GEM.acik());else if(t.id==='gSohbet'){var gv=!(GEM.acik()&&GEM.sohbet());GEM.yaz('armode_gem_sohbet',gv?'1':'0');if(!gv){GEM.sus();GEM.gecmis=[]}else if(!GEM.acik())GEM.ayarla(true);ayarSayfa()}else if(t.dataset.gfb)GEM.fotoSayfa();else GEM.ekle()});
-document.addEventListener('change',function(e){var t=e.target;if(t.id==='gKey'){GEM.yaz('armode_gem_key',t.value.trim());return}if(t.dataset&&t.dataset.gfoto&&t.files&&t.files[0])GEM.foto(t.files[0])});
+  if(t.id==='gKaydet'){var gk=$('gKey').value.trim();if(!gk){toast('Önce anahtarı yazın');return}GEM.yaz('armode_gem_key',gk);ayarSayfa();toast('Anahtar kaydedildi')}else if(t.id==='gSil'){if(t.dataset.emin!=='1'){t.dataset.emin='1';t.textContent='Silmek için tekrar dokun';setTimeout(function(){if(t.isConnected){t.dataset.emin='';t.textContent='Anahtarı sil'}},4000);return}GEM.yaz('armode_gem_key','');GEM.ayarla(false);ayarSayfa();toast('Anahtar silindi')}else if(t.id==='gDegis')GEM.ayarla(!GEM.acik());else if(t.id==='gSohbet'){var gv=!(GEM.acik()&&GEM.sohbet());GEM.yaz('armode_gem_sohbet',gv?'1':'0');if(!gv){GEM.sus();GEM.gecmis=[]}else if(!GEM.acik())GEM.ayarla(true);ayarSayfa()}else if(t.dataset.gfb)GEM.fotoSayfa();else GEM.ekle()});
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='gKey'){if(t.value.trim())GEM.yaz('armode_gem_key',t.value.trim());return}if(t.dataset&&t.dataset.gfoto&&t.files&&t.files[0])GEM.foto(t.files[0])});
 function cm(v){if(v==null)return null;var x=Math.round(v)/10;return (x%1===0?x.toFixed(0):x.toFixed(1)).replace('.',',')}
 function oda(){return S.odalar[S.ri]}
 var OKT={E:'→',S:'↓',W:'←',N:'↑'},VEC={E:[1,0],S:[0,1],W:[-1,0],N:[0,-1]};
@@ -1258,7 +1263,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='10.12 18:45';
+var SURUM='10.12 19:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
