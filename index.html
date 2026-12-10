@@ -448,9 +448,9 @@ var MT={alt:{ad:'Alt dolap',d:{gen:800,der:600,kot:0,yuk:860}},ust:{ad:'Üst dol
  cek2:{ad:'2 çekmeceli modül',d:{gen:600,der:600,kot:0,yuk:860}},
  kap2:{ad:'2 kapaklı modül',d:{gen:800,der:600,kot:0,yuk:860}},
  cam:{ad:'Çamaşır makinesi dolabı',d:{gen:650,der:600,kot:0,yuk:880}},
- lav:{ad:'Lavabo dolabı',d:{gen:720,der:500,kot:350,yuk:460}},
- ayna:{ad:'Aynalı dolap',d:{gen:800,der:130,kot:1000,yuk:800}},
- havlu:{ad:'Havluluk modülü',d:{gen:650,der:360,kot:900,yuk:1250}},
+ lav:{ad:'Lavabo dolabı',d:{gen:720,der:500,kot:200,yuk:460}},
+ ayna:{ad:'Aynalı dolap',d:{gen:800,der:130,kot:1150,yuk:800}},
+ havlu:{ad:'Havluluk modülü',d:{gen:650,der:360,kot:880,yuk:1250}},
  kose:{ad:'Köşe dolap',d:{gen:1100,der:600,kot:0,yuk:860}},
  asp:{ad:'Aspiratör modülü',d:{gen:600,der:350,kot:1480,yuk:720},f:function(H){return {yuk:Math.max(300,H-100-1480)}}},
  tv:{ad:'TV ünitesi',d:{gen:2400,der:400,kot:200,yuk:320}},
@@ -1098,6 +1098,8 @@ function yuruyus(ei,cizBasla){
   function mobBosluk(D,L,x,q){var min=q.tek&&!q.sabit?150:q.gen;for(var k=0;k<40&&x<L-1;k++){var h=D.filter(function(g){return g.a<=x+1&&g.b>x+1})[0];if(h){x=h.b;continue}var s=L,so=null;D.forEach(function(g){if(g.a>=x-1&&g.a<s){s=g.a;so=g}});if(s-x>=min-1)return {u:x,en:Math.min(q.gen,s-x)};if(!so)break;x=Math.max(so.b,x+1)}return null}
   function mobArg(){var v=String($('yuIn').value).trim()===''?null:yazilan();return M.adim==='yer'?{v:v,g:M.gen||null}:{v:null,g:v>0?v:null}}
   function mobYeri(k,w,v,sag,G){if(G&&G<100)return {hata:'Genişlik en az 10 cm'};var H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,q=mobParca(k,H,G),L=duvL(w),D=mobDolu(w,q,sag,L),r;
+    /* havluluk, çamaşır makinesi dolabının üstüne oturur (önce bu duvardaki) */
+    if(k==='havlu'&&v==null){var cl=IT.filter(function(i){return i.t==='mobilya'&&i.mt==='cam'}).sort(function(a,b){return (b.wall===w)-(a.wall===w)});for(var ci=0;ci<cl.length;ci++){var c=cl[ci],en0=G||c.gen,L0=duvL(c.wall),o=c.off||0;if(o+en0>L0+1)o=L0-en0;if(o<0)continue;if(IT.some(function(i){return i.t==='mobilya'&&i!==c&&i.wall===c.wall&&(i.off||0)<o+en0-1&&(i.off||0)+i.gen>o+1&&(i.kot||0)<q.z1&&(i.kot||0)+i.yuk>q.z0}))continue;return {wall:c.wall,off:o,en:en0,q:q}}}
     if(v!=null){var es_=q.tek&&!q.sabit,en=es_?Math.min(q.gen,L-v):q.gen;if(en<(es_?150:q.gen)||v+en>L+1)return {hata:'Bu mesafeden sonra yer yetmiyor'};if(D.some(function(g){return g.a<v+en-1&&g.b>v+1}))return {hata:'Orada başka modül var'};r={u:v,en:en}}
     else{var son=null;D.forEach(function(g){if(!son||g.n>son.n)son=g});r=mobBosluk(D,L,son?son.b:0,q)||mobBosluk(D,L,0,q);
       if(son&&(!r||r.u<son.b-1)){var nw=mobKomsu(w,!sag);if(nw){var L2=duvL(nw),r2=mobBosluk(mobDolu(nw,q,sag,L2),L2,son.b>=L-son.d/2?son.d:0,q);if(r2){w=nw;L=L2;r=r2}}}
@@ -1398,7 +1400,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.12 01:10';
+var SURUM='11.12 01:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
