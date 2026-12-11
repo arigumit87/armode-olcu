@@ -1767,7 +1767,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.13 05:10';
+var SURUM='11.13 05:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2345,7 +2345,7 @@ function cizim3d(o){
   function TY(v){return pT+(v-mny)*sc+((Hh-pT-pB)-(mxy-mny)*sc)/2}
   /* silikleşen duvardaki her şey (kapı, pencere, kolon, kiriş, tesisat) duvarla birlikte silikleşir; seçili eleman görünür kalır */
   var SD={};F.forEach(function(f){if(f.ii==null&&f.fl==null&&(f.wi||f.aw)&&(onde(f)||yakin(f)))SD[f.wi?f.wi:nw+f.aw]=1});
-  function silik(f){if(f.zemin)return false;if(f.ii!=null){var it=o.items[f.ii];return !!it&&!secGrup(o,f.ii)&&!!SD[it.wall]}if(f.fl!=null)return !!SD[f.fl];if(DKATI&&f.ii==null&&f.fl==null&&(f.wi||f.aw)){if(D3F){if(f.wi&&f.wi!==fw)return true}else{var kk_=f.wi!=null?f.wi-1:nw+f.aw-1,ww_=DW[kk_];if(ww_&&Math.abs(pr([ww_.nx,-ww_.ny,0]).d-pr([0,0,0]).d)<.3)return true}}return onde(f)||yakin(f)}
+  function silik(f){if(f.zemin)return false;if(f.ii!=null){var it=o.items[f.ii];return !!it&&!secGrup(o,f.ii)&&!!SD[it.wall]}if(f.fl!=null)return !!SD[f.fl];return onde(f)||yakin(f)}
   var g='';
   F.forEach(function(f){if(DKATI&&silik(f))return;var wl_=DKATI&&f.ii==null&&f.fl==null&&(f.wi||f.aw||f.tv||f.ns)&&!f.zemin&&f.c!=='none';g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="'+(wl_?(RNDM?(f.tv||f.ns&&f.tw==null?'#f3f4f6':'#e3e6ea'):'#d9dcda'):f.c)+'" fill-opacity="'+(wl_?1:((RNDM||DKATI)&&f.ii!=null&&f.op>=.3&&f.c!=='none'&&o.items[f.ii]&&o.items[f.ii].t==='mobilya'?1:f.op))+'" '+(f.ns?'stroke="none" shape-rendering="crispEdges"':f.sk?'stroke="'+f.sk+'" stroke-opacity="'+(f.so||.9)+'" stroke-width="1"':'stroke="var(--yazi)" stroke-opacity=".35" stroke-width=".6"')+' stroke-linejoin="round"'+(f.ii!=null?' data-ii="'+f.ii+'"':f.wi!=null?' data-wi="'+f.wi+'"':f.tw?' data-wi="'+f.tw+'"':f.tv?' data-tv="1"':f.aw?' data-aw="'+f.aw+'"':'')+(onde(f)?' data-on="1"':'')+(silik(f)?' data-silik="1"':'')+'/>'+rnSh(f)});
   F.forEach(function(f){if(f.ii!=null&&!(DKATI&&silik(f)))g+='<polygon points="'+f.q.map(function(q){return TX(q.x).toFixed(1)+','+TY(q.y).toFixed(1)}).join(' ')+'" fill="transparent" stroke="transparent" stroke-width="6" stroke-linejoin="round" data-ii="'+f.ii+'"'+(silik(f)?' data-silik="1"':'')+'/>'});
