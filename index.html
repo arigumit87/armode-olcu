@@ -176,7 +176,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 #yuESil{flex:0 0 auto!important;padding:0 10px!important;display:flex;align-items:center}
 #yuOl{margin-left:auto}
 .yz3t{padding-left:12px;padding-right:12px}.yz3t .btn.ic,.yz3t .btn{margin-top:18px}
-.yz3t .btn.ana{background:var(--grad,var(--lazer));color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.yz3t{flex-wrap:wrap;gap:0 9px;padding-right:66px}.yz3t .btn.ic,.yz3t .btn{margin-top:10px}.yz3t .btn.ana{background:var(--grad,var(--lazer));color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .yzseg{display:flex;border:1px solid var(--cizgi);border-radius:10px;overflow:hidden}
 .yzseg button{padding:7px 14px;border:0;background:var(--kart);color:var(--yazi);font:600 14px var(--font-baslik)}
 .yzseg button.on{background:var(--lazer);color:#fff}
@@ -1767,7 +1767,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.13 05:30';
+var SURUM='11.13 05:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
