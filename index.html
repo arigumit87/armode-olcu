@@ -1437,7 +1437,7 @@ function yuruyus(ei,cizBasla){
     if(v!=null){u=v;k=yan(u)}
     else if(!dip&&son){k=son;u=son.b;if(u+en>L+1||A.some(function(g){return g.z0<son.z1&&g.z1>son.z0&&g.a<u+en-1&&g.b>u+1}))u=son.a-en}
     else{u=0;mobKose(w,0,H,600).forEach(function(g){var a=sag?L-g.b:g.a,b=sag?L-g.a:g.b;if(a<=1)u=Math.max(u,b)});k=yan(u)}
-    var q={gen:en,der:k?k.d:600,z0:k?k.z0:0,z1:k?(k.z0>0&&k.z1>=H-160?H:k.z1):Math.max(300,H-100),tek:1,sabit:true};
+    var q={gen:en,der:k?k.d:600,z0:k?k.z0:0,z1:k?(k.z1>=H-160?H:k.z1):Math.max(300,H-100),tek:1,sabit:true};
     if(u<-1||u+en>L+1)return {hata:'Kalınlaştırma için yer yok'};
     if(mobDolu(w,q,sag,L).some(function(g){return g.a<u+en-1&&g.b>u+1}))return {hata:dip?'Duvar dibi dolu':'Orada başka modül var'};
     return {wall:w,off:sag?L-u-en:u,en:en,q:q}}
@@ -1757,7 +1757,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.13 00:50';
+var SURUM='11.13 01:05';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
