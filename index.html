@@ -1773,7 +1773,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='12.12 00:45';
+var SURUM='12.12 01:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2336,6 +2336,8 @@ function cizim3d(o){
   F.forEach(function(f){if(!f.tz)return;var mx=-1e18;F.forEach(function(g){if(!g.tz&&g.fl===f.fl&&g.d>mx)mx=g.d});if(mx>-1e18)f.d=mx+10});F.forEach(function(f){if(!f.bz)return;var mn=1e18;F.forEach(function(g){if(!g.bz&&g.fl===f.fl&&g.d<mn&&g.d<1e7&&g.ii!=null)mn=g.d});if(mn<1e18)f.d=mn-10});
   /* cihaz gövde yüzleri (yan/üst) kendi ön yüzlerinin arkasında çizilir: döndürünce ön yüzü örtmesin */
   (function(){var MX={};F.forEach(function(f){if(!f.gv&&f.ii!=null)MX[f.ii]=Math.max(MX[f.ii]==null?-1e18:MX[f.ii],f.d)});F.forEach(function(f){if(f.gv&&MX[f.ii]!=null)f.d=Math.max(f.d,MX[f.ii]+.5)})})();
+  /* kalınlaştırma yan modülle aynı düzlemde: komşu yüzler üstüne çizilmesin */
+  F.forEach(function(f){var k_=f.ii!=null?o.items[f.ii]:null;if(k_&&k_.t==='mobilya'&&k_.mt==='kal'&&!f.gv)f.d-=2});
   var GD={};F.forEach(function(f){if(!f.grp)return;var m=GD[f.grp];if(!m)GD[f.grp]=[f.d,0];else f.d=m[0]-(++m[1])*1e-3});
   /* yaklaşınca silikleşecek duvarlar: odanın ortasından kameraya yakın duran her duvar (ara duvar, bölme, girinti dahil) */
   var CD=0,CN=0,WM={};F.forEach(function(f){if(f.ii!=null||f.fl!=null||!(f.wi||f.aw))return;var k=f.wi?'w'+f.wi:'a'+f.aw,m=WM[k]||(WM[k]=[0,0]);m[0]+=f.d;m[1]++;CD+=f.d;CN++});CD=CN?CD/CN:0;
