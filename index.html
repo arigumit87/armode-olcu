@@ -1773,7 +1773,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.13 06:40';
+var SURUM='11.13 06:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2342,7 +2342,9 @@ function cizim3d(o){
   var WD={};F.forEach(function(f){if(f.wi&&f.fl==null)WD[f.wi]=WD[f.wi]==null?f.d:Math.min(WD[f.wi],f.d)});F.forEach(function(f){if(f.fl&&WD[f.fl]!=null&&f.d>WD[f.fl]-1)f.d=WD[f.fl]-1+f.d*1e-6});
   if(o.ed)D3WP=DW.slice(0,nw).map(function(w,k){var q=pr(pt((w.a.x+w.b.x)/2,(w.a.y+w.b.y)/2,H0/2));return {k:k+1,x:q.x,y:q.y}});
   F.forEach(function(f){if(f.zemin)f.d=1e9+f.zemin}); /* zemin her şeyin altında */
-  if(DKATI)F.forEach(function(f){if(f.ii==null&&f.fl==null&&(f.wi||f.aw)&&!f.ns&&!f.zemin)f.d=1e8});
+  if(DKATI){var WS_={};function wk_(f){return f.wi!=null?'w'+f.wi:'a'+f.aw}function wsn_(f){var k=f.wi!=null?f.wi-1:nw+f.aw-1,w=DW[k];if(!w||!f.p||f.p.length<3)return null;var a=f.p[0],b=f.p[1],c=f.p[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,L=Math.hypot(nx,ny,nz)||1,cs=Math.abs((nx*w.nx+ny*-w.ny)/L);if(cs<.9)return null;var m=[0,0,0];f.p.forEach(function(q){m[0]+=q[0];m[1]+=q[1]});return (m[0]*w.nx+m[1]*-w.ny)/f.p.length}
+    F.forEach(function(f){if(f.ii==null&&f.fl==null&&(f.wi||f.aw)&&!f.ns&&!f.zemin){f.d=1e8;var sv=wsn_(f);f._s=sv;if(sv!=null){var k=wk_(f);if(WS_[k]==null||sv>WS_[k])WS_[k]=sv}}});
+    F.forEach(function(f){if(f._s!=null&&Math.abs(f._s-WS_[wk_(f)])<1)f.d=1e8-1})}
   F.sort(function(a,b){return b.d-a.d});
   var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
   all.forEach(function(q){mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y)});
