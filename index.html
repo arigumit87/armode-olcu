@@ -1728,7 +1728,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='11.12 22:15';
+var SURUM='11.12 22:35';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3292,7 +3292,12 @@ function rapor(foto,sec){
     var hm_=S.mgiz===false&&o0.items.some(function(i){return i.t==='mobilya'});
     h+='<div class="cizler">'+(hm_?'<div class="pl pl2 pl2a"><div>Üst görünüş · mobilyasız</div>'+plan(o,320,PH_)+'</div><div class="pl pl2"><div>Üst görünüş · mobilyalı</div>'+plan(Object.assign({},o0,{molc:1}),320,PH_)+'</div>':'<div class="pl">'+plan(o,320,PH_)+'</div>');
     var duv=[];for(var w_=1;w_<=tumDuvar(o);w_++)duv.push(w_);
-    (wl||duv).forEach(function(w){S.cw=+w;h+='<div><div>Duvar '+w+' cephesi</div>'+cephe(o,1)+'</div>'});
+    (wl||duv).forEach(function(w){S.cw=+w;var mv_=o0.items.filter(function(q){return q.t==='mobilya'&&q.wall===+w});
+      if(!mv_.length){h+='<div><div>Duvar '+w+' cephesi</div>'+cephe(o,1)+'</div>';return}
+      var c1=cephe(o,1),c2=cephe(Object.assign({},o,{items:o.items.concat(mv_)}),1),pv=function(c){var m=/^<svg[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>([\s\S]*)<\/svg>$/.exec(c);return m?{w:+m[1],h:+m[2],i:m[3]}:null},p1=pv(c1),p2=pv(c2);
+      if(!p1||!p2){h+='<div><div>Duvar '+w+' cephesi</div>'+c1+'</div>';return}
+      var hh=Math.max(p1.h,p2.h)+16,tx='font:600 11px sans-serif;fill:#111';
+      h+='<div class="pl"><div>Duvar '+w+' · solda mobilyasız, sağda mobilyalı</div><svg class="cizim" viewBox="0 0 '+(p1.w+p2.w+20)+' '+hh+'" role="img"><text x="4" y="11" style="'+tx+'">Normal</text><svg x="0" y="14" width="'+p1.w+'" height="'+p1.h+'" viewBox="0 0 '+p1.w+' '+p1.h+'">'+p1.i+'</svg><text x="'+(p1.w+24)+'" y="11" style="'+tx+'">Mobilyalı</text><svg x="'+(p1.w+20)+'" y="14" width="'+p2.w+'" height="'+p2.h+'" viewBox="0 0 '+p2.w+' '+p2.h+'">'+p2.i+'</svg></svg></div>'});
     if(o.items.some(tavanOge)&&!wl)h+=tavanCizim(o,1);
     h+='</div>'+kodAciklama(o,gec);
     var tvGom_=o.items.some(tavanOge)&&!wl;o.items.forEach(function(it){if(gec(it.wall)&&!(tvGom_&&tavanOge(it))){var kn_=it.t==='kiris'?(it.sarkit?'Sarkıt ':'Kiriş ')+(o.items.filter(function(q){return q.t==='kiris'}).indexOf(it)+1):mobAd(it),al_=TIPLER[it.t].alanlar.map(function(a){return alanYazi(o,it,a)}),ds_=(it.t==='kolon'&&(it.dis||[]).some(function(q){return q.k})?(function(){var ke=kolonEf(it),pp=KPROF(ke,ke.der||80),ph=['Basamaklar (duvardan derinlik):'];pp.forEach(function(q,i){ph.push((i+1)+'. parça · genişlik '+cm(q.u1-q.u0)+' · derinlik '+cm(q.d))});ph.push('Toplam genişlik '+cm(ke.gen||0)+' · en derin '+cm(Math.max.apply(null,pp.map(function(q){return q.d}))));return ph})():(it.t==='kolon'||it.t==='kiris')?(it.dis||[]).map(function(q,i){return (i+1)+'. '+(it.t==='kiris'?'diş':'basamak')+(it.t==='kolon'?' ('+(q.yon==='sag'?'sağdan':'soldan')+' genişlik '+cm(q.a||0)+', öne +'+cm(q.g||0)+')':(dyOf(it,q)==='as'?' aşağı ':' yukarı ')+cm(q.a||0)+', öne +'+cm(q.g||0)+(q.yon==='sol'?' (duvara doğru)':' (odaya doğru)'))}):[]),ex_=(it.t==='kapi'?['menteşe '+(it.mnt==='sag'?'sağ':'sol')+', '+(it.dsr?'dışarı':'içeri')+' açılır']:[]),ln_=(it.t==='kiris'||it.t==='kolon')?al_.concat(ds_):[al_.join(', ')].concat(ex_);if(it.not)ln_.push('Not: '+it.not);h+='<div class="kt"><div>'+kn_+' · duvar '+it.wall+'</div>'+(it.t==='kolon'&&(it.dis||[]).length?kolonKesit(it,o.items.filter(function(q){return q.t==='kolon'}).indexOf(it)+1):'')+ln_.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>'}});
