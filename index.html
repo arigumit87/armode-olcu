@@ -1815,7 +1815,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='12.12 19:50';
+var SURUM='12.12 20:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3449,8 +3449,8 @@ async function renderAl(){var sv=document.getElementById('svg3d');if(!sv){toast(
   if(inApp&&typeof MV==='object'&&rc.width){var vx=a[0]+8,vw=a[2]-16,vy=a[1],vh=a[3],yh=vw*rc.height/rc.width;if(yh>vh){vy-=(yh-vh)/2;vh=yh}var z=MV.z||1;vb=[MV.x+vx,MV.y+vy,vw/z,vh/z]}
   else if(v0)vb=v0.split(/[ ,]+/).map(Number);else vb=a.slice();
   var e=document.getElementById('rndEkran');if(e)e.remove();e=document.createElement('div');e.id='rndEkran';e.style.cssText='position:fixed;inset:0;z-index:8900;background:#555;display:flex;flex-direction:column';
-  e.innerHTML='<div style="display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart);color:var(--yazi)"><button class="btn kucuk" id="rnX">✕</button><b style="flex:1">3B Render</b><button class="btn kucuk" id="rnH">Sığdır</button><button class="btn kucuk" id="rnJ">JPG</button><button class="btn kucuk" id="rnP">PDF</button><button class="btn kucuk" id="rnS">Paylaş</button></div><div id="rnB" style="flex:1;position:relative;background:#fff;touch-action:none;overflow:hidden"></div><div style="padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--kart);color:var(--soluk);font-size:12px;text-align:center">Parmakla kaydır, iki parmakla yakınlaştır. Kaydedilen görüntü ekrandaki çerçevedir.</div>';
-  document.body.appendChild(e);var B=document.getElementById('rnB');n0.removeAttribute('class');n0.removeAttribute('id');n0.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;touch-action:none';B.appendChild(n0);
+  e.innerHTML='<div style="display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart);color:var(--yazi)"><button class="btn kucuk" id="rnX">✕</button><b style="flex:1">3B Render</b><button class="btn kucuk" id="rnH">Sığdır</button><button class="btn kucuk" id="rnJ">JPG</button><button class="btn kucuk" id="rnP">PDF</button><button class="btn kucuk" id="rnS">Paylaş</button></div><div id="rnW" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden"><div id="rnB" style="position:relative;background:#fff;touch-action:none;overflow:hidden"></div></div><div style="padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--kart);color:var(--soluk);font-size:12px;text-align:center">Parmakla kaydır, iki parmakla yakınlaştır. Kaydedilen görüntü ekrandaki çerçevedir.</div>';
+  document.body.appendChild(e);var B=document.getElementById('rnB'),Wp=document.getElementById('rnW').getBoundingClientRect(),bw_=Wp.width,bh_=bw_*(rc.height||Wp.height)/(rc.width||Wp.width);if(bh_>Wp.height){bh_=Wp.height;bw_=bh_*(rc.width||Wp.width)/(rc.height||Wp.height)}B.style.width=bw_+'px';B.style.height=bh_+'px';n0.removeAttribute('class');n0.removeAttribute('id');n0.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;touch-action:none';B.appendChild(n0);
   var cr=B.getBoundingClientRect(),ra=cr.height/cr.width;
   function sigdir(v){var r=v[3]/v[2];if(r<ra){var nh=v[2]*ra;v[1]-=(nh-v[3])/2;v[3]=nh}else{var nw=v[3]/ra;v[0]-=(nw-v[2])/2;v[2]=nw}return v}
   vb=sigdir(vb.slice());var ev=vb.slice();function uy(){n0.setAttribute('viewBox',vb.map(function(q){return +q.toFixed(2)}).join(' '))}uy();
@@ -3463,7 +3463,7 @@ async function renderAl(){var sv=document.getElementById('svg3d');if(!sv){toast(
   function son2(ev2){delete P_[ev2.pointerId];S0=null;var k=Object.keys(P_);if(k.length===1)S0={x:P_[k[0]].x,y:P_[k[0]].y,vb:vb.slice()}}
   B.addEventListener('pointerup',son2);B.addEventListener('pointercancel',son2);
   B.addEventListener('wheel',function(ev2){ev2.preventDefault();var r=B.getBoundingClientRect(),f=ev2.deltaY<0?1.15:1/1.15,w=vb[2]/f,h=vb[3]/f,px=vb[0]+(ev2.clientX-r.left)/r.width*vb[2],py=vb[1]+(ev2.clientY-r.top)/r.height*vb[3];vb=[px-(ev2.clientX-r.left)/r.width*w,py-(ev2.clientY-r.top)/r.height*h,w,h];uy()},{passive:false});
-  document.getElementById('rnH').onclick=function(){vb=ev.slice();uy()};
+  document.getElementById('rnH').onclick=function(){try{var bb=n0.getBBox();if(bb.width>10){var mg=Math.max(bb.width,bb.height)*.04;vb=sigdir([bb.x-mg,bb.y-mg,bb.width+2*mg,bb.height+2*mg]);uy();return}}catch(x){}vb=ev.slice();uy()};
   var ad='ARMODE-3B-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,''),Pl=window.APK?window.Capacitor.Plugins:null;
   async function yap(){toast('Render hazırlanıyor…');var r=await svgResim(n0,Math.min(3200/vb[2],4000/vb[3])),m=r.m;if(!m)throw 0;
     var c=document.createElement('canvas');c.width=m.width;c.height=m.height;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0);
