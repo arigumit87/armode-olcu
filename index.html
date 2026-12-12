@@ -157,7 +157,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--cizgi);b
 pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var(--cizgi);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap}
 .ciz{overflow-y:auto;position:fixed;left:0;right:0;top:0;bottom:0;z-index:8;background:var(--bg);display:none;flex-direction:column;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
 .ciz.ac{display:flex}
-.yz{overflow-y:auto;position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
+.yz{overflow:hidden;position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
 .yz.ac{display:flex}
 .yzust{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .yzust .yzseg{flex:1}.yzseg button{flex:1}
@@ -181,7 +181,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzseg button{padding:7px 14px;border:0;background:var(--kart);color:var(--yazi);font:600 14px var(--font-baslik)}
 .yzseg button.on{background:var(--lazer);color:#fff}
 .yzust .btn.on{background:var(--lazer);border-color:var(--lazer);color:#06210f;font-weight:700}
-#yzAlan{position:relative;flex:1 1 0;min-height:44vh;border:1px solid #d6d2c4;border-radius:14px;background:#fff;overflow:hidden;touch-action:none}
+#yzAlan{position:relative;flex:1 1 0;min-height:22vh;border:1px solid #d6d2c4;border-radius:14px;background:#fff;overflow:hidden;touch-action:none}
 .yzdock{display:flex;flex-direction:column;gap:6px}
 #yuKay{position:absolute;left:14px;right:58px;bottom:14px;width:calc(100% - 72px);height:28px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;touch-action:none}#yuKay::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--yazi) 22%,transparent)}#yuKay::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:20px;margin-top:-7px;border-radius:10px;border:0;background:var(--grad,var(--lazer));box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .ySatir{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--cizgi);cursor:pointer;text-align:left}.ySatir:last-child{border-bottom:0}.ySatir input{width:22px;height:22px;flex:none;accent-color:var(--lazer);margin:0}.ySatir span{display:flex;flex-direction:column;gap:2px}.ySatir small{color:var(--soluk);font-size:12px}
@@ -590,7 +590,7 @@ function tezgahSekil(v,H){var G=v.gen,T=v.yuk,e=v.der+28,z=T+30,cu='url(#tzgd)',
 function tacEl(it,H){if(!TAMD.tac||it.t!=='mobilya'||it.mt==='tzg'||it.mt==='tac'||it.mt==='kal'||it.cihaz||it.gen==null)return false;var T=(it.kot||0)+(it.yuk||0);return H-T>=20&&H-T<=160}
 function tacKos(items,H){var out=[],W={};if(!TAMD.tac)return out;items.forEach(function(it){if(it.t==='mobilya'&&/^Buzdolabı · (sol|sağ) kalınlaştırma/.test(it.not||'')&&(it.kot||0)===0&&it.yuk>H-100)it.yuk=H-100});items.forEach(function(it){if(it.t!=='mobilya'||it.cihaz||it.gen==null||it.mt==='kal'||it.mt==='tzg'||it.mt==='tac'||it.mt==='bzk'||!(it.yuk>0))return;var d=H-(it.kot||0)-it.yuk;if(d>0&&d<=200&&d!==100)it.yuk=H-100-(it.kot||0)});items.forEach(function(it){if(tacEl(it,H))(W[it.wall]=W[it.wall]||[]).push(it)});
   Object.keys(W).forEach(function(w){var run=null,bit=function(){if(run)out.push({t:'mobilya',mt:'tac',wall:+w,off:run.a,gen:run.b-run.a,kot:run.T,yuk:H-run.T,der:run.D,tz:0})};
-    W[w].sort(function(a,b){return (a.off||0)-(b.off||0)}).forEach(function(it){var a=it.off||0,b=a+it.gen,T=(it.kot||0)+(it.yuk||0),D=it.der||580;if(run&&a<=run.b+5&&Math.abs(T-run.T)<=5){run.b=Math.max(run.b,b);run.D=Math.max(run.D,D)}else{bit();run={a:a,b:b,T:T,D:D}}});bit()});return out}
+    W[w].sort(function(a,b){return (a.off||0)-(b.off||0)}).forEach(function(it){var a=it.off||0,b=a+it.gen,T=(it.kot||0)+(it.yuk||0),D=it.der||580;if(run&&a<=run.b+5&&Math.abs(T-run.T)<=5&&Math.abs(D-run.D)<=5){run.b=Math.max(run.b,b);run.D=Math.max(run.D,D)}else{bit();run={a:a,b:b,T:T,D:D}}});bit()});return out}
 function tacSekil(v,H){var G=v.gen,T=v.kot,e=v.der+7,c=TAKIMLAR[TKI][7],cs=c,L=[],q4=function(p,col,f){L.push({p:p,c:col,f:f?1:0})};
   q4([[0,H,0],[G,H,0],[G,H,e],[0,H,e]],c);q4([[0,T,0],[0,T,e],[0,H,e],[0,H,0]],cs);q4([[G,T,0],[G,T,e],[G,H,e],[G,H,0]],cs);q4([[0,T,e],[G,T,e],[G,H,e],[0,H,e]],c,1);return L}
 /* baza: yan yana alt modüllerde parça parça değil, tek şerit */
@@ -1817,7 +1817,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='12.12 22:50';
+var SURUM='12.12 23:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
