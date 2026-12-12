@@ -1478,7 +1478,7 @@ function yuruyus(ei,cizBasla){
     var yH=need+100;it.zno=need;kutuSor({sayi:1,baslik:'Tavan yüksekliği kaç cm olsun?',metin:'Yukarı çıkan diş tavana ulaşıyor ya da geçiyor. '+cm(yH)+' önerildi, istediğin değeri yazabilirsin. (Vazgeçersen tavan '+cm(H)+' kalır.)',deger:String(yH/10),tamam:'Yükselt'},function(v){var nv=Math.round(parseFloat(String(v).replace(',','.'))*10);if(!(nv>=1500))return;$('yuH').value=String(nv/10);it.yuk=Math.max(10,nv-it.kot);it.h0=nv;ciz();$('yuIn').focus()});ciz()}
   function ekle(){ekle0();try{zemKontrol()}catch(x){}try{kirisTavan()}catch(x){}}
   /* Hazır modül: ölçüleri hazır, yalnız soldan/sağdan mesafe sorulur; boş ✓ aynı yükseklikteki son modülün yanına koyar */
-  function mobParca(k,H,G){var m=MT[k];if(m.kit){var p=m.kit(H,G);return {gen:G||m.gen,der:p[0].der,z0:0,z1:Math.max.apply(null,p.map(function(q){return q.kot+q.yuk})),p:p}}var d=mtD(k,H);return {gen:G||d.gen,der:d.der,z0:d.kot,z1:d.kot+d.yuk,tek:1,sabit:!!G}}
+  function mobParca(k,H,G){var m=MT[k];if(m.kit){var p=m.kit(H,G);return {gen:G||m.gen,der:p[0].der,z0:Math.min.apply(null,p.map(function(q){return q.kot||0})),z1:Math.max.apply(null,p.map(function(q){return q.kot+q.yuk})),p:p}}var d=mtD(k,H);return {gen:G||d.gen,der:d.der,z0:d.kot,z1:d.kot+d.yuk,tek:1,sabit:!!G}}
   /* duvardaki dolu aralıklar (hazır modülün parçaları tek bütün); sag ise sağ köşeden ölçülür */
   function mobDolu(w,q,sag,L){var G={};IT.forEach(function(i,n){if(i.t!=='mobilya'||i.wall!==w)return;var k=i.gr||('n'+n),a=i.off||0,g=G[k]||(G[k]={a:a,b:a,z0:1e9,z1:0,n:n,d:0});g.a=Math.min(g.a,a);g.b=Math.max(g.b,a+(i.gen||0));g.z0=Math.min(g.z0,i.kot||0);g.z1=Math.max(g.z1,(i.kot||0)+(i.yuk||0));g.d=Math.max(g.d,i.der||0);g.n=n});
     return Object.keys(G).map(function(k){return G[k]}).filter(function(g){return g.z0<q.z1&&g.z1>q.z0}).concat(mobKose(w,q.z0,q.z1,q.der)).map(function(g){return sag?{a:L-g.b,b:L-g.a,n:g.n,d:g.d,kose:g.kose,z0:g.z0,z1:g.z1}:g})}
@@ -1817,7 +1817,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='13.12 00:10';
+var SURUM='13.12 19:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
