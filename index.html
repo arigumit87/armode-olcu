@@ -457,9 +457,9 @@ var MT={alt:{ad:'Alt dolap',d:{gen:800,der:600,kot:0,yuk:860}},ust:{ad:'Üst 2 k
  cek2:{ad:'2 çekmeceli modül',d:{gen:800,der:600,kot:0,yuk:860}},
  cek3:{ad:'3 çekmeceli modül',d:{gen:800,der:600,kot:0,yuk:860}},
  cek4:{ad:'4 çekmeceli modül',d:{gen:800,der:600,kot:0,yuk:860}},
- ecek2:{ad:'Elbise 2 çekmeceli',d:{gen:800,der:550,kot:580,yuk:400}},
- ecek3:{ad:'Elbise 3 çekmeceli',d:{gen:800,der:550,kot:580,yuk:600}},
- ecek4:{ad:'Elbise 4 çekmeceli',d:{gen:800,der:550,kot:580,yuk:800}},
+ ecek2:{ad:'Elbise 2 çekmeceli',d:{gen:800,der:550,kot:0,yuk:2100},f:function(H){return {yuk:Math.max(300,H-100)}}},
+ ecek3:{ad:'Elbise 3 çekmeceli',d:{gen:800,der:550,kot:0,yuk:2100},f:function(H){return {yuk:Math.max(300,H-100)}}},
+ ecek4:{ad:'Elbise 4 çekmeceli',d:{gen:800,der:550,kot:0,yuk:2100},f:function(H){return {yuk:Math.max(300,H-100)}}},
  tek:{ad:'Tek kapaklı modül',d:{gen:450,der:600,kot:0,yuk:860}},
  ustcam:{ad:'Üst camlı 2 kapaklı',d:{gen:800,der:350,kot:1480,yuk:720},f:function(H){return {yuk:Math.max(300,H-100-1480)}}},
  ustt:{ad:'Üst tek kapaklı',d:{gen:450,der:350,kot:1480,yuk:720},f:function(H){return {yuk:Math.max(300,H-100-1480)}}},
@@ -600,7 +600,7 @@ function mobOn2(it,H){if(it.mt==='bzk')return bazSekil(it);if(it.mt==='tzg')retu
   L=L.map(function(q){var c=q.c;if(c==='#ffffff')c=g;else if(c==='#4b5563')c=t[4];return c===q.c?q:Object.assign({},q,{c:c})});
   var G=it.gen||800,Z=it.kot||0,T=Z+(it.yuk!=null?it.yuk:(H-Z)),D=(it.der||580)+5,q4=function(p,c,gr){L.push({p:p,c:c,g:gr||'on'})};
   var ALT={kap2:1,tek:1,cek2:1,cek3:1,cek4:1,kose:1,firin:1,bulasik:1,bulasiky:1,alt:1,cam:1};
-  if(TAMD.baza&&({kiler:1,alt:1,kap2:1,tek:1,evyed:1,cek2:1,cek3:1,cek4:1,firin:1,kose:1,boy:1,elb:1,ves:1,valt:1}[mt]||/Fırın boy · 2 çekmeceli/.test(it.not||''))&&Z===0){q4([[0,0,D+2],[G,0,D+2],[G,120,D+2],[0,120,D+2]],t[5])}
+  if(TAMD.baza&&({kiler:1,alt:1,kap2:1,tek:1,evyed:1,cek2:1,cek3:1,cek4:1,firin:1,kose:1,boy:1,elb:1,ves:1,valt:1,ecek2:1,ecek3:1,ecek4:1}[mt]||/Fırın boy · 2 çekmeceli/.test(it.not||''))&&Z===0){q4([[0,0,D+2],[G,0,D+2],[G,120,D+2],[0,120,D+2]],t[5])}
   if(TAMD.led&&(mt==='ust'||mt==='ustcam'||mt==='ustt'||mt==='asp'||mt==='davlumbaz')&&Z>0){q4([[20,Z-2,D-45],[G-20,Z-2,D-45],[G-20,Z-2,D-25],[20,Z-2,D-25]],'#fde68a','ust')}
   return L}
 function mobTemel(it,H){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800,Z=it.kot||0,T=Z+(it.yuk!=null?it.yuk:(H-Z)),D=(it.der||580)+3,L=[];
@@ -614,10 +614,10 @@ function mobTemel(it,H){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800,Z=it.kot|
     return L}
   if(!cek&&!kap)return null;
   r(0,Z,G,T,'#ffffff');
-  if((mt==='elb'||mt==='ves')&&Z===0&&T>=1900){var eA=120,eC=580,eK=1800,eh=function(u0,z0,u1,z1){r(u0,z0,u1,z1)},ik=G<500,ew=ik?G:G/2;yatay(eA);yatay(eA+230);yatay(eC);yatay(eK);[eA+230-60,eC-60].forEach(function(z){eh(G*.35,z-7,G*.65,z+7)});
+  if((mt==='elb'||mt==='ves'||/^ecek[234]$/.test(mt))&&Z===0&&T>=1900){var eN=/^ecek[234]$/.test(mt)?+mt.slice(-1):2,eA=120,eC=eA+(eN===2?460:eN===3?640:820),eK=1800,eh=function(u0,z0,u1,z1){r(u0,z0,u1,z1)},ik=G<500,ew=ik?G:G/2;yatay(eA);for(var ej=1;ej<=eN;ej++){var ez=eA+(eC-eA)*ej/eN;yatay(ez);eh(G*.35,ez-60-7,G*.65,ez-60+7)}yatay(eK);
     if(!ik){dikey(ew,eC,eK);dikey(ew,eK,T)}
     [[eC,eK,1],[eK,T,0]].forEach(function(b){var z0=b[2]?(b[0]+b[1])/2-90:b[0]+45;if(ik)eh(G-52,z0,G-38,z0+180);else{eh(ew-52,z0,ew-38,z0+180);eh(ew+38,z0,ew+52,z0+180)}});return L}
-  var baza=Z>0?0:({alt:120,kap2:120,tek:120,evyed:120,cek2:120,cek3:120,cek4:120,boy:100,kiler:100,elb:100,ves:100,valt:100}[mt]||(/Fırın boy · 2 çekmeceli/.test(n)?120:0)),A=Z+baza;if(baza)yatay(A);
+  var baza=Z>0?0:({alt:120,kap2:120,tek:120,evyed:120,cek2:120,cek3:120,cek4:120,boy:100,kiler:100,elb:100,ves:100,valt:100,ecek2:120,ecek3:120,ecek4:120}[mt]||(/Fırın boy · 2 çekmeceli/.test(n)?120:0)),A=Z+baza;if(baza)yatay(A);
   if(mt==='ustcam'&&kap){var gw=G/kap;for(var gi=0;gi<kap;gi++){var gx0=gw*gi+20,gx1=gw*(gi+1)-20,gz0=A+20,gz1=T-20,gp=gx1-gx0;r(gx0,gz0,gx1,gz1,'#bfd9e6');L.push({p:[[gx0+gp*.18,gz0,D],[gx0+gp*.34,gz0,D],[gx0+gp*.78,gz1,D],[gx0+gp*.62,gz1,D]],c:'#eef7fb',g:'on'},{p:[[gx0+gp*.42,gz0,D],[gx0+gp*.5,gz0,D],[gx0+gp*.86,gz1,D],[gx0+gp*.78,gz1,D]],c:'#e2f0f7',g:'on'})}}
   if(cek){var h=T-A,SN=cek===1?[0,1]:cek===4?[0,.25,.5,.75,1]:cek===3?[0,.5,.75,1]:[0,.5,1];/* 3 çekmece: altta yarım boy tek, üstteki yarım ortadan ikiye */for(var j=1;j<SN.length;j++){var za=A+h*SN[j-1],zu=A+h*SN[j];if(j<SN.length-1)yatay(zu);var z=zu-Math.min(80,(zu-za)*.3);r(G*.35,z-7,G*.65,z+7)}return L}
   if(mt==='kiler'){var zs=Math.round((A+T)/20)*10,bh=Math.min(180,(T-A)*.12);yatay(zs);r(G-52,zs-45-bh,G-38,zs-45);r(G-52,zs+45,G-38,zs+45+bh);return L}
@@ -1813,7 +1813,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='12.12 18:20';
+var SURUM='12.12 18:35';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
