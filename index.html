@@ -1510,7 +1510,7 @@ function yuruyus(ei,cizBasla){
       i.value='';KES.sqDir=1;if(KES.mode==='edit')kesCanliYaz();kesCiz();return}}
     if(KES.sq&&KES.fld){var ms_=/^([wd])(\d+)$/.exec(KES.fld);if(ms_){var n_=+ms_[2],L_=kesCap();if(isNaN(v)||v<=0){if(ms_[1]==='d'&&n_>1&&n_>KES.steps.length||ms_[1]==='w'&&n_>KES.steps.length){if(KES.t!=='kolon'&&KES.steps.length){KES.fld='son';i.value='';kesCiz();toast('Son diş (sağdaki) yüksekliği, tavandan aşağı? Boş ✓ = böyle kalsın');return}KES.sq=false;KES.fld=null;i.value='';if(KES.mode==='edit'&&KES.steps.length)kesCanliYaz();kesCiz();toast('Basamaklar tamam · Yerleştir');return}toast('Ölçü yazın');return}var vv_=Math.round(v*10);
       if(ms_[1]==='w'){var gn_=KES.steps.reduce(function(t,q){return t+q.w},0)-(KES.steps[n_-1]?KES.steps[n_-1].w:0);if(KES.off+gn_+vv_>L_+1){toast('Duvar boyunu aşıyor · '+Math.round(L_/10)+' cm');return}if(KES.steps[n_-1])KES.steps[n_-1].w=vv_;else KES.steps.push({w:vv_,d:KES.steps.length?KES.steps[KES.steps.length-1].d:300});if(KES.ust==null&&KES.t!=='kolon')KES.ust=KES.sk?200:300;KES.fld=n_===1?(KES.t==='kolon'?'d1':'d2'):'d'+(n_+1)}
-      else{if(n_===1){KES.steps[0].d=Math.max(100,vv_);KES.fld='d2'}else if(n_>KES.steps.length){var pd_=KES.steps[KES.steps.length-1];KES.steps.push({w:100,d:Math.max(100,pd_.d+(KES.sqDir||1)*vv_)});KES.fld='w'+KES.steps.length}else{KES.steps[n_-1].d=Math.max(100,KES.steps[n_-2].d+(KES.sqDir||1)*vv_);KES.fld='d'+(n_+1)}}
+      else{if(n_===1){KES.steps[0].d=Math.max(100,vv_);KES.fld='d2'}else if(n_>KES.steps.length){var pd_=KES.steps[KES.steps.length-1];KES.steps.push({w:100,d:Math.max(100,pd_.d+(KES.sqDir||1)*vv_)});KES.fld='w'+KES.steps.length}else{KES.steps[n_-1].d=Math.max(100,KES.steps[n_-2].d+(KES.sqDir||1)*vv_);KES.fld='w'+n_}}
       i.value='';KES.sqDir=1;if(KES.mode==='edit')kesCanliYaz();kesCiz();return}}if(isNaN(v)||(v<=0&&KES.fld!=='o'&&KES.fld!=='ya')){toast('Ölçü yazın');return}var O=kesGor(),L=kesCap(),gen=O.steps.reduce(function(t,q){return t+q.w},0);if(O.off+gen>L+1){toast('Duvar boyunu aşıyor · '+Math.round(L/10)+' cm');return}
     KES.off=O.off;KES.steps=O.steps;KES.ust=O.ust;KES.wo=O.wo;KES.wg=O.wg;i.value='';KES.sqDir=1;KES.fld=kesSonraki(KES.fld);if(KES.mode==='edit')kesCanliYaz();kesCiz()}
   function kesEkle(){if(!KES.steps.length){toast('Önce şekli çizin');return}if(!kesAktif()){toast('Önce Kiriş, Kolon veya Sarkıt seçin');return}if(KES.fld&&$('yuIn').value!=='')kesDeger();
@@ -1973,7 +1973,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 00:50';
+var SURUM='14.12 01:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
