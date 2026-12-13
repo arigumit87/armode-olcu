@@ -1476,7 +1476,7 @@ function yuruyus(ei,cizBasla){
     if(KES.t==='kolon'){var st=O.steps.map(function(q){return {w:q.w,d:q.d}});if(g.ters)st.reverse();var gen=st.reduce(function(t,q){return t+q.w},0),offW=Math.max(0,g.ters?L-O.off-gen:O.off),mn=Math.min.apply(null,st.map(function(q){return q.d}));it.wall=KES.wi+1;it.gen=gen;it.off=offW;it.prof=st.length>1?st:null;delete it.ref;it.der=mn;it.dis=[];return}
     var wg=Math.min(L,Math.max(10,O.wg||L)),wo=Math.max(0,Math.min(L-wg,O.wo||0)),offW=Math.max(0,g.ters?L-wo-wg:wo),e=O.off||0,sp=O.steps.map(function(q){var r={e0:e,e1:e+q.w,h:q.d};e+=q.w;return r}),e0=sp[0].e0,mxH=Math.max.apply(null,sp.map(function(q){return q.h}));
     it.wall=KES.wi+1;it.gen=wg;it.off=offW;it.prof=null;it.dis=null;delete it.ref;it.sprof=(sp.length>1||e0>0)?sp:null;
-    if(KES.sk){it.kal=e-e0;it.d0=e0;it.uz=e0;it.der=e}else{it.der=e}
+    if(KES.sk||e0>0){it.sarkit=true;it.kal=e-e0;it.d0=e0;it.uz=e0;it.der=e}else{it.der=e}
     it.sag=Math.max(0,L-offW-wg);it.mod='ust';it.ust=mxH;it.kot=Math.max(0,H-mxH);it.yuk=Math.max(10,mxH);it.h0=H}
   function kesCanliYaz(){var it=IT[KES.ei];if(!it)return;kesYazIt(it,{off:KES.off,ust:KES.ust,steps:KES.steps,wo:KES.wo,wg:KES.wg});ciz()}
   function kesPH(){var i=$('yuIn');if(!i||!KES)return;var f=KES.fld,m=/^([wdf])(\d+)$/.exec(f||''),t='';if(f==='son')t=KES.t==='kolon'?'Son diş derinliği (duvardan)':'Son diş yüksekliği (tavandan aşağı)';else if(m){var n=+m[2];t=m[1]==='w'?n+'. genişlik':m[1]==='f'?n+'. basamak farkı':(n===1||KES.rtl?(KES.t==='kolon'?'1. derinlik (duvardan)':n+'. sarkma (tavandan aşağı)'):n+'. basamak farkı')}else if(f){var me=/^e(\d+)$/.exec(f);t=me?me[1]+'. basamak farkı':({o:'Soldan',ya:'Soldan',yg:'Boy',tt:'Toplam yükseklik',tw:'Toplam genişlik',u:'Tavandan aşağı',a:'Alttan yükseklik'}[f]||kesEt(f)||'Ölçü')}else t='Ölçü seçin';i.placeholder=t}
@@ -1991,7 +1991,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='13.12 23:15';
+var SURUM='13.12 23:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
