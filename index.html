@@ -1874,7 +1874,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='13.12 16:05';
+var SURUM='13.12 16:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2477,7 +2477,7 @@ function cizim3d(o){
     F.forEach(function(f){if(f.ii==null&&f.fl==null&&(f.wi||f.aw)&&!f.ns&&!f.zemin){f.d=1e8;var sv=wsn_(f);f._s=sv;if(sv!=null){var k=wk_(f);if(WS_[k]==null||sv>WS_[k])WS_[k]=sv}}});
     F.forEach(function(f){if(f._s!=null&&Math.abs(f._s-WS_[wk_(f)])<1)f.d=1e8-1})}
   /* içeriden bakınca (kamera tavan seviyesinin altında) tavanın alt yüzü dolu görünür; yukarıdan bakınca eskisi gibi şeffaf */
-  try{if(P&&P.length>2){var ab_=function(z){var q=P.map(function(v){return pr(pt(v.x,v.y,z))}),a2=0;for(var i=0;i<q.length;i++){var j=(i+1)%q.length;a2+=q[i].x*q[j].y-q[j].x*q[i].y}return a2};if(ab_(-50000)*ab_(890)<0)F.forEach(function(f){if(f.tz&&f.p&&f.p.length>=3&&f.p.every(function(q){return Math.abs(q[2]-f.p[0][2])<1e-6})&&f.p[0][2]>=800&&f.p[0][2]<=1000){f.op=1;f.c='#8f99a5'}})}}catch(e_){}
+  try{if(P&&P.length>2){var ab_=function(z){var q=P.map(function(v){return pr(pt(v.x,v.y,z))}),a2=0;for(var i=0;i<q.length;i++){var j=(i+1)%q.length;a2+=q[i].x*q[j].y-q[j].x*q[i].y}return a2};F.forEach(function(f){if(f.tz&&f.p&&f.p.length>=3&&f.p.every(function(q){return Math.abs(q[2]-f.p[0][2])<1e-6})&&f.p[0][2]>=800&&f.p[0][2]<=1000){f.op=1;f.c='#8f99a5'}})}}catch(e_){}
   try{if(o.tvc&&!acik&&P&&P.length>2){var ar_=function(z){var q=P.map(function(v){return pr(pt(v.x,v.y,z))}),a2=0;for(var i=0;i<q.length;i++){var j=(i+1)%q.length;a2+=q[i].x*q[j].y-q[j].x*q[i].y}return a2};if(ar_(0)*ar_(Hz)<0)F.forEach(function(f){if(f.tv===1&&f.p&&f.p.length>=3){f.op=1;f.c='#e3e6ea';f.d=1e9}})}}catch(e_){}
   F.sort(function(a,b){return b.d-a.d});
   var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
