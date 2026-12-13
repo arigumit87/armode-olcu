@@ -1467,7 +1467,7 @@ function yuruyus(ei,cizBasla){
     var h='',vs=[100,250,500,1000].filter(function(q){return q*sx>=30})[0]||1000;
     for(var u=0;u<=L+1;u+=vs)h+='<line x1="'+X(u)+'" y1="'+y0+'" x2="'+X(u)+'" y2="'+Y(DM)+'" stroke="#e3e6ea"/><text x="'+X(u)+'" y="'+(Hd-4)+'" font-size="10" fill="#8a919b" text-anchor="middle">'+Math.round(u/10)+'</text>';
     for(var v=100;v<=DM;v+=100)h+='<line x1="'+p+'" y1="'+Y(v)+'" x2="'+X(L)+'" y2="'+Y(v)+'" stroke="#e3e6ea"/><text x="1" y="'+(Y(v)+3)+'" font-size="9" fill="#8a919b">'+Math.round(v/10)+'</text>';
-    h+='<rect x="'+X(0)+'" y="'+(y0-6)+'" width="'+(L*sx)+'" height="6" fill="#6b7280"/>'+(KES.t!=='kolon'?'<rect x="'+(p-6)+'" y="'+(y0-6)+'" width="6" height="'+(Y(DM)-y0+6)+'" fill="#6b7280"/><text x="'+(p+2)+'" y="'+(y0-11)+'" font-size="9" fill="#8a919b">tavan · arka (duvar)</text><text x="'+(Wd-p)+'" y="'+(y0-11)+'" font-size="9" fill="#8a919b" text-anchor="end">ön (oda)</text>':'');
+    h+='<rect x="'+X(0)+'" y="'+(y0-6)+'" width="'+(L*sx)+'" height="6" fill="#6b7280"/>'+(KES.t!=='kolon'?'<rect x="'+(p-6)+'" y="'+(y0-6)+'" width="6" height="'+(Y(DM)-y0+6)+'" fill="#6b7280"/><text x="'+(p+2)+'" y="'+(y0-11)+'" font-size="9" fill="#8a919b">tavan · üst (duvar)</text><text x="'+(Wd-p)+'" y="'+(y0-11)+'" font-size="9" fill="#8a919b" text-anchor="end">ön (oda)</text>':'');
     IT.forEach(function(it,ii){if(KES.t!=='kolon'||it.wall!==wi+1||ii===KES.ei||it.t!=='kolon'||it.der==null&&!it.prof)return;var st=it.prof&&it.prof.length?it.prof:[{w:it.gen,d:it.der}],o=it.off||0;st.forEach(function(q){var t0=o,t1=o+q.w;o=t1;if(!(q.w>0&&q.d>0))return;var a=g.ters?L-t1:t0,b=g.ters?L-t0:t1;h+='<rect x="'+X(a)+'" y="'+y0+'" width="'+((b-a)*sx)+'" height="'+(q.d*sy)+'" fill="#9aa3ad" fill-opacity=".25" stroke="#9aa3ad"/>'})});
     var LBS=[];function lab(x,y,t,f){LBS.push([x,y,t,f]);return ''}
     function labR(x,y,t,f){var sel=KES.fld===f,w=t.length*6.6+10;x=Math.max(2,Math.min(Wd-w-2,x-w/2));return '<g data-f="'+f+'" style="cursor:pointer"><rect x="'+x+'" y="'+(y-12)+'" width="'+w+'" height="17" rx="8" fill="'+(sel?ac:'#fff')+'" stroke="'+ac+'" stroke-width="1.2"/><text x="'+(x+w/2)+'" y="'+y+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+(sel?'#fff':'#222')+'">'+t+'</text></g>'}
@@ -1961,7 +1961,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='13.12 21:30';
+var SURUM='13.12 21:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
