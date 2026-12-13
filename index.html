@@ -1519,7 +1519,7 @@ function yuruyus(ei,cizBasla){
   function kesKapat(){if(KES&&KES.mode==='add'&&!KES.done&&KES.steps.length)KESST={t:KES.t,sk:KES.sk,wi:KES.wi,steps:KES.steps,off:KES.off,ust:KES.ust,wo:KES.wo,wg:KES.wg};var p=$('kesP');if(p)p.classList.remove('ac');yz.classList.remove('kesit');KES=null;window.KESO=false;$('yuIn').value='';var c=$('yuCz');if(c)c.classList.remove('on')}
   function kesRelSet(O,n,vv){var q=O.steps[n-1],nw=Math.max(100,O.steps[n-2].d+(KES.sqDir||1)*vv),dl=nw-q.d;for(var j=n-1;j<O.steps.length;j++)O.steps[j].d=Math.max(100,O.steps[j].d+dl)}
   function kesDirFix(){if(!KES||KES.dirFld===KES.fld)return;var m=/^[de](\d+)$/.exec(KES.fld||''),n=m?+m[1]:0;if(n>1&&KES.steps[n-1]&&KES.steps[n-2])KES.sqDir=KES.steps[n-1].d>=KES.steps[n-2].d?1:-1;else if(n>1&&m[0].charAt(0)==='d'&&n>KES.steps.length&&KES.steps.length>1){var a_=KES.steps[KES.steps.length-1],b_=KES.steps[KES.steps.length-2];KES.sqDir=a_.d>=b_.d?-1:1}else if(n>1&&n>KES.steps.length)KES.sqDir=1}
-  function kesDeger(){kesDirFix();var i=$('yuIn'),v=parseFloat(String(i.value).replace(',','.'));if(KES.sq&&(i.value===''||isNaN(v))&&KES.t0&&Date.now()-KES.t0<700&&/^[wd]\d+$/.test(KES.fld||'')){return}KES.t0=Date.now();
+  function kesDeger(){kesDirFix();var i=$('yuIn'),v=parseFloat(String(i.value).replace(',','.'));if(KES.sq&&(i.value===''||isNaN(v))&&((KES.t0&&Date.now()-KES.t0<700)||(KES.tc&&Date.now()-KES.tc<2500))&&/^[wd]\d+$/.test(KES.fld||'')){return}if(i.value!==''&&!isNaN(v))KES.tc=Date.now();KES.t0=Date.now();
     if(KES.sq&&KES.fld==='son'){var kv_=Math.round(v*10);if(isNaN(v)||v<=0){KES.rtl=false;KES.sq=false;KES.fld=null;i.value='';if(KES.mode==='edit')kesCanliYaz();kesCiz();toast('Tamam · Yerleştir');return}var mn_=Math.min.apply(null,KES.steps.map(function(q){return q.d})),ls2_=KES.steps[KES.steps.length-1];if(mn_+(kv_-ls2_.d)<100){toast('Bu yükseklikte bir diş kalmıyor');return}kesKot(KES,kv_);KES.rtl=false;KES.sq=false;KES.fld=null;i.value='';if(KES.mode==='edit')kesCanliYaz();kesCiz();toast('Son diş '+Math.round(v)+' cm · Yerleştir');return}
     if(KES.sq&&KES.rtl&&KES.fld&&KES.fld!=='kot'){var mr_=/^([wdf])(\d+)$/.exec(KES.fld);if(mr_&&KES.steps[+mr_[2]-1]){var k_=+mr_[2],nr_=KES.steps.length,vr_=Math.round(v*10);if(isNaN(v)||v<=0){toast('Ölçü yazın');return}
       if(mr_[1]==='w'){var gw_=KES.steps.reduce(function(t,q){return t+q.w},0)-KES.steps[k_-1].w;if(KES.off+gw_+vr_>kesCap()+1){toast('Duvar boyunu aşıyor · '+Math.round(kesCap()/10)+' cm');return}KES.steps[k_-1].w=vr_;if(k_===1){KES.rtl=false;KES.fld='son'}else KES.fld='f'+(k_-1)}
@@ -1991,7 +1991,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='13.12 22:50';
+var SURUM='13.12 23:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
