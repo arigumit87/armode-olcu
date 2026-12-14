@@ -30,12 +30,7 @@
 .mkart b{font-size:11px;font-weight:600}.mkart i{font-size:10px;font-style:normal;opacity:.7}
 
 /* simge stili: yuvarlak, beyaz halkalı, canlı gradyan */
-svg[viewBox="0 0 24 24"]:not(.cizim){box-sizing:content-box!important;padding:.2em;border-radius:50%;border:2px solid #fff;color:#fff!important;stroke:#fff!important;background:linear-gradient(135deg,#35d0ff,#2f7bff 55%,#8b5cff);box-shadow:0 1px 5px rgba(20,10,70,.28);flex:none}
-*:nth-child(6n+2)>svg[viewBox="0 0 24 24"]:not(.cizim){background:linear-gradient(135deg,#ff4fa0,#ff7a45 70%,#ffb300)}
-*:nth-child(6n+3)>svg[viewBox="0 0 24 24"]:not(.cizim){background:linear-gradient(135deg,#a8e60f,#1fbf4a 60%,#12b8a6)}
-*:nth-child(6n+4)>svg[viewBox="0 0 24 24"]:not(.cizim){background:linear-gradient(135deg,#8b5cff,#c04dff 55%,#ff4fc3)}
-*:nth-child(6n+5)>svg[viewBox="0 0 24 24"]:not(.cizim){background:linear-gradient(135deg,#ffb300,#ff6a3c 60%,#ff3d6e)}
-*:nth-child(6n+6)>svg[viewBox="0 0 24 24"]:not(.cizim){background:linear-gradient(135deg,#19e3c0,#1f9bff 60%,#4a5bff)}
+svg[viewBox="0 0 24 24"]:not(.cizim){box-sizing:content-box!important;padding:.2em;border-radius:50%;border:2px solid #fff;color:#fff!important;stroke:#fff!important;background:var(--grad,var(--lazer));box-shadow:0 1px 5px rgba(20,10,70,.28);flex:none}
 
 /* açılış ekranı: modern döşeme düzeni */
 .gUc{gap:8px;margin-bottom:14px}
@@ -56,9 +51,6 @@ svg[viewBox="0 0 24 24"]:not(.cizim){box-sizing:content-box!important;padding:.2
 .gOk{font-size:28px;color:var(--soluk);line-height:1}
 .gTile .gTi svg[viewBox]{width:30px!important;height:30px!important;padding:.3em!important;border-width:2.5px!important;display:block}
 .gTi{display:flex}
-.gT1 .gTi svg[viewBox]{background:linear-gradient(135deg,#35d0ff,#2f7bff 55%,#8b5cff)!important}
-.gT2 .gTi svg[viewBox]{background:linear-gradient(135deg,#ffb300,#ff6a3c 60%,#ff3d6e)!important}
-.gT3 .gTi svg[viewBox]{background:linear-gradient(135deg,#a8e60f,#1fbf4a 60%,#12b8a6)!important}
 .gCip{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap}
 .gC{all:unset;box-sizing:border-box;padding:9px 14px;border-radius:999px;border:1px solid var(--cizgi);font-size:13.5px;font-weight:600;color:var(--lazer);cursor:pointer;background:transparent}
 .gC:active{transform:scale(.97)}
@@ -2057,7 +2049,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 20:05';
+var SURUM='14.12 20:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
