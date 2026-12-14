@@ -63,6 +63,10 @@ svg[viewBox="0 0 24 24"]:not(.cizim){box-sizing:content-box!important;padding:.2
 .gC{all:unset;box-sizing:border-box;padding:9px 14px;border-radius:999px;border:1px solid var(--cizgi);font-size:13.5px;font-weight:600;color:var(--lazer);cursor:pointer;background:transparent}
 .gC:active{transform:scale(.97)}
 .gNotKutu{margin:0 0 12px}
+
+/* düğme içindeki simge tıklamayı yutmasın (kapat düğmesi geç algılanıyordu) */
+button svg,button svg *{pointer-events:none}
+#slX,#sozX,#ssX,#pdfX,#renkX{min-width:46px;min-height:44px;touch-action:manipulation}
 </style>
 <style>
 /* Düzen: tek sütun telefon uygulaması; üstte lazer durumu, oda sekmeleri, canlı 2D çizim, ölçü alanları, altta sabit çıktı çubuğu. */
@@ -2053,7 +2057,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 19:40';
+var SURUM='14.12 20:05';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
