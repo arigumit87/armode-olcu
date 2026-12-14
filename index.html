@@ -59,6 +59,8 @@ svg[viewBox="0 0 24 24"]:not(.cizim){box-sizing:content-box!important;padding:.2
 /* düğme içindeki simge tıklamayı yutmasın (kapat düğmesi geç algılanıyordu) */
 button svg,button svg *{pointer-events:none}
 #slX,#sozX,#ssX,#pdfX,#renkX{min-width:46px;min-height:44px;touch-action:manipulation}
+
+.gizliTus{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;opacity:0!important;overflow:hidden;pointer-events:none;margin:0!important;padding:0!important;border:0!important}
 </style>
 <style>
 /* Düzen: tek sütun telefon uygulaması; üstte lazer durumu, oda sekmeleri, canlı 2D çizim, ölçü alanları, altta sabit çıktı çubuğu. */
@@ -1668,11 +1670,11 @@ function renkAc(){var sr_=mobSec();if(!sr_)return;var e=$('renkSheet');if(e)e.re
     (function(){var eb=$('yuHz').querySelector('[data-elsil]');if(eb)eb.onclick=elleSil})();
     $('yuIn').placeholder=(M&&M.edit==null&&M.disF)?disEt(M.t,M.disF,(M.it.dis||[])[+M.disF.charAt(1)-1],M.it)+' (cm)':!M?(WE!=null?'Duvar '+(WE+1)+(W[WE].tas?(hizaDeger(WE)?' (✓ = '+cm(hizaDeger(WE))+')':' (cm)'):' yeni ölçü (cm)'):'Ölçü (cm)'):M.edit!=null?(M.f?(M.f==='sag'?'Sağdan mesafe':alanAd(M.t,M.f))+' (cm)':'Düzeltilecek ölçüye dokunun'):(ALAN[M.t][M.k]==='off'&&M.sag?'Sağdan mesafe':alanAd(M.t,ALAN[M.t][M.k]))+' (cm)'+((OPT[M.t]||[]).indexOf(ALAN[M.t][M.k])>=0?(DEF[M.t]&&DEF[M.t][ALAN[M.t][M.k]]!=null?' · boşsa '+cm(DEF[M.t][ALAN[M.t][M.k]])+' ✓':' · boşsa ✓'):'');if(window.KESO&&window.KESPH)window.KESPH();
     var ek2=kapanis(W),kp=kapali();
-    var edm=!!(M&&M.edit!=null);$('yuEBit').style.display='none';var es_=ekSec();$('yuESil').style.display=(edm||(WE!=null&&!M)||es_)?'':'none';
+    var edm=!!(M&&M.edit!=null);$('yuEBit').classList.add('gizliTus');var es_=ekSec();$('yuESil').style.display=(edm||(WE!=null&&!M)||es_)?'':'none';
     if(WE!=null&&!M&&W[WE].tas)$('yuBilgi').textContent='Duvar '+(WE+1)+(hizaDeger(WE)?' · hizaya göre '+cm(hizaDeger(WE))+' cm. ✓ kabul eder, ölçtüysen yaz.':' · ölçüyü yazıp ✓. Başka duvara da dokunabilirsin.');else if(WE!=null&&!M)$('yuBilgi').textContent='Duvar '+(WE+1)+' · şu an '+cm(W[WE].mm)+' cm. Yeni ölçüyü yazıp ✓ basın. Yön okları bu duvarın yönünü değiştirir.';else if(M)$('yuBilgi').textContent=M.edit!=null?TIPLER[M.t].ad+' düzenle · Duvar '+M.wall+'. Ölçüye dokunun, yeni değeri yazın.':TIPLER[M.t].ad+' · Duvar '+M.wall+' ('+M.k+'/'+ALAN[M.t].length+'). Duvar değiştirmek için duvar kutusuna dokunun.';else
     $('yuBilgi').textContent=selW&&W.length?'Duvar '+selW+' seçili · eklemek için ikona dokunun, düzenlemek için çizimdeki elemana dokunun.':!W.length?'Başlangıç noktası yeşil. İlk duvar '+OKT[yon]+' yönünde.':kp?'Plan kapalı.':bit?'Duvar çizimi beklemede ('+W.length+' duvar). Eleman ekleyebilirsin; yeni duvar için "Duvar çizmeye devam" düğmesine dokun.':'Açık plan (L duvar). Sıradaki duvar '+OKT[yon]+' yönünde. Birleştir: '+ek2.map(function(q){return cm(q.mm)+' '+OKT[q.dir]}).join(' + ');
     var bb=$('yuBirles');bb.style.display=(!kp&&W.length>=2&&!bit)?'flex':'none';bb.title='Birleştir: '+ek2.map(function(q){return cm(q.mm)+' '+OKT[q.dir]}).join(' + ');
-    $('yuBitir').classList.toggle('on',bit);$('yuBt').textContent=bit?' Devam':' Bitir';document.querySelectorAll('.yuOk[data-d]').forEach(function(b){b.style.display=((bit||kp)&&WE==null&&!es_)?'none':''});
+    $('yuBitir').classList.toggle('on',bit);$('yuBitir').classList.toggle('gizliTus',!!(M&&M.edit!=null));$('yuBt').textContent=bit?' Devam':' Bitir';document.querySelectorAll('.yuOk[data-d]').forEach(function(b){b.style.display=((bit||kp)&&WE==null&&!es_)?'none':''});
     document.querySelectorAll('.yuOk[data-d]').forEach(function(b){b.classList.toggle('ana',b.dataset.d===(es_?es_.dir:WE!=null&&!M?W[WE].dir:yon))});
     if(es_){$('yuBilgi').textContent='Duvar '+EW+' · şu an '+cm(es_.mm)+' cm. Yeni ölçüyü yazıp ✓ basın. Yön okları bu duvarın yönünü değiştirir.';$('yuIn').placeholder='Duvar '+EW+' yeni ölçü (cm)'}
     if(M&&M.sec!=null&&M.edit==null){$('yuBilgi').textContent=M.sec?MT[M.sec].ad+' eklendi. Sıradaki modülü seçin, ✓ ile yanına gelir.':(M.kat?'Modül seçin.':'Bölüm seçin: Mutfak, Vestiyer, Elbise dolabı, Banyo, TV.');$('yuIn').placeholder='Modül seçin'}
@@ -2052,7 +2054,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 20:45';
+var SURUM='14.12 21:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
