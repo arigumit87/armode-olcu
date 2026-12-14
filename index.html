@@ -234,7 +234,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 .yzsatir .btn.yuOk{display:flex;align-items:center;justify-content:center;flex:0 0 36px;height:34px;padding:0;font-size:22px;font-weight:800;line-height:1;color:var(--yazi);background:var(--lazer-acik);border:1.5px solid var(--lazer)}
 .yzsatir .btn.yuOk svg{width:18px;height:18px}
 .yzsatir .btn.yuOk[data-d]:not(.ana){opacity:.5;filter:saturate(.4);border-color:var(--cizgi,#c9ced6);background:transparent}
-.yzsatir .btn.yuOk[data-d].ana{opacity:1;filter:none;transform:scale(1.1);box-shadow:0 0 0 3px var(--yazi),0 0 0 5px var(--zemin,#fff)}
+.yzsatir .btn.yuOk[data-d].ana{opacity:1;filter:none;transform:scale(1.1);box-shadow:0 0 0 2px var(--zemin,#fff),0 0 0 4px var(--lazer),0 4px 14px color-mix(in srgb,var(--lazer) 55%,transparent)}
 #yuBilgi{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .yzsatir .btn.yuOk:active{background:var(--lazer);color:#06210f}
 .yzalt .btn.ik{font-size:20px;font-weight:800;color:var(--yazi);border:1.5px solid var(--yazi);background:var(--kart);height:32px;padding:0 10px;line-height:1}
@@ -2056,7 +2056,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 23:00';
+var SURUM='14.12 23:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
