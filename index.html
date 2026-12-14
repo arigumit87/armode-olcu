@@ -2018,7 +2018,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 15:40';
+var SURUM='14.12 16:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4266,6 +4266,11 @@ function sozTR(n){n=Math.round(n||0);if(!n)return 'Sıfır';var B=['','Bir','İk
   var m=Math.floor(n/1e6),b=Math.floor(n%1e6/1000),r=n%1000,s='';if(m)s+=ü(m)+'Milyon';if(b)s+=(b===1?'':ü(b))+'Bin';if(r)s+=ü(r);return s.replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])/g,'$1 $2')}
 var SOZID=null;
 function sozler(){if(!DB.sozler)DB.sozler={};Object.keys(DB.d).forEach(function(k){var f=DB.d[k];if(f&&f.soz){var s=f.soz;if(!s.isveren)s.isveren=f.ad||'';DB.sozler['m'+k]=s;delete f.soz}});return DB.sozler}
+function sozAdSor(bit){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';
+  o.innerHTML='<div class="kart" style="width:100%;max-width:360px;padding:16px"><b>Müşteri adı soyadı</b><div class="not" style="margin:4px 0 10px">Boş bırakırsan devam eder; sonra yazabilirsin.</div><input id="sozAdK" type="text" autocomplete="off" placeholder="Ad soyad" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--cizgi,#ccc);background:var(--kart);color:var(--yazi)"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="sozAdV" style="flex:1">Vazgeç</button><button class="btn ana" id="sozAdT" style="flex:1">Devam</button></div></div>';
+  document.body.appendChild(o);var i=o.querySelector('#sozAdK');setTimeout(function(){i.focus()},50);
+  function git(){var v=i.value.trim();o.remove();bit(v)}
+  o.querySelector('#sozAdT').onclick=git;o.querySelector('#sozAdV').onclick=function(){o.remove()};i.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();git()}})}
 function sozVar(){return sozler()[SOZID]}
 function sozYeni(){var id='s'+Date.now().toString(36),s=DB.sozSablon?JSON.parse(JSON.stringify(DB.sozSablon)):JSON.parse(JSON.stringify(SOZ_VARS));s.isveren='';s.adres='';s.bedel=0;s.tarih=new Date().toISOString().slice(0,10);s.kayit=Date.now();sozler()[id]=s;depoYaz();return id}
 function sozListe(){var e=$('sozEkran');if(e)e.remove();var L=sozler(),ks=Object.keys(L).sort(function(a,b){return (L[b].t||L[b].kayit||0)-(L[a].t||L[a].kayit||0)});
@@ -4273,7 +4278,7 @@ function sozListe(){var e=$('sozEkran');if(e)e.remove();var L=sozler(),ks=Object
   e.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart)"><button class="btn kucuk" id="slX">✕</button><b style="flex:1">Sözleşmeler</b><button class="btn kucuk ana" id="slYeni">+ Yeni sözleşme</button></div><div style="flex:1;overflow:auto;padding:10px 12px 40px">'+(ks.length?ks.map(function(k){var s=L[k],gs=(s.gruplar||[]).filter(function(q){return q.ad}).map(function(q){return q.ad}).join(', ');return '<div class="kart" data-sl="'+k+'" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer"><div style="flex:1;min-width:0"><b>'+kapiQ(s.isveren||'Adsız sözleşme')+'</b><div class="not">'+kapiQ((s.tarih||'')+(s.bedel?' · '+sozFmt(s.bedel)+' TL':''))+'</div>'+(gs?'<div class="not" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+kapiQ(gs)+'</div>':'')+'</div><button class="btn kucuk" data-sd="'+k+'" style="color:var(--uyari)">Sil</button></div>'}).join(''):'<div class="not">Henüz sözleşme yok. “+ Yeni sözleşme” ile her müşteri için ayrı kart aç; silmediğin sürece kalır.</div>')+'</div>';
   document.body.appendChild(e);
   e.onclick=function(ev){var d=ev.target.closest('[data-sd]');if(d){ev.stopPropagation();if(confirm('Bu sözleşme kalıcı olarak silinsin mi?')){delete DB.sozler[d.dataset.sd];depoYaz();sozListe();render()}return}
-    if(ev.target.id==='slX'){e.remove();render();return}if(ev.target.id==='slYeni'){SOZID=sozYeni();sozAc();return}var c=ev.target.closest('[data-sl]');if(c){SOZID=c.dataset.sl;sozAc()}}}
+    if(ev.target.id==='slX'){e.remove();render();return}if(ev.target.id==='slYeni'){sozAdSor(function(ad){SOZID=sozYeni();if(ad){sozler()[SOZID].isveren=ad;depoYaz()}sozAc()});return}var c=ev.target.closest('[data-sl]');if(c){SOZID=c.dataset.sl;sozAc()}}}
 function sozSat(t){return String(t||'').split('\n').map(function(l){return l.split('|').map(function(x){return x.trim()})}).filter(function(a){return a[0]})}
 function sozM2(g){return sozSat(g.satir).reduce(function(t,a){return t+(parseFloat(String(a[2]||'').replace(',','.'))||0)},0)}
 function sozFmt(n){return n.toLocaleString('tr-TR',{maximumFractionDigits:2})}
