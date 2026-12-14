@@ -1999,7 +1999,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='14.12 12:10';
+var SURUM='14.12 12:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4256,6 +4256,7 @@ function sozAc(){if(!DB.a||!DB.d[DB.a]){toast('Önce müşteri seç');return}
    inp=function(id,v,t){return '<input id="'+id+'" type="'+(t||'text')+'" value="'+kapiQ(v)+'" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--cizgi,#ccc);background:var(--kart);color:var(--yazi)">'},
    et=function(t){return '<div style="font-size:12px;color:var(--soluk);margin:10px 0 4px">'+t+'</div>'};
   var h='<div style="display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart)"><button class="btn kucuk" id="sozX">✕</button><b style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Sözleşme · '+kapiQ(DB.d[DB.a].ad)+'</b><button class="btn kucuk ana" id="sozPdf">PDF</button></div><div style="flex:1;overflow:auto;padding:10px 12px 40px">';
+  h+='<label class="btn ana" style="display:block;text-align:center;cursor:pointer;margin-bottom:10px">Kağıttan / fotoğraftan oku<input type="file" accept="image/*" id="sz_foto" style="display:none"></label><div class="not" style="margin-bottom:10px">Elle yazılı ya da basılı sözleşme fotoğrafını okur, alanları doldurur; sonra istediğin gibi düzenlersin. Gemini açık olmalı.</div>';
   h+='<div class="kart" style="padding:12px">'+et('Sözleşme tarihi')+inp('sz_tarih',s.tarih,'date')+et('Yüklenici (firma)')+inp('sz_firma',s.firma)+et('İşveren (müşteri) adı soyadı')+inp('sz_isveren',s.isveren)+et('Teslim / montaj adresi')+ta('sz_adres',s.adres,2)+et('Sözleşmenin konusu')+ta('sz_konu',s.konu,4)+et('Proje ve tasarım süreci (her satır bir madde)')+ta('sz_proje',s.proje,3)+'</div>';
   h+='<div class="kart" style="padding:12px;margin-top:10px"><b>İşin kapsamı</b><div class="not">Her satır: Kalem | Ölçü / açıklama | m²</div><div id="sz_gruplar"></div><button class="btn" id="sz_gekle" style="margin-top:8px">+ Bölüm ekle</button></div>';
   h+='<div class="kart" style="padding:12px;margin-top:10px"><b>Bedel ve ödeme</b>'+et('Toplam anlaşma bedeli (TL)')+inp('sz_bedel',s.bedel||'','number')+'<div class="not" id="sz_yazi"></div>'+et('Ödeme planı (her satır: Aşama | Tutar TL)')+ta('sz_odeme',s.odeme,4)+'</div>';
@@ -4267,6 +4268,13 @@ function sozAc(){if(!DB.a||!DB.d[DB.a]){toast('Önce müşteri seç');return}
   function yaz(){s.tarih=$('sz_tarih').value;s.firma=$('sz_firma').value;s.isveren=$('sz_isveren').value;s.adres=$('sz_adres').value;s.konu=$('sz_konu').value;s.proje=$('sz_proje').value;s.bedel=parseFloat($('sz_bedel').value)||0;s.odeme=$('sz_odeme').value;s.haric=$('sz_haric').value;s.hukum=$('sz_hukum').value;$('sz_yazi').textContent=s.bedel?sozFmt(s.bedel)+' TL ('+sozTR(s.bedel)+' Türk Lirası)':'';s.t=Date.now();depoErtele()}
   yaz();
   e.addEventListener('input',function(ev){var x=ev.target;if(x.dataset&&x.dataset.g!=null){s.gruplar[+x.dataset.g][x.dataset.a]=x.value;if(x.dataset.a==='satir'){var n=x.parentNode.querySelector('.not');if(n)n.textContent='Toplam: '+sozFmt(sozM2(s.gruplar[+x.dataset.g]))+' m²'}s.t=Date.now();depoErtele()}else yaz()});
+  e.addEventListener('change',async function(ev){if(ev.target.id!=='sz_foto'||!ev.target.files[0])return;var file=ev.target.files[0];ev.target.value='';
+    if(!GEM.hazir()){toast('Önce Ayarlar’dan Gemini’yi açın');return}if(GEM.mesgul)return;GEM.mesgul=true;toast('Sözleşme okunuyor…');
+    try{var u=await GEM.kucult(file),j=await GEM.sor([{text:'Bu bir mobilya imalat ve montaj sözleşmesinin (elle yazılı ya da basılı) fotoğrafı. Yalnız JSON döndür, okuyamadığın ya da yazmayan alanı boş bırak, uydurma: {"tarih":"YYYY-MM-DD","firma":"","isveren":"","adres":"","konu":"","proje":"her madde ayrı satır","gruplar":[{"ad":"","detay":"","satir":"Kalem | Ölçü | m2 sayısı (her kalem ayrı satır)"}],"bedel":0,"odeme":"Aşama | Tutar (her biri ayrı satır)","haric":"her madde ayrı satır","hukum":"Başlık: metin (her madde ayrı satır)"}. Türkçe karakterleri doğru yaz.'},{inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}}],true);
+      if(j&&typeof j==='object'){['tarih','firma','isveren','adres','konu','proje','odeme','haric','hukum'].forEach(function(k){if(typeof j[k]==='string'&&j[k].trim())s[k]=j[k].trim()});if(+j.bedel>0)s.bedel=+j.bedel;
+        if(Array.isArray(j.gruplar)&&j.gruplar.length)s.gruplar=j.gruplar.map(function(q){return {ad:String(q.ad||''),detay:String(q.detay||''),satir:String(q.satir||'')}});
+        s.t=Date.now();depoYaz();GEM.mesgul=false;sozAc();toast('Okundu · kontrol edip düzeltin');return}
+      toast('Okunamadı')}catch(x){toast('Gemini: '+x.message)}GEM.mesgul=false});
   e.addEventListener('click',function(ev){var x=ev.target.closest('button');if(!x)return;
     if(x.id==='sozX'){yaz();depoYaz();e.remove()}
     else if(x.id==='sozPdf'){yaz();sozPdf()}
