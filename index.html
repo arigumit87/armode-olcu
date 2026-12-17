@@ -466,6 +466,9 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 <div id="armode-splash" aria-hidden="true"><style>#armode-splash{position:fixed;inset:0;z-index:999999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff 30%,#f3f6fa);color:#12172b;font-family:'IBM Plex Sans',sans-serif;transition:opacity .55s ease,visibility .55s ease}
 #armode-splash.sp-git{opacity:0;visibility:hidden}
 #armode-splash .sp-zemin{position:absolute;inset:0;background-image:linear-gradient(to right,#e6ebf2 1px,transparent 1px),linear-gradient(to bottom,#e6ebf2 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(135deg,transparent 30%,#000 100%);mask-image:linear-gradient(135deg,transparent 30%,#000 100%)}
+#armode-splash .sp-kose{position:absolute;width:46vw;max-width:220px;aspect-ratio:9/8}
+#armode-splash .sp-ust{right:0;top:env(safe-area-inset-top)}
+#armode-splash .sp-alt2{left:0;bottom:calc(70px + env(safe-area-inset-bottom))}
 #armode-splash .sp-logo{position:relative;width:min(84vw,340px);aspect-ratio:1}
 #armode-splash .sp-logo svg{display:block;width:100%;height:100%}
 #armode-splash .sp-don{transform-origin:160px 160px;animation:spDon 14s linear infinite}
@@ -483,7 +486,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 @keyframes spParla{50%{transform:scale(1.03)}}
 @keyframes spCiz{to{stroke-dashoffset:0}}
 @keyframes spDol{from{width:0}to{width:100%}}
-@keyframes spYukari{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style><div class="sp-zemin"></div>
+@keyframes spYukari{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style><div class="sp-zemin"></div><svg class="sp-kose sp-ust" viewBox="0 0 180 160" fill="none" stroke-linejoin="miter"><path d="M14 44H104V6M104 44H150V104H180M150 104V128" stroke="#bcc6d6" stroke-width="7"/><path d="M14 44H104V6M104 44H150V104H180M150 104V128" stroke="#f6f8fb" stroke-width="4.5"/><path d="M14 44H104V6M104 44H150V104H180M150 104V128" stroke="#cbd3e0" stroke-width="4.5" stroke-dasharray="1 3"/></svg><svg class="sp-kose sp-alt2" viewBox="0 0 180 160" fill="none" stroke-linejoin="miter"><path d="M0 66H36V150H4M36 118H96V150M96 118H150" stroke="#bcc6d6" stroke-width="7"/><path d="M0 66H36V150H4M36 118H96V150M96 118H150" stroke="#f6f8fb" stroke-width="4.5"/><path d="M0 66H36V150H4M36 118H96V150M96 118H150" stroke="#cbd3e0" stroke-width="4.5" stroke-dasharray="1 3"/></svg>
 <div class="sp-logo"><svg viewBox="0 0 320 320" fill="none">
 <defs><linearGradient id="spG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c1f5"/><stop offset=".5" stop-color="#4f83f6"/><stop offset="1" stop-color="#9b4bf6"/></linearGradient><radialGradient id="spH"><stop offset=".6" stop-color="#7c8cf8" stop-opacity=".35"/><stop offset="1" stop-color="#7c8cf8" stop-opacity="0"/></radialGradient></defs>
 <g stroke="#c3ccda" stroke-width="1"><circle cx="160" cy="160" r="128"/><path d="M10 160H52M268 160H310M160 12V50M160 270V310M68 70L96 98M252 70L224 98M68 250L96 222M252 250L224 222"/></g>
@@ -2389,7 +2392,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 07:20';
+var SURUM='19.12 07:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
