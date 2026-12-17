@@ -157,7 +157,6 @@ function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
     if(cam)camKapak(P,x,u0,u1,alta,z1);
     else if(kulpYeri==='yatay')kapak(P,x,u0,u1,alta,z1,[(u0+u1)/2-w*0.15,(u0+u1)/2+w*0.15,za+35,za+49]);
     else kapak(P,x,u0,u1,alta,z1,[uk-7,uk+7,z,z+boy]);
-    if(cam&&!x.gizli&&!x.gola)P(uk-7,uk+7,x.D+T,x.D+T+20,z,z+boy,x.kulpRenk,true);
   }
 }
 
