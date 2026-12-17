@@ -37,7 +37,7 @@ function yerlestirici(grup,f,kil){
       rot=new THREE.Matrix4().makeBasis(U,Z,new THREE.Vector3().crossVectors(U,Z));
   return function(u0,u1,e0,e1,z0,z1,m,kenarsiz){
     var w=u1-u0,h=z1-z0,d=e1-e0;if(!(w>0.5&&h>0.5&&d>0.5))return;
-    if(kil){if(typeof m==='string'){if(m!=='#111111')m=m===kil.kulp?'#cbd5e1':(kil.ic[m]||'#f1f5f9')}else if(!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
+    if(kil){if(typeof m==='string'){if(m!=='#111111')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#f1f5f9')}else if(!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
     var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2;
     p.quaternion.setFromRotationMatrix(rot);
     p.position.set(f.x+U.x*um+N.x*em,f.y+U.y*um+N.y*em,(z0+z1)/2);
@@ -301,7 +301,7 @@ window.ARMODE3D={
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
     var cizgi=!!window.__d3cizgi;
-    var k=Math.min(6,(cizgi?900:hizli?800:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?800:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       renderer.setSize(pw,ph,false);
@@ -311,7 +311,7 @@ window.ARMODE3D={
       var n=DC*0.05,far=DC*3,s=n/DC;
       cam.projectionMatrix.makePerspective(map.geriX(x0)*s,map.geriX(x1)*s,-map.geriY(y0)*s,-map.geriY(y1)*s,n,far);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      if(EDGE)EDGE.color.set(cizgi?0x000000:0x334155);
+      if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
       renderer.render(sc,cam);
       var url=renderer.domElement.toDataURL('image/png');
       sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
