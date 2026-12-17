@@ -19,7 +19,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: 2 www hazirla
         working-directory: apk
-        run: mkdir -p www && cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../icon-maskable-512.png www/ && ls www
+        run: mkdir -p www && cp ../index.html ../three.min.js ../armode3d.js ../manifest.webmanifest ../icon-192.png ../icon-512.png ../icon-maskable-512.png www/ && ls www
       - name: 3 android ekle
         working-directory: apk
         run: npx cap add android
