@@ -26,6 +26,8 @@ function mat(col,cam){
     polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   return MAT[k];
 }
+/* 3B çizimde dolaplar ışıktan etkilenmeyen tam beyaz */
+function beyaz(){if(!MAT.beyaz)MAT.beyaz=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});return MAT.beyaz}
 function tezgahMat(){
   if(!TEX&&IMG&&IMG.complete&&IMG.naturalWidth){
     TEX=new THREE.Texture(IMG);TEX.colorSpace=THREE.SRGBColorSpace;TEX.wrapS=TEX.wrapT=THREE.RepeatWrapping;TEX.anisotropy=4;TEX.needsUpdate=true;
@@ -41,7 +43,7 @@ function yerlestirici(grup,f,kil){
       rot=new THREE.Matrix4().makeBasis(U,Z,new THREE.Vector3().crossVectors(U,Z));
   return function(u0,u1,e0,e1,z0,z1,m,kenarsiz){
     var w=u1-u0,h=z1-z0,d=e1-e0;if(!(w>0.5&&h>0.5&&d>0.5))return;
-    if(kil){if(typeof m==='string'){if(m!=='#111111'&&m.charAt(0)!=='u')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#f1f5f9')}else if(!m.map&&!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
+    if(kil){if(typeof m==='string'){if(m!=='#111111'&&m.charAt(0)!=='u')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#ffffff');if(m==='#ffffff')m=beyaz()}else if(!m.map&&!m.transparent&&!kenarsiz)m=beyaz()}
     var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2,M2=p.material;
     if(M2.map&&M2.userData.boy)dokuUV(p.geometry,w,h,d,[u0,e0,z0],M2.userData.boy,DY&&M2!==MAT.tzg);
     p.quaternion.setFromRotationMatrix(rot);
@@ -254,7 +256,7 @@ function modul(grup,f,o){
     kulpRenk:TAKIMLAR[TKI][4],bazaRenk:TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
   x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));x.acik=it.ktip==='acik';
   x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
-  if(kil&&x.gizli){x.govde='#e6eaee';x.arka='#dde2e8';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
+  if(kil&&x.gizli){x.govde='#fafafa';x.arka='#f4f4f4';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
   if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}

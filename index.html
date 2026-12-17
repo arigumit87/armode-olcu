@@ -2208,7 +2208,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='18.12 00:30';
+var SURUM='18.12 00:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2826,7 +2826,7 @@ function cizim3dHam(o){
     F.forEach(function(f){if(f._s!=null&&Math.abs(f._s-WS_[wk_(f)])<1)f.d=1e8-1})}
   /* içeriden bakınca (kamera tavan seviyesinin altında) tavanın alt yüzü dolu görünür; yukarıdan bakınca eskisi gibi şeffaf */
   /* tavan: alttan bakınca (kamera yüksekliği DC*sp tavandan düşük) alt yüz dolu, üst yüz ve kalınlık yüzleri hiç çizilmez; üstten bakınca tavan şeffaf */
-  try{if(o.tvc&&!acik){if(DC*sp<Hz){var ctr_=[0,0,0],nt_=0;F.forEach(function(f){if(f.tp&&!f.ns&&f.p){ctr_[0]+=f.p[0][0];ctr_[1]+=f.p[0][1];nt_++}});ctr_[0]/=nt_||1;ctr_[1]/=nt_||1;F=F.filter(function(f){if(f.tp&&!f.ns&&f.p&&f.p.length===4){var a_=f.p[0],b_=f.p[1],mx_=(a_[0]+b_[0])/2,my_=(a_[1]+b_[1])/2,vx_=mx_-ctr_[0],vy_=my_-ctr_[1],ex_=b_[0]-a_[0],ey_=b_[1]-a_[1],ol_=Math.hypot(ex_,ey_)||1,nx_=ey_/ol_,ny_=-ex_/ol_;if(nx_*vx_+ny_*vy_<0){nx_=-nx_;ny_=-ny_}var dn_=pr([mx_+nx_*100,my_+ny_*100,Hz]).d-pr([mx_,my_,Hz]).d;if(dn_<0){f.op=1;f.c='#f8fafc';return true}return false}return !f.tp&&!(f.c==='none'&&f.p&&f.p.length>2&&f.p.every(function(q){return Math.abs(q[2]-Hz)<1}))});F.forEach(function(f){if(f.tv===1&&f.p&&f.p.length>=3){f.op=1;f.ceil=1;if(!o.tvs)f.c='#f8fafc';f.d=1e9}else if(f.tw!=null&&f.ns&&o.selw!==f.tw&&f.p&&f.p.every(function(q){return Math.abs(q[2]-Hz)<1})){f.ceil=1;f.op=1;f.c='#f8fafc';f.d=1e9}})}else{F.forEach(function(f){if(f.tp||(f.tv===1&&f.p&&f.p.length>=3)){f.op=0;f.cs=1}})}}}catch(e_){}
+  try{if(o.tvc&&!acik){if(DC*sp<Hz){var ctr_=[0,0,0],nt_=0;F.forEach(function(f){if(f.tp&&!f.ns&&f.p){ctr_[0]+=f.p[0][0];ctr_[1]+=f.p[0][1];nt_++}});ctr_[0]/=nt_||1;ctr_[1]/=nt_||1;F=F.filter(function(f){if(f.tp&&!f.ns&&f.p&&f.p.length===4){var a_=f.p[0],b_=f.p[1],mx_=(a_[0]+b_[0])/2,my_=(a_[1]+b_[1])/2,vx_=mx_-ctr_[0],vy_=my_-ctr_[1],ex_=b_[0]-a_[0],ey_=b_[1]-a_[1],ol_=Math.hypot(ex_,ey_)||1,nx_=ey_/ol_,ny_=-ex_/ol_;if(nx_*vx_+ny_*vy_<0){nx_=-nx_;ny_=-ny_}var dn_=pr([mx_+nx_*100,my_+ny_*100,Hz]).d-pr([mx_,my_,Hz]).d;if(dn_<0){f.op=1;f.c='#f8fafc';return true}return false}return !f.tp&&!(f.c==='none'&&f.p&&f.p.length>2&&f.p.every(function(q){return Math.abs(q[2]-Hz)<1}))});F.forEach(function(f){if(f.tv===1&&f.p&&f.p.length>=3){f.op=1;f.ceil=1;if(!o.tvs)f.c='#f8fafc';f.d=1e9}else if(f.tw!=null&&f.ns&&o.selw!==f.tw&&f.p&&f.p.every(function(q){return Math.abs(q[2]-Hz)<1})){f.ceil=1;f.op=1;f.c='#f8fafc';f.d=1e9}})}else{F=F.filter(function(f){return !(f.tp||(f.tv===1&&f.p&&f.p.length>=3))})}}}catch(e_){}
   F.sort(function(a,b){return b.d-a.d});
   var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
   all.forEach(function(q){mnx=Math.min(mnx,q.x);mxx=Math.max(mxx,q.x);mny=Math.min(mny,q.y);mxy=Math.max(mxy,q.y)});
@@ -2835,6 +2835,8 @@ function cizim3dHam(o){
   function TY(v){return pT+(v-mny)*sc+((Hh-pT-pB)-(mxy-mny)*sc)/2}
   /* silikleşen duvardaki her şey (kapı, pencere, kolon, kiriş, tesisat) duvarla birlikte silikleşir; seçili eleman görünür kalır */
   var SD={};F.forEach(function(f){if(f.ii==null&&f.fl==null&&(f.wi||f.aw)&&(onde(f)||(!DKATI&&yakin(f))))SD[f.wi?f.wi:nw+f.aw]=1});
+  /* gizlenen duvarın üst şeridi havada kalmasın */
+  if(DKATI&&!D3F)F=F.filter(function(f){if(f.ns&&f.tw&&SD[f.tw])return false;return !(f.c==='none'&&!f.sk&&f.ii==null&&!f.arw&&!f.hit&&f.p&&f.p.length>2&&f.p[0][2]>1000&&f.p.every(function(q){return Math.abs(q[2]-f.p[0][2])<1}))});
   function silik(f){if(f.zemin)return false;if(f.ii!=null){var it=o.items[f.ii];return !!it&&!secGrup(o,f.ii)&&!!SD[it.wall]}if(f.fl!=null)return !!SD[f.fl];return DKATI?onde(f):(onde(f)||yakin(f))}
   var g='';
   function wKes(f){var k=f.wi!=null?f.wi-1:nw+f.aw-1,w=DW[k];if(!w||!f.p||f.p.length<3)return null;var dx=w.ux,dy=-w.uy,sv=f.p.map(function(p){return p[0]*dx+p[1]*dy}),mn=Math.min.apply(null,sv),mx=Math.max.apply(null,sv),ln=mx-mn;if(ln<1)return null;var d0=0,n0=0,d1=0,n1=0;f.p.forEach(function(p,i){var d=pr(p).d;if(sv[i]-mn<ln/2){d0+=d;n0++}else{d1+=d;n1++}});if(!n0||!n1)return null;var nm=d0/n0<d1/n1,cut=Math.min(2500,ln*.6),lo=nm?mn+cut:mn-1,hi=nm?mx+1:mx-cut,P=f.p,out=[];for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length],sa=a[0]*dx+a[1]*dy,sb=b[0]*dx+b[1]*dy,ia=sa>=lo&&sa<=hi,ib=sb>=lo&&sb<=hi;if(ia)out.push(a);if(ia!==ib){var edge=ia?(sb>hi?hi:lo):(sa>hi?hi:lo),t=(edge-sa)/(sb-sa);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}}return out.length>=3?out.map(pr):null}
