@@ -17,7 +17,8 @@ A.renkAd=function(it,alan){var i=alan==='g'?it.grenk:it.renk;if(i==null||!MRENKL
   return MRENKLER[i][0]};
 A.dokuSrc=function(){return oku('armode-doku')};
 /* Baza · Taç · Kalınlaştırma · düz tabla ayrı renk grubu (prenk); modüllerin üstünde saklanır */
-function parcalar(o){try{return (o||oda()).items||[]}catch(x){return []}}
+function liste(){try{if(window.MP&&MP.liste){var l=MP.liste();if(l)return l}return oda().items||[]}catch(x){return []}}
+function parcalar(o){return o?o.items||[]:liste()}
 A.grupCol=function(o){var q=parcalar(o).filter(function(i){return i.t==='mobilya'&&i.prenk!=null})[0];return q&&MRENKLER[q.prenk]?(q.prenk===A.RAL?q.poz||MRENKLER[q.prenk][1]:MRENKLER[q.prenk][1]):null};
 /* iki yanında da modül olan kapama/tabla: kendi rengi verilebilir */
 A.ortada=function(o,it){if(!it||it.mt!=='kal')return false;var a=it.off||0,b=a+(it.gen||0),L=parcalar(o).filter(function(i){return i.t==='mobilya'&&i.wall===it.wall&&i.gen!=null&&!/^(kal|tac|tzg|bzk)$/.test(i.mt||'')});
@@ -25,9 +26,14 @@ A.ortada=function(o,it){if(!it||it.mt!=='kal')return false;var a=it.off||0,b=a+(
 A.kalRenk=function(o,it){return (it.renk!=null&&A.ortada(o,it))?A.renk(it,'k'):A.grupCol(o)};
 A.tacRenk=function(o){return A.grupCol(o)};
 A.boya=function(alan,i,hepsi,ek){
-  var o=oda(),sec=(window.MP&&MP.secili)?MP.secili():null;
+  var o={items:liste()},sec=(window.MP&&MP.secili)?MP.secili():null;
   var L=hepsi?(o.items||[]).filter(function(q){return q.t==='mobilya'}):(sec?[sec]:[]);
   if(!L.length){toast(hepsi?'Odada mobilya yok':'Önce bir mobilyaya dokunun');return false}
+  if(alan==='h'){ /* her şey: gövde, kapak, baza, taç, kalınlaştırma, tabla aynı renk */
+    if(!hepsi&&sec.mt==='kal'&&!A.ortada(o,sec))alan='p';
+    else{var v=i<=0?null:i;L.forEach(function(it){it.grenk=it.renk=v;it.ahs=null;if(hepsi){it.prenk=v;if(it.mt==='kal')it.renk=null}
+        if(i===A.RAL&&ek){it.goz=it.oz=it.poz=ek.hex;it.gozAd=it.ozAd=ek.ad}});
+      try{kaydet()}catch(x){}yenile();toast('Renk: '+(i<=0?'Takım rengi':MRENKLER[i][0])+(hepsi?' · her şey':' · seçili modül'));return true}}
   /* ortadaki kapama seçiliyken yalnız o boyanır; uçtaki parça kendi grubunu boyar */
   var tek=!hepsi&&sec&&sec.mt==='kal'&&A.ortada(o,sec);
   if(!tek&&!hepsi&&sec&&sec.mt==='kal'&&alan!=='g')alan='p';
@@ -43,12 +49,12 @@ A.boya=function(alan,i,hepsi,ek){
 var PAL={alan:'k',hepsi:false};
 A.palet=function(alan){
   if(alan)PAL.alan=alan;
-  var sec=(window.MP&&MP.secili)?MP.secili():null;if(!sec)PAL.hepsi=true;
-  var e=document.getElementById('renkSheet');if(e)e.remove();e=document.createElement('div');e.id='renkSheet';
+  var sec=(window.MP&&MP.secili)?MP.secili():null;
+  var e=document.getElementById('renkSheet');if(!e){PAL.hepsi=!sec;if(!alan)PAL.alan='h'}else e.remove();if(!sec)PAL.hepsi=true;e=document.createElement('div');e.id='renkSheet';
   e.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:8600;background:var(--kart);color:var(--yazi);padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:75vh;overflow-y:auto';
-  var it=sec||((oda().items||[]).filter(function(q){return q.t==='mobilya'})[0])||{},simdi=PAL.alan==='g'?it.grenk:PAL.alan==='p'?it.prenk:it.renk;
+  var it=sec||(liste().filter(function(q){return q.t==='mobilya'})[0])||{},simdi=PAL.alan==='g'?it.grenk:PAL.alan==='p'?it.prenk:it.renk;
   var btn=function(at,t,on){return '<button type="button" class="btn kucuk'+(on?' ana':'')+'" style="flex:1;min-width:0;white-space:normal" '+at+'>'+t+'</button>'};
-  e.innerHTML='<div style="display:flex;gap:6px;margin-bottom:6px">'+btn('data-al="g"','Gövde',PAL.alan==='g')+btn('data-al="k"','Kapak / Klapa',PAL.alan==='k')+btn('data-al="p"','Baza · Taç · Tabla',PAL.alan==='p')+'<button type="button" class="btn kucuk" id="renkX">'+CIs('kapat')+'</button></div>'
+  e.innerHTML='<div style="display:flex;gap:6px;margin-bottom:6px">'+btn('data-al="h"','Her şey',PAL.alan==='h')+btn('data-al="g"','Gövde',PAL.alan==='g')+btn('data-al="k"','Kapak / Klapa',PAL.alan==='k')+btn('data-al="p"','Baza · Taç · Tabla',PAL.alan==='p')+'<button type="button" class="btn kucuk" id="renkX">'+CIs('kapat')+'</button></div>'
     +'<div style="display:flex;gap:6px;margin-bottom:8px">'+btn('data-hp="0"','Seçili modül',!PAL.hepsi)+btn('data-hp="1"','Tüm modüller',PAL.hepsi)+'</div>'
     +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+MRENKLER.map(function(r,i){
       var d=A.dokuSrc(),bg=i===0?'repeating-linear-gradient(45deg,#e5e7eb,#e5e7eb 6px,#fff 6px,#fff 12px)':i===A.RAL?'conic-gradient(#b91c1c,#eab308,#15803d,#1d4ed8,#7e22ce,#b91c1c)':i===A.DOKU?(d?'url('+d+') center/cover':'#d1d5db'):r[1]==='url(#ahsd)'?'url('+WOOD_IMG+') center/cover':r[1];

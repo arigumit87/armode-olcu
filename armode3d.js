@@ -282,6 +282,7 @@ function tezgah(P,it){
 function modul(grup,f,o){
   DY=f.it.dyon==='yatay';
   var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
+  if(kil&&gc)kil.ic[gc]=gc; /* boyanan baza/taç rengi beyaz görünümde de kalsın */
   if(mt==='tzg'){tezgah(P,it);return}
   if(mt==='bzk'){var bc=gc||TAKIMLAR[TKI][5],be=it.der-40-T;P(0,it.gen,be,it.der-40,0,it.yuk,bc);if(it.dl!=null)P(0,T,it.dl,be,0,it.yuk,bc);if(it.dr!=null)P(it.gen-T,it.gen,it.dr,be,0,it.yuk,bc);return}
   if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=Tt+(it.yuk!=null?it.yuk:H-20-Tt),tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
