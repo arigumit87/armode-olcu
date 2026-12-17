@@ -101,7 +101,7 @@ function govde(P,it,x){
     if(alt)P(9,G-9,0,ARK,I0+T,I0+T+Math.min(ARMODE.BACK_H*10,hb-50),x.arka);
     else P(9,G-9,0,ARK,I0+9,Tz-9,x.arka);
   }
-  if(x.baza&&!x.bazaSerit)P(0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
+  if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
   var ik=it.ickal;if(ik){[[ik.sol,T,T+50],[ik.sag,G-T-50,G-T]].forEach(function(q){if(q[0])P(q[1],q[2],D-430,D-80,I0+T,Tz-T,x.govde)})}
   return alt;
 }
@@ -221,7 +221,7 @@ function acikKutu(P,it,x){
 function kalinlastirma(P,it,x){
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,c=x.kapakRenk,kt=it.kt||'kal';
   if(kt==='tabla'){P(0,G,0,D+20,Z,Z+T,c);return}
-  if(x.baza){if(!x.bazaSerit)P(0,G,D-40-T,D-40,Z,Z+x.baza,x.bazaRenk);Z+=x.baza}
+  if(x.baza){if(!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,Z+x.baza,x.bazaRenk);Z+=x.baza}
   if(kt==='duz'){P(0,G,0,D+20,Z,Tz,c);return}
   if(kt==='kapama'){var sg=x.komsuSag||!x.komsuSol;P(0,G,D,D+T,Z,Tz,c);if(sg)P(G-T,G,D+T-80,D,Z,Tz,c);else P(0,T,D+T-80,D,Z,Tz,c);return}
   if(G<T*2){P(0,G,0,D+T,Z,Tz,c);return}
@@ -289,8 +289,9 @@ function tezgah(P,it){
   (it.ust||[]).forEach(function(q){if(q[1]>q[0]&&q[2]>1480)P(q[0],q[1],0,30,1480,q[2],m)});
 }
 
+function yatayKoy(P){var d=DY;DY=true;P.apply(null,[].slice.call(arguments,1));DY=d}
 function modul(grup,f,o){
-  DY=f.it.dyon==='yatay';
+  var mt0=f.it.mt||'alt';DY=mt0==='bzk'||mt0==='tac'||(mt0!=='kal'&&f.it.dyon==='yatay'); /* baza, taç hep yatay · kapama, kalınlaştırma, 18 mm düz hep dikey */
   var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
   if(kil&&gc)kil.ic[gc]=gc; /* boyanan baza/taç rengi beyaz görünümde de kalsın */
   if(mt==='tzg'){tezgah(P,it);return}
@@ -305,7 +306,7 @@ function modul(grup,f,o){
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
   if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}
-  if(mt==='firin'&&!it.cihaz){var A=Z>0?Z:Z+120,F0=Math.max(A+100,Tz-600);if(x.baza&&!x.bazaSerit)P(0,G,D-40-T,D-40,Z,A,x.bazaRenk);
+  if(mt==='firin'&&!it.cihaz){var A=Z>0?Z:Z+120,F0=Math.max(A+100,Tz-600);if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,A,x.bazaRenk);
     P(0,G,0,D,A,F0,x.govde);kapak(P,x,1.5,G-1.5,A,F0-3,[G*0.35,G*0.65,(A+F0)/2-7,(A+F0)/2+7]);
     cihaz(PC,it,{G:G,D:D,Z:F0,Tz:Tz,H:H,govde:x.govde},'firin');ocakUstu(PC,G,D,Tz+(TAMD.tezgah?31:0));return}
   if(tur){cihaz(PC,it,x,tur);return}
