@@ -439,6 +439,13 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 .not{font-size:12px;color:var(--soluk)}
 /* üst sıra ikonları: hepsi aynı boy ve aynı görünüm */.ust #bMik:not(.on),.ust #bTema{background:var(--kart);border:1px solid var(--cizgi);box-shadow:none;color:var(--yazi)}.ust #bMik,.ust #bBt,.ust #bAyr,.ust #bTema,body.apk .ust #bCik{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;box-sizing:border-box}.ust #bMik svg,.ust #bBt svg,.ust #bAyr svg,.ust #bTema svg,.ust #bCik svg{width:18px;height:18px}
 /* tek ekran: çizim başlığındaki düğmeler sığmazsa alta sarılır, sayfa yana kaymaz */.kart h2{flex-wrap:wrap;gap:6px}.kart h2 .gorunum{flex-wrap:wrap;justify-content:flex-end;max-width:100%;min-width:0}html,body{overflow-x:hidden;max-width:100vw}
+
+/* çizim araç çubukları: sade köşeli düğme + ince çizgi ikon */
+.yz .yzust svg,.yz .yz3t svg,.yz #yuGz svg,.yz #yuCz svg,.yz #yuKes2 svg,.yz .yzTamS svg{box-sizing:border-box!important;width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.8!important}
+.yz .yzust svg[viewBox="0 0 16 34"]{width:14px!important;height:30px!important}
+.yz .yzust .btn.ic,.yz .yzust #yuBle,.yz .yz3t .btn.ic,.yz #yuGz,.yz #yuCz,.yz #yuKes2,.yz .yzTamS .btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:10px!important;background:var(--kart)!important;border:1px solid var(--cizgi)!important;color:var(--lazer)!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;text-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.yz .yz3t .btn.ic.on,.yz .yz3t .btn.ic.ana,.yz .yz3t.acik #yuMo,.yz #yuGz.on,.yz #yuCz.on{background:var(--grad,var(--lazer))!important;border-color:transparent!important;color:#fff!important}
+.yz #yuCz:not(.on)::after{left:8px;right:8px;top:17px;height:1.8px}
 </style>
 </head>
 <body>
@@ -1454,7 +1461,7 @@ function yuruyus(ei,cizBasla){
   function mpYerles(){var yz=$('yz'),al=$('yzAlan');if(!yz||!al)return;var a=al.getBoundingClientRect(),y=yz.getBoundingClientRect(),us=$('mpUst'),sl=$('mpSol');
     if(us){us.style.left=(a.right-y.left-44)+'px';us.style.top=(a.top-y.top+6)+'px'}
     if(sl){sl.style.left=(a.left-y.left+6)+'px';sl.style.top=(a.top-y.top+6)+'px'}
-    var ek=$('mpEkle');if(ek){var g=gor==='3b'&&!yz.classList.contains('mbl')&&W_var();ek.style.display=g?'flex':'none';ek.style.left=(a.left-y.left+8)+'px';ek.style.top=(a.bottom-y.top-96)+'px'}}
+    var ek=$('mpEkle');if(ek){var g=gor==='3b'&&!yz.classList.contains('mbl')&&W_var();ek.style.display=g?'flex':'none';ek.style.left=(a.left-y.left+8)+'px';ek.style.top=(a.bottom-y.top-48)+'px'}}
   function W_var(){return W.length>0}
   function mpYerlestir(){for(var k=0;k<3;k++){if(!M||M.t!=='mobilya'||M.edit!=null)break;var n=IT.length;var b=document.querySelector('#yuKp [data-k="✓"]');if(!b)break;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));if(IT.length>n&&(!M||M.edit!=null||IT.length>n))break}}
   var MPK=false;
@@ -2302,7 +2309,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='18.12 22:30';
+var SURUM='18.12 22:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
