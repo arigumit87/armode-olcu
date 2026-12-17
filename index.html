@@ -2512,7 +2512,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 15:00';
+var SURUM='19.12 15:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3128,7 +3128,8 @@ function cizim3dHam(o){
   if(o.hv){var hw_=DW[o.hv-1];if(hw_){YK.yaw=Math.atan2(-hw_.nx,hw_.ny)+Math.PI;YK.pitch=-0.12}} /* gizlenen duvarın yerinden odaya bakış: karşı ve yan duvarlar + tavan */
   var cs=Math.cos(YK.yaw),sn=Math.sin(YK.yaw),cp=Math.cos(YK.pitch),sp=Math.sin(YK.pitch);
   var RR=1;F.forEach(function(f){f.p.forEach(function(q){RR=Math.max(RR,Math.hypot(q[0],q[1],q[2]))})});var DC=RR*2.6;
-  var IK_=window.ARM6&&ARM6.iki(),cq=IK_?1:cp,sq=IK_?0:sp,ze=IK_?DC*Math.tan(Math.max(-.35,Math.min(.6,YK.pitch))):0;
+  /* 2-Nokta yalnız göz hizasında dikeyleri düz tutar; yukarıdan bakışta kaydırma yamulttuğu için yumuşakça normal perspektife geçer */
+  var IK_=window.ARM6&&ARM6.iki(),ik_=IK_?Math.max(0,Math.min(1,(YK.pitch-.25)/.35)):1,th_=YK.pitch*ik_,cq=IK_?Math.cos(th_):cp,sq=IK_?Math.sin(th_):sp,ze=IK_?DC*Math.tan(Math.max(-.35,YK.pitch*(1-ik_))):0;
   function pr(p){var X1=p[0]*cs-p[1]*sn,Y1=p[0]*sn+p[1]*cs,Z1=p[2],Y2=Y1*cq-Z1*sq,Z2=Y1*sq+Z1*cq-ze,f0=DC/Math.max(DC*.25,DC+Y2);return {x:X1*f0,y:-Z2*f0,d:Y2}}
   if(D3F){var fw=o.selw>0&&o.selw<=nd?o.selw:0;if(!fw){var bd=1e9;DW.forEach(function(w,k){var dn=pr([w.nx,-w.ny,0]).d-pr([0,0,0]).d;if(dn<bd){bd=dn;fw=k+1}})}
     F=F.filter(function(f){return f.w2==null||f.w2===fw});DW=DW.map(function(w,k){return k+1===fw?w:Object.assign({},w,{hid:1})})}
