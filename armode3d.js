@@ -137,13 +137,16 @@ function cekOn(P,x,u0,u1,za,zu,kulp){ /* çekmece klapası: golada üstte profil
   if(x.gola){golaYatay(P,x,zu);kapak(P,x,u0,u1,za,zu-33)}else kapak(P,x,u0,u1,za,zu-3,kulp)}
 /* gardırop gizli çekmece: kabin ön hizasından 8 cm içeride, yanlarda 5 cm U kalınlaştırma */
 function gizliCek(P,it,x,za){
-  var n=it.gcek,G=x.G,D=x.D,c=x.govde,H=n*203+24,zu=za+H,on=D-80,ar=on-350,k=T+50;
+  var n=it.gcek||0,G=x.G,D=x.D,c=x.govde,H=n*203+24,zu=za+H,on=D-80,ar=on-350,k=T+50;
+  /* gizli klapa: (varsa gizli çekmecelerin üstünde) 30 cm, gövde renginde, 8 cm içeride */
+  if(it.gklapa&&G>=300){var kz=za+(n&&G>=400&&zu<=x.Tz-T?H:0),ku=kz+300,on_=D-80;
+    if(ku+T<=x.Tz-T){P(T,G-T,ARK,on_,kz,kz+T,c);P(T+3,G-T-3,on_-T,on_,kz+T+3,ku-3,c);P(T,G-T,ARK,on_,ku,ku+T,c)}}
   if(!n||G<400||zu>x.Tz-T)return;
   [[T,k,k-T],[G-k,G-T,G-k]].forEach(function(q){P(q[0],q[1],on-T,on,za,zu,c);P(q[0],q[1],ar,ar+T,za,zu,c);P(q[2],q[2]+T,ar+T,on-T,za,zu,c)});
   var ray=it.ray||KAYAR.ray,bos=(ray==='telescopic'?13:5),R=calcDrawer(G/10,D/10,ray,it.kasa||KAYAR.kasa,true),L=R.rayD*10,
       u0=k+bos,u1=G-k-bos,e1=on-T,e0=Math.max(ARK+2,e1-L);
   for(var i=0;i<n;i++){var z=za+12+i*203;
-    P(k+3,G-k-3,e1,on,z,z+200,x.kapakRenk);
+    P(k+3,G-k-3,e1,on,z,z+200,c); /* gizli çekmece ve klapası gövde renginde */
     P(u0,u1,e0,e1,z+20,z+24,c);P(u0,u0+T,e0,e1,z+24,z+130,c);P(u1-T,u1,e0,e1,z+24,z+130,c);P(u0+T,u1-T,e0,e0+T,z+24,z+110,c)}
 }
 
@@ -180,7 +183,7 @@ function icDonanim(P,it,x,za,zu){ /* askı borusu, ayakkabı rafı, iç LED */
 }
 function dolap(P,it,x){
   var mt=it.mt||'alt',n=it.not||'',G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,alt=govde(P,it,x),A=Z+x.baza,cek=cekSayisi(it),kap=kapakSayisi(it),H=Tz-A,i,za,zu;
-  var raf=function(z){P(T,G-T,ARK,D-2,z-T/2,z+T/2,x.govde)};
+  var raf=function(z){if(!ARM6.gardrop(mt)&&(it.gcek||it.gklapa)&&z<A+(it.gcek?it.gcek*203+24:0)+(it.gklapa?318:0)+40)return;P(T,G-T,ARK,D-2,z-T/2,z+T/2,x.govde)};
   if((mt==='elb'||mt==='ves'||/^ecek[234]$/.test(mt))&&Z===0&&Tz>=1900){ /* 3 katlı gardırop */
     var en=/^ecek[234]$/.test(mt)?+mt.slice(-1):2,eC=100+(en===2?460:en===3?640:820),adim=(eC-A)/en,nk=G<500?1:2;
     raf(eC);raf(1800);
@@ -192,7 +195,7 @@ function dolap(P,it,x){
     kapakSirasi(P,it,x,eC,Math.min(1800,Tz),nk,'orta');if(Tz>1800)kapakSirasi(P,it,x,1800,Tz,nk,'alt');return}
   if((mt==='elbk'||mt==='vesk')&&Z===0){var nh=G<=450?1:2;raf(580);raf(1800);for(i=1;i<=(it.raf||0);i++)raf(590+1210*i/((it.raf||0)+1));icDonanim(P,it,x,590,1800);gizliCek(P,it,x,590);
     kapakSirasi(P,it,x,A,580,nh,'ust');kapakSirasi(P,it,x,580,Math.min(1800,Tz),nh,'orta');if(Tz>1800)kapakSirasi(P,it,x,1800,Tz,nh,'alt');return}
-  if(it.gcek&&ARM6.gardrop(mt))gizliCek(P,it,x,A+T);
+  if((it.gcek||it.gklapa)&&ARM6.gizliOlur(mt))gizliCek(P,it,x,A+T);
   if(cek){
     if(mt==='tv'){var w=G/cek;for(i=0;i<cek;i++){if(i)P(w*i-T/2,w*i+T/2,ARK,D-2,A+T,Tz-T,x.govde);
         if(x.gizli)P(w*i+T+5,w*(i+1)-T-5,D-300,D-10,A+T+10,A+T+28,x.govde);
