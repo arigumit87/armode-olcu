@@ -141,6 +141,26 @@ public class KurulumPlugin extends Plugin {
         }
     }
 
+    // render görüntüsünü telefonun galerisine (Resimler/ARMODE) yazar; izin gerekmez (Android 10+)
+    @PluginMethod
+    public void galeri(PluginCall call) {
+        if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("eski android"); return; }
+        try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, call.getString("ad", "ARMODE.jpg"));
+            v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ARMODE");
+            android.content.ContentResolver cr = getContext().getContentResolver();
+            Uri u = cr.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            try (java.io.OutputStream o = cr.openOutputStream(u)) {
+                o.write(android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT));
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("yazilamadi");
+        }
+    }
+
     private boolean kisik = false;
 
     private void ses(boolean kis) {

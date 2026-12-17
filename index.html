@@ -2502,7 +2502,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 12:25';
+var SURUM='19.12 12:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3682,7 +3682,7 @@ var SES_YARDIM=[
  ['Modül paneli (modüle dokunduktan sonra)',['ölçü sekmesi / kapak sekmesi / iç dizayn / renk ve doku sekmesi','sola yasla / sağa yasla','duvarları gizle / duvarları göster','pdf al','genişlik 60','ray teleskopik / ray blum · kasa bordürlü / kasa bordürsüz (yalnız o modül)','modül ekle','paneli küçült / paneli büyüt','modülü onayla / paneli kapat / modülü kopyala / modülü sil','kapakları gizle / kapakları göster','tesisatı göster / tesisatı sakla','modül ölçülerini göster / modül ölçülerini gizle']],
  ['Maket paneli',['mobilya sekmesi · yerleştir','açık kutu / düz kapak / cam kapak / gola kapak · açılış sol, sağ, çift, kalkar','dış kenar yok / duvar kapama ekle / açık kalınlaştırma ekle / kör köşe yap','taç yok / 4 / 10 / 220 / tavan','raf sayısı 2 · tek askı / çift askı / çekmeli askı / ayakkabı rafı','dolap içi led aç / kapat · arkalık var / yok','zemin meşe / ceviz / mermer / antrasit / yükle']],
  ['Renk ve kapak tipi',['gövde rengi beyaz / kapak rengi dolunay','kapak rengi ral 7016','çıtalı panel / tv arka panosu / 55 inç tv / 65 inç tv','(renk adı) renginin adını (yeni ad) yap','tüm kapak rengi antrasit','gola / kulplu kapak / tüm gola','gizli çekmece üç / gizli çekmeceyi kaldır','gizli klapa ekle / gizli klapayı kaldır','kör kapama aç / kör kapama kapat']],
- ['Perspektif ve render',['iki nokta aç / iki nokta kapat','render al, sonra: sahne 1 kaydet / sahne 2','sahneleri renderla','render galerisi']],
+ ['Perspektif ve render',['iki nokta aç / iki nokta kapat','render al, sonra: sahne 1 kaydet / sahne 2','sahneleri renderla','render durdur','render galerisi']],
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz']],
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
  ['Tesisat',['tesisat','elektrik / su / ısıtma bölümü','priz / anahtar / evye / kombi / doğalgaz']],
@@ -3948,6 +3948,7 @@ function sesCoz(s,ham){
     if(R(/^sahne(?:yi)? (?:(bir|iki|üç|[1-9]) )?kaydet$|^(bir|iki|üç|[1-9]) numaralı sahneyi kaydet$/)){if(!window.RN){toast('Önce “render al” deyin');return true}var sn_=m[1]||m[2];RN.kaydetSahne(sn_?SY_[sn_]||+sn_:null);return true}
     if(R(/^sahne (bir|iki|üç|[1-9])(?: aç| göster)?$/)){if(!window.RN){toast('Önce “render al” deyin');return true}RN.sahne(SY_[m[1]]||+m[1]);return true}
     if(R(/^(?:seçili )?sahneleri render(?:la| al| et)$/)){if(!window.RN){toast('Önce “render al” deyin');return true}var e_=document.getElementById('rnSecim');if(e_)e_.remove();ARM6.renderla(null,true);return true}
+    if(R(/^render(?:ı|i)?(?: durdur| iptal(?: et)?)$/)){ARM6.durdur();return true}
     if(R(/^(render galerisi|galeri(?:yi)?(?: aç| göster)?)$/)){ARM6.galeri();return true}
     if(R(/^(renk|rengi değiştir|renk seç|renkler)$/)){renkAc();return true}
     if(R(/^renk (.+)$/)){var rn_=m[1].replace(/ı/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ö/g,'o').toLowerCase(),ri_=-1;MRENKLER.forEach(function(x,i){var n=x[0].toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ö/g,'o');if(ri_<0&&!x[2]&&(n.indexOf(rn_)===0||(rn_==='ahsap'&&i===11)||(rn_==='takim'&&i===0)))ri_=i});if(ri_>=0){renkSec(ri_)}else toast('Renk bulunamadı');return true}

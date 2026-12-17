@@ -206,39 +206,68 @@ A.ikiAyar=function(v,sessiz){yaz('armode-iki',v?'1':'0');if(!sessiz){yenile();if
 
 /* ---- sahne renderları ---- */
 function anahtar(){var o=oda()||{};return 'armode-render-'+(typeof DB==='object'&&DB.a||'')+'-'+(o.ad||'')}
-A.renderlar=function(){try{return JSON.parse(oku(anahtar())||'[]')}catch(x){return []}};
-function sakla(L){if(!yaz(anahtar(),JSON.stringify(L)))toast('Renderlar telefonda saklanamadı (yer yok), galeriden kaydedin')}
+A.renderlar=function(key){try{return JSON.parse(oku(key||anahtar())||'[]')}catch(x){return []}};
+function sakla(L,key){if(!yaz(key||anahtar(),JSON.stringify(L)))toast('Renderlar telefonda saklanamadı (yer yok), galeriden kaydedin')}
 function tarif(){
   var M=(oda().items||[]).filter(function(q){return q.t==='mobilya'&&!/^(tzg|tac|bzk)$/.test(q.mt||'')}),it=M[0]||{};
   var ing={'Takım rengi':'white','Beyaz':'white','Dolunay':'light warm grey','Gri':'grey','Antrasit':'anthracite grey','Açık meşe':'light oak wood','Ceviz':'walnut wood','Bal Meşe (doku)':'honey oak wood','Kumtaşı':'sandstone beige','Derin Ud':'dark oud wood','Bej':'beige','Ahşap + beyaz':'oak wood and white'};
   var ad=function(a){var n=A.renkAd(it,a);return ing[n]||n};
   return 'photorealistic interior photograph of the same room, same camera angle and same furniture layout, '+ad('k')+' matte lacquer cabinet doors, '+ad('g')+' cabinet carcass, porcelain countertop and backsplash, '+(TAMD.led?'warm LED strip lighting under the upper cabinets, ':'')+'soft daylight, realistic shadows and reflections, straight vertical lines, high detail'}
 var gmModel=null;
-async function gemini(kare){
+async function gemini(kare,metin){
   var k=GEM.al('armode_gem_key');if(!k)return null;var kok='https://generativelanguage.googleapis.com/v1beta/';
   var mods=gmModel?[gmModel]:[];
   if(!mods.length){try{var l=await (await fetch(kok+'models?pageSize=200',{headers:{'x-goog-api-key':k}})).json();
     mods=(l.models||[]).filter(function(q){return /image/.test(q.name)&&(q.supportedGenerationMethods||[]).indexOf('generateContent')>=0}).map(function(q){return q.name.replace('models/','')}).reverse().slice(0,4)}catch(x){}}
   for(var i=0;i<mods.length;i++){if(IPTAL)return null;var ac=GAC=new AbortController(),z=setTimeout(function(){ac.abort()},90000);
-    try{var r=await fetch(kok+'models/'+mods[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:kare.split(',')[1]}},{text:'Turn this 3D furniture drawing into a '+tarif()+'. Do not move, add or remove any furniture.'}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
+    try{var r=await fetch(kok+'models/'+mods[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:kare.split(',')[1]}},{text:'Turn this 3D furniture drawing into a '+metin+'. Do not move, add or remove any furniture.'}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
       if(r.ok){var j=await r.json(),p=(j.candidates[0].content.parts||[]).filter(function(q){return q.inlineData||q.inline_data})[0];if(p){var d=p.inlineData||p.inline_data;gmModel=mods[i];return 'data:'+(d.mimeType||d.mime_type)+';base64,'+d.data}}}
     catch(x){}finally{clearTimeout(z)}}
   return null}
 var bekle=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var IPTAL=false,GAC=null,UYAN=null;
-async function horde(kare,durum){
+async function horde(kare,durum,metin,is){
   var kok='https://aihorde.net/api/v2/',bas={'Content-Type':'application/json','apikey':'0000000000','Client-Agent':'armode-olcu:1.0:github.com/arigumit87/armode-olcu'};
   var m=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=kare});
   /* anonim sınır: uzun kenar 576, 64'ün katı */
   var k=576/Math.max(m.width,m.height),w=Math.max(192,Math.round(m.width*k/64)*64),h=Math.max(192,Math.round(m.height*k/64)*64),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,0,w,h);
-  var r=await fetch(kok+'generate/async',{method:'POST',headers:bas,body:JSON.stringify({prompt:tarif()+' ### blurry, distorted, deformed, text, watermark, people',params:{width:w,height:h,steps:25,cfg_scale:7,denoising_strength:0.45,sampler_name:'k_euler_a',n:1},source_image:c.toDataURL('image/jpeg',.92).split(',')[1],source_processing:'img2img',nsfw:false,censor_nsfw:true,r2:false})});
+  var r=await fetch(kok+'generate/async',{method:'POST',headers:bas,body:JSON.stringify({prompt:metin+' ### blurry, distorted, deformed, text, watermark, people',params:{width:w,height:h,steps:25,cfg_scale:7,denoising_strength:0.45,sampler_name:'k_euler_a',n:1},source_image:c.toDataURL('image/jpeg',.92).split(',')[1],source_processing:'img2img',nsfw:false,censor_nsfw:true,r2:false})});
   var j=await r.json();if(!j.id)throw new Error(j.message||'servis isteği almadı');
-  for(var t=0;t<60;t++){await Promise.race([bekle(5000),new Promise(function(r){UYAN=r})]);if(IPTAL){try{fetch(kok+'generate/status/'+j.id,{method:'DELETE',headers:bas})}catch(x){}throw new Error('durduruldu')}var q=await (await fetch(kok+'generate/check/'+j.id)).json();
+  if(is){is.id=j.id;is.t=Date.now();yaz('armode-is',JSON.stringify(is))}
+  return hordeBekle(j.id,durum,kok,bas)}
+/* sıra uzun olabilir: 45 dk beklenir; bağlantı kopsa da (arka plan) denemeye devam eder */
+async function hordeBekle(id,durum,kok,bas){
+  kok=kok||'https://aihorde.net/api/v2/';var son=Date.now()+45*60000;
+  while(Date.now()<son){await Promise.race([bekle(5000),new Promise(function(r){UYAN=r})]);
+    if(IPTAL){try{fetch(kok+'generate/status/'+id,{method:'DELETE',headers:bas||{'apikey':'0000000000'}})}catch(x){}throw new Error('durduruldu')}
+    var q;try{var c=await fetch(kok+'generate/check/'+id);if(c.status===404)throw 404;q=await c.json()}catch(x){if(x===404)throw new Error('servis isteği sildi');continue}
     if(q.faulted)throw new Error('servis hata verdi');if(q.is_possible===false)throw new Error('şu an uygun gönüllü bilgisayar yok');
-    if(q.done){var s=await (await fetch(kok+'generate/status/'+j.id)).json(),g=s.generations&&s.generations[0];if(!g||g.censored)throw new Error('servis görüntüyü vermedi');
+    if(q.done){var s;try{s=await (await fetch(kok+'generate/status/'+id)).json()}catch(x){continue}var g=s.generations&&s.generations[0];if(!g||g.censored)throw new Error('servis görüntüyü vermedi');
       return g.img.slice(0,4)==='http'?g.img:'data:image/webp;base64,'+g.img}
-    durum('sırada '+(q.queue_position||0)+' · yaklaşık '+(q.wait_time||0)+' sn')}
+    durum('sırada '+(q.queue_position||0)+' · yaklaşık '+Math.ceil((q.wait_time||0)/60)+' dk')}
   throw new Error('zaman aşımı')}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&UYAN)UYAN()});
+/* telefonun galerisine (Resimler/ARMODE) yazar; eski APK'da Belgeler'e düşer */
+async function galeriyeYaz(jpg,ad){
+  if(!window.APK)return '';var P=window.Capacitor.Plugins,veri=jpg.split(',')[1];
+  try{await P.Kurulum.galeri({ad:ad,data:veri});return 'Galeri'}catch(x){}
+  try{await P.Filesystem.writeFile({path:ad,data:veri,directory:'DOCUMENTS'});return 'Belgeler'}catch(x){return ''}}
+/* küçük durum etiketi: ekranı kapatmaz */
+function cip(){var e=document.getElementById('rnCip');if(e)return e;e=document.createElement('div');e.id='rnCip';
+  e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:9200;display:flex;align-items:center;gap:8px;max-width:92vw;padding:4px 4px 4px 12px;border-radius:999px;background:var(--kart);color:var(--yazi);border:1px solid var(--lazer);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:12px;white-space:nowrap';
+  e.innerHTML='<span id="rnDurum"></span><button type="button" class="btn kucuk" id="rnDur" aria-label="Render durdur">'+CIs('kapat')+'</button>';document.body.appendChild(e);
+  e.querySelector('#rnDur').onclick=function(){A.durdur()};return e}
+function cipSil(){var e=document.getElementById('rnCip');if(e)e.remove()}
+A.durdur=function(){if(!mesgul){toast('Süren render yok');return}IPTAL=true;if(GAC)GAC.abort();if(UYAN)UYAN();cipSil();toast('Render durduruldu')};
+/* uygulama kapanmışsa: bekleyen AI işini açılışta tamamlar */
+async function surdur(){var is=null;try{is=JSON.parse(oku('armode-is')||'null')}catch(x){}
+  if(!is||!is.id||mesgul)return;if(Date.now()-is.t>60*60000){yaz('armode-is','');return}
+  mesgul=true;IPTAL=false;cip();var durum=function(t){var d=document.getElementById('rnDurum');if(d)d.textContent='Sahne '+is.n+' · '+t};durum('bekleyen render…');
+  try{var img=await kucult(await hordeBekle(is.id,durum));var L=A.renderlar(is.key).filter(function(q){return q.n!==is.n});sakla(L.concat([{n:is.n,jpg:img,kaynak:'AI Horde'}]).sort(function(a,b){return a.n-b.n}),is.key);
+    var y=await galeriyeYaz(img,'ARMODE-Sahne'+is.n+'-'+Date.now()+'.jpg');toast('Sahne '+is.n+' render hazır'+(y?' · '+y+'’e kaydedildi':''))}
+  catch(x){if(!IPTAL)toast('Bekleyen render alınamadı')}
+  yaz('armode-is','');cipSil();mesgul=false}
+setTimeout(surdur,2500);
 async function kucult(src){try{var m=await new Promise(function(ok,no){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=no;i.src=src});
   var k=Math.min(1,1000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}catch(x){return src}}
 function ust(id){var e=document.getElementById(id);if(e)e.remove();e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;inset:0;z-index:9100;background:var(--kart);color:var(--yazi);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))';document.body.appendChild(e);return e}
@@ -258,20 +287,24 @@ A.renderla=async function(nolar,ai){
   if(mesgul){toast('Render sürüyor');return}
   var L=RN.sahneler().filter(function(q){return !nolar||nolar.indexOf(q.n)>=0}).sort(function(a,b){return a.n-b.n});
   if(!L.length){toast('Önce “Sahneyi Kaydet” ile sahne kaydedin');return}
-  mesgul=true;IPTAL=false;var e=ust('rnBekle');e.innerHTML='<div id="rnDurum" style="margin-top:40vh;text-align:center">Kareler alınıyor…</div><div style="text-align:center;margin-top:18px"><button type="button" class="btn ana" id="rnDur">'+CIs('kapat')+' Durdur</button></div>';
-  document.getElementById('rnDur').onclick=function(){IPTAL=true;if(GAC)GAC.abort();if(UYAN)UYAN();e.remove();toast('Render durduruldu · 3B kare kondu')};
-  var durum=function(t){var d=document.getElementById('rnDurum');if(d)d.textContent=t},cikti=[],hata='';
+  mesgul=true;IPTAL=false;var e=ust('rnBekle');e.innerHTML='<div style="margin-top:40vh;text-align:center">Kareler alınıyor…</div>';
+  var durum=function(t){var d=document.getElementById('rnDurum');if(d)d.textContent=t},cikti=[],hata='',yer='';
   try{
-    var kareler=[];for(var i=0;i<L.length;i++){kareler.push({n:L[i].n,jpg:await RN.kare(L[i])})}
-    RN.geri();
+    /* oda ve tarif baştan alınır: render sürerken başka ekrana geçilebilir */
+    var key=anahtar(),metin=ai?tarif():'',kareler=[];for(var i=0;i<L.length;i++){kareler.push({n:L[i].n,jpg:await RN.kare(L[i])})}
+    RN.geri();e.remove();cip();
+    if(ai)toast('Render arka planda · geri dönebilirsiniz, uygulamayı kapatmayın');
     for(i=0;i<kareler.length;i++){var k=kareler[i],son=null,kaynak='3B kare';
       if(ai&&!IPTAL){durum('Sahne '+k.n+' AI render…');
-        try{son=await gemini(k.jpg);if(son)kaynak='Gemini';else{son=await horde(k.jpg,function(t){durum('Sahne '+k.n+' · '+t)});kaynak='AI Horde'}}catch(x){hata=IPTAL?'':x.message||'bağlantı yok';son=null;kaynak='3B kare'}}
-      cikti.push({n:k.n,jpg:await kucult(son||k.jpg),kaynak:son?kaynak:'3B kare'})}
-    var eski=A.renderlar().filter(function(q){return !cikti.some(function(c){return c.n===q.n})});
-    sakla(eski.concat(cikti).sort(function(a,b){return a.n-b.n}));
-    e.remove();A.galeri(cikti);if(hata)toast('AI render olmadı ('+hata+') · 3B kare kondu');
-  }catch(x){e.remove();toast('Render alınamadı')}
+        try{son=await gemini(k.jpg,metin);if(son)kaynak='Gemini';else if(!IPTAL){son=await horde(k.jpg,function(t){durum('Sahne '+k.n+' · '+t)},metin,{n:k.n,key:key});kaynak='AI Horde'}}catch(x){hata=IPTAL?'':x.message||'bağlantı yok';son=null}
+        yaz('armode-is','')}
+      if(IPTAL)break;
+      var sonuc={n:k.n,jpg:await kucult(son||k.jpg),kaynak:son?kaynak:'3B kare'};cikti.push(sonuc);
+      sakla(A.renderlar(key).filter(function(q){return q.n!==k.n}).concat([sonuc]).sort(function(a,b){return a.n-b.n}),key);
+      yer=await galeriyeYaz(sonuc.jpg,'ARMODE-Sahne'+k.n+'-'+Date.now()+'.jpg')||yer}
+    if(!IPTAL){cipSil();
+      if(hata)toast('AI render olmadı ('+hata+') · 3B kare kondu');else toast('Render hazır'+(yer?' · '+yer+'’e kaydedildi':' · render galerisinde'))}
+  }catch(x){e.remove();cipSil();toast('Render alınamadı')}
   finally{mesgul=false}};
 A.galeri=function(L){
   L=L||A.renderlar();if(!L.length){toast('Henüz render yok');return}
@@ -281,7 +314,7 @@ A.galeri=function(L){
     +'<div style="font-size:12px;color:var(--soluk)">Bu görüntüler imalat paftasının 2. sayfasına konur.</div>';
   e.onclick=async function(ev){var b=ev.target.closest('button');if(!b)return;if(b.id==='glX'){e.remove();return}
     var q=L[+b.dataset.i],ad='ARMODE-Sahne'+q.n+'-'+Date.now()+'.jpg',Pl=window.APK?window.Capacitor.Plugins:null;
-    try{if(Pl&&Pl.Filesystem){await Pl.Filesystem.writeFile({path:ad,data:q.jpg.split(',')[1],directory:'DOCUMENTS'});toast('Kaydedildi: Belgeler / '+ad)}
+    try{if(Pl&&Pl.Filesystem){var y=await galeriyeYaz(q.jpg,ad);toast(y?y+'’e kaydedildi':'Kaydedilemedi')}
       else{var a=document.createElement('a');a.href=q.jpg;a.download=ad;document.body.appendChild(a);a.click();a.remove();toast('İndirildi')}}catch(x){toast('Kaydedilemedi')}};
 };
 window.ARM6=A;
