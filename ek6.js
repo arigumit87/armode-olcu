@@ -91,7 +91,7 @@ A.kor=function(o){
     var pa=par(a,A_,b.D+T,b.D+T+40),pb=par(b,B_,a.D,a.D+T+40);
     bos.list.push({it:a.it,ad:'Kör kapama A (köşe)',u0:pa.u0,u1:pa.u1,e0:a.D,e1:a.D+T,z0:z0,z1:z1,boy:(z1-z0)/10,en:4.0});
     bos.list.push({it:b.it,ad:'Kör kapama B (bindirme)',u0:pb.u0,u1:pb.u1,e0:b.D,e1:b.D+T,z0:z0,z1:z1,boy:(z1-z0)/10,en:5.8});
-    var koy=function(m,S,g){if(m.it.mt==='kose'||g<=0)return;var q=bos.ins.get(m.it)||[0,0];var i=S.bas?0:1;q[i]=Math.max(q[i],Math.min(g,m.G-150));bos.ins.set(m.it,q)};
+    var koy=function(m,S,g){if(/^(kose|uko|vko|vkou|eko|ekou)$/.test(m.it.mt)||g<=0)return;var q=bos.ins.get(m.it)||[0,0];var i=S.bas?0:1;q[i]=Math.max(q[i],Math.min(g,m.G-150));bos.ins.set(m.it,q)};
     koy(a,A_,b.D+T+43-A_.g);koy(b,B_,a.D+T+43-B_.g)})});
   return bos};
 
