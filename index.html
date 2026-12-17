@@ -577,8 +577,8 @@ body.giris .gT2 .gAna::after,body.giris .gT3 .gAna::after{display:none}
 </div>
 
 <script src="three.min.js"></script>
-<script src="armode3d.js"></script>
-<script src="ek6.js"></script>
+<script src="armode3d.js?v=1912-0930"></script>
+<script src="ek6.js?v=1912-0930"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -812,7 +812,7 @@ function tezgahKose(T,IW,nw){var Z=T.filter(function(v){return v.mt==='tzg'});
   Z.forEach(function(v){var d=v.off-v.s,kay=function(q){return [q[0]+d,q[1]+d].concat(q.slice(2))};
     v.h=(v.h||[]).map(kay);v.ust=(v.ust||[]).map(kay);v.off=v.s;v.gen=Math.max(0,v.e-v.s);v.au0=v.a0-v.s;v.au1=v.a1-v.s;delete v.s;delete v.e;delete v.a0;delete v.a1})}
 if(window.ARMODE3D){ARMODE3D.hazirla(TZG_IMG);ARMODE3D.dokuHazirla('url(#ahsd)',WOOD_IMG);ARMODE3D.dokuHazirla('url(#adk)',ARM6.dokuSrc())}
-ARM6.ozBaslat();var woodDefs0=woodDefs;woodDefs=function(s){return woodDefs0(s)+ARM6.ozDefs(s)};
+if(ARM6.ozBaslat){ARM6.ozBaslat();var woodDefs0=woodDefs;woodDefs=function(s){return woodDefs0(s)+ARM6.ozDefs(s)}}
 function tezgahSekil(v,H){var G=v.gen,T=v.yuk,e=v.der+28,z=T+30,cu='url(#tzgd)',cf='url(#tzgd)',cb='url(#tzgd)',vn='none',L=[],q4=function(p,col,f,g){if(col==='none')return;L.push({p:p,c:col,g:g||'ust',f:f?1:0})},u0t=v.tr||0,u1t=G-(v.trf||0),pf=function(u0,u1,e0,e1){u0=Math.max(u0,u0t);if(u1-u0>0&&e1-e0>0)q4([[u0,z,e0],[u1,z,e0],[u1,z,e1],[u0,z,e1]],cu)};
   if(u1t>u0t)q4([[u0t,z,e],[u1t,z,e],[u1t,T,e],[u0t,T,e]],cf);if(!v.tr)q4([[0,T,0],[0,T,e],[0,z,e],[0,z,0]],cf);q4([[G,T,0],[G,T,e],[G,z,e],[G,z,0]],cf);if(u1t>u0t){q4([[u0t,T,0],[u1t,T,0],[u1t,T,e],[u0t,T,e]],'#8f99a5');L[L.length-1].u=1} /* tezgahın alt yüzü: alttan bakınca dolap içi görünmesin */
   var hs=(v.h||[]).slice().sort(function(a,b){return a[0]-b[0]}),bd=400,be0=Math.round((e-bd)/2),be1=be0+bd,bh=180,x=0,sd=Math.round(G)%97;
@@ -2442,7 +2442,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 09:00';
+var SURUM='19.12 09:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4202,7 +4202,7 @@ function yedekSayfa(yeni){kaydet();var l=yedekListe();if(yeni!==false){YSEC={};l
   var y=$('sayfa').scrollTop;$('sayfa').innerHTML=h;$('perde').classList.add('ac');$('sayfa').scrollTop=yeni===false?y:0}
 function yedekPaket(){kaydet();var m={},n=0;yedekListe().forEach(function(i){if(YSEC[i]){m[i]=DB.d[i];n++}});if(!n){toast('En az bir müşteri işaretleyin');return null}
   var d=new Date(),k=function(x){return (x<10?'0':'')+x};
-  return {n:n,ad:'armode-yedek-'+d.getFullYear()+'-'+k(d.getMonth()+1)+'-'+k(d.getDate())+'-'+k(d.getHours())+k(d.getMinutes()),j:JSON.stringify({sema:'armode-yedek',renkler:ARM6.ozYedek(),kimden:benimAd(),t:Date.now(),musteriler:m})}}
+  return {n:n,ad:'armode-yedek-'+d.getFullYear()+'-'+k(d.getMonth()+1)+'-'+k(d.getDate())+'-'+k(d.getHours())+k(d.getMinutes()),j:JSON.stringify({sema:'armode-yedek',renkler:ARM6.ozYedek&&ARM6.ozYedek(),kimden:benimAd(),t:Date.now(),musteriler:m})}}
 function yedekIndir(p){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([p.j],{type:'application/json'}));a.download=p.ad+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function yedekTel(){var p=yedekPaket();if(!p)return;var P=window.APK?window.Capacitor.Plugins:null;
   try{if(P){await P.Filesystem.writeFile({path:'ARMODE Yedek/'+p.ad+'.json',data:p.j,directory:'DOCUMENTS',encoding:'utf8',recursive:true});toast(p.n+' müşteri kaydedildi · Belgeler / ARMODE Yedek')}
@@ -4216,7 +4216,7 @@ async function yedekGonder(){var p=yedekPaket();if(!p)return;var P=window.APK?wi
 /* geri yükleme hiçbir şeyin üstüne yazmaz: farklı olan, "(yedek)" adıyla ayrıca eklenir */
 function yedekIz(f){return JSON.stringify([String(f.ad||'').replace(/( \(yedek\))+$/,''),f.odalar,f.not||'',f.kapilar||[],f.kapiNot||'',f.tel||'',f.konum||null])}
 function yedekYukle(d){var m=d&&d.musteriler;if(!m||typeof m!=='object'){toast('Yedek dosyası okunamadı');return}
-  var rm=ARM6.ozIceAl(d.renkler);Object.keys(m).forEach(function(i){(m[i].odalar||[]).forEach(function(o){(o.items||[]).forEach(function(it){['renk','grenk','prenk'].forEach(function(k){if(it[k]!=null&&rm[it[k]]!=null)it[k]=rm[it[k]]})})})});
+  var rm=ARM6.ozIceAl?ARM6.ozIceAl(d.renkler):{};Object.keys(m).forEach(function(i){(m[i].odalar||[]).forEach(function(o){(o.items||[]).forEach(function(it){['renk','grenk','prenk'].forEach(function(k){if(it[k]!=null&&rm[it[k]]!=null)it[k]=rm[it[k]]})})})});
   kaydet();var ek=0,vardi=0,var_={};Object.keys(DB.d).forEach(function(i){var_[yedekIz(DB.d[i])]=1});
   Object.keys(m).forEach(function(i){var f=m[i];if(!f||!Array.isArray(f.odalar))return;f=Object.assign({},f,{kapilar:kapiTemiz(f.kapilar)});
     if(var_[yedekIz(f)]){vardi++;return}var id=/^f\d+$/.test(i)?i:'f'+Date.now();
