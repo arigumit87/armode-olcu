@@ -252,7 +252,7 @@ function cihaz(P,it,x,tur){
     P(0,G,0,D,Z,Tz,CK);ocakUstu(P,G,D,Tz);return}
   if(tur==='davlumbaz'){var ust=Math.max(Tz,H),g1=Z+55,g2=Z+Math.min(330,(Tz-Z)*0.5),bw=Math.min(300,G*0.4);
     /* arkası boydan boya tezgah alını */
-    if(TAMD.tezgah)P(-50,G+50,0,28,890,ust,tezgahMat(),true);
+    if(TAMD.tezgah)P(x.komsuSol?0:-50,x.komsuSag?G:G+50,0,28,890,ust,tezgahMat(),true); /* yanda dolap varsa alın onun içine girmez */
     P(0,G,30,D,Z,g1,C);P(30,G-30,60,D-40,Z-6,Z,CK,true);
     [G*0.2,G*0.8].forEach(function(u){P(u-35,u+35,D-110,D-60,Z-10,Z-6,'#fef9c3',true)});
     [-60,-20,20,60].forEach(function(o){P(G/2+o-9,G/2+o+9,D,D+4,Z+18,Z+38,CAM,true)});
