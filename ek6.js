@@ -96,7 +96,7 @@ A.kor=function(o){
   return bos};
 
 /* ---- gizli çekmece ---- */
-A.gardrop=function(mt){return /^(elb|ves|ecek[234]|elbk|vesk|elb1|ves1|valt1?|vcek[23]|vorta1?|vust1?|eorta1?|eust1)$/.test(mt||'')};
+A.gardrop=function(mt){return /^(elb|ves|ecek[234]|elbk|vesk|elb1|ves1|valt1?|vcek[23]|vorta1?|vust1?|eorta1?|eust1|boy|kiler)$/.test(mt||'')};
 A.gcekSec=function(n){var it=(window.MP&&MP.secili)?MP.secili():null;
   if(!it){var g=(oda().items||[]).filter(function(q){return q.t==='mobilya'&&A.gardrop(q.mt)});if(g.length===1)it=g[0]} /* odada tek gardırop varsa o */
   if(!it){toast('Önce bir gardıroba dokunun');return false}

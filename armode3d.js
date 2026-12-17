@@ -32,11 +32,12 @@ function tezgahMat(){
 }
 
 /* bir modülün yerel eksenlerine panel koyan yardımcı */
-function yerlestirici(grup,f){
+function yerlestirici(grup,f,kil){
   var U=new THREE.Vector3(f.ux,-f.uy,0),N=new THREE.Vector3(f.nx,-f.ny,0),Z=new THREE.Vector3(0,0,1),
       rot=new THREE.Matrix4().makeBasis(U,Z,new THREE.Vector3().crossVectors(U,Z));
   return function(u0,u1,e0,e1,z0,z1,m,kenarsiz){
     var w=u1-u0,h=z1-z0,d=e1-e0;if(!(w>0.5&&h>0.5&&d>0.5))return;
+    if(kil){if(typeof m==='string'){if(m!=='#111111')m=m===kil.kulp?'#cbd5e1':(kil.ic[m]||'#f1f5f9')}else if(!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
     var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2;
     p.quaternion.setFromRotationMatrix(rot);
     p.position.set(f.x+U.x*um+N.x*em,f.y+U.y*um+N.y*em,(z0+z1)/2);
@@ -76,7 +77,7 @@ function govde(P,it,x){
   }else{
     P(0,T,0,D,I0,Tz,c);P(G-T,G,0,D,I0,Tz,c);P(T,G-T,0,D,Tz-T,Tz,c);P(T,G-T,0,D,I0,I0+T,c);
   }
-  if(it.mt!=='evyed'&&it.mt!=='cam'){
+  if(it.mt!=='evyed'&&it.mt!=='cam'&&!it.arkasiz){
     if(alt)P(9,G-9,0,ARK,I0+T,I0+T+Math.min(ARMODE.BACK_H*10,hb-50),x.arka);
     else P(9,G-9,0,ARK,I0+9,Tz-9,x.arka);
   }
@@ -101,6 +102,7 @@ function camKapak(P,x,u0,u1,z0,z1){
 /* yatay gola (L/C) profili: kapağın arkasında, girintili */
 function golaYatay(P,x,z){if(x.gizli)return;P(0,x.G,x.D,x.D+3,z-30,z-4,'#6b7280');P(0,x.G,x.D+3,x.D+14,z-8,z-4,'#9aa3ae')}
 function cekOn(P,x,u0,u1,za,zu,kulp){ /* çekmece klapası: golada üstte profil boşluğu */
+  if(x.acik)return;
   if(x.gola){golaYatay(P,x,zu);kapak(P,x,u0,u1,za,zu-33)}else kapak(P,x,u0,u1,za,zu-3,kulp)}
 /* gardırop gizli çekmece: kabin ön hizasından 8 cm içeride, yanlarda 5 cm U kalınlaştırma */
 function gizliCek(P,it,x,za){
@@ -116,13 +118,15 @@ function gizliCek(P,it,x,za){
 
 /* bir bölmeyi n kapağa böler: üstte 3 mm, altta 0, aralar 3 mm */
 function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
-  if(!n)return;
+  if(!n||it.ktip==='acik')return;
+  if(it.ktip==='cam')cam=true;
+  var yon=it.yon;if(yon==='cift'&&x.G>=300)n=2;else if(yon==='kalkar'){n=1;kulpYeri='yatay'}
   var bs=Math.max(x.kalSol?3:1.5,x.ins[0]),bg=Math.max(x.kalSag?3:1.5,x.ins[1]);
   if(x.ins[0]||x.ins[1]){if((x.G-bs-bg)/n<300)n=1;if(x.G-bs-bg<100)return} /* köşede dar kalan açıklığa tek kapak */
   var w=(x.G-bs-bg-3*(n-1))/n;
   for(var i=0;i<n;i++){
     var u0=bs+i*(w+3),u1=u0+w,z1=zu-3,
-        sag=(n===1||i%2===0)!==!!it.ters,uk=sag?u1-45:u0+45,boy=Math.min(180,(zu-za)*0.3),
+        sag=yon==='sol'?true:yon==='sag'?false:(n===1||i%2===0)!==!!it.ters,uk=sag?u1-45:u0+45,boy=Math.min(180,(zu-za)*0.3),
         z=kulpYeri==='alt'?za+45:kulpYeri==='ust'?z1-45-boy:(za+z1)/2-boy/2,alta=za;
     if(x.gola){
       if(kulpYeri==='ust'){z1=zu-33;if(i===0)golaYatay(P,x,zu)}
@@ -136,17 +140,27 @@ function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
   }
 }
 
+function icDonanim(P,it,x,za,zu){ /* askı borusu, ayakkabı rafı, iç LED */
+  var G=x.G,D=x.D,a=it.aski,boru=function(z){P(T,G-T,D/2-12,D/2+12,z-12,z+12,'#94a3b8')};
+  if(a==='tek')boru(zu-80);
+  else if(a==='cift'){boru(zu-80);boru(za+(zu-za)/2-40)}
+  else if(a==='cekmeli'){boru(zu-420);P(T+4,T+28,D/2-12,D/2+12,zu-420,zu-60,'#94a3b8');P(G-T-28,G-T-4,D/2-12,D/2+12,zu-420,zu-60,'#94a3b8')}
+  else if(a==='ayakkabi')[180,360,540].forEach(function(h){if(za+h<zu-60)P(T,G-T,ARK,D-2,za+h,za+h+T,x.govde)});
+  if(it.iled)P(T+10,G-T-10,D-60,D-42,x.Tz-T-8,x.Tz-T,mat('#fde047'),true);
+}
 function dolap(P,it,x){
   var mt=it.mt||'alt',n=it.not||'',G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,alt=govde(P,it,x),A=Z+x.baza,cek=cekSayisi(it),kap=kapakSayisi(it),H=Tz-A,i,za,zu;
   var raf=function(z){P(T,G-T,ARK,D-2,z-T/2,z+T/2,x.govde)};
   if((mt==='elb'||mt==='ves'||/^ecek[234]$/.test(mt))&&Z===0&&Tz>=1900){ /* 3 katlı gardırop */
     var en=/^ecek[234]$/.test(mt)?+mt.slice(-1):2,eC=100+(en===2?460:en===3?640:820),adim=(eC-A)/en,nk=G<500?1:2;
     raf(eC);raf(1800);
+    for(i=1;i<=(it.raf||0);i++)raf(eC+(1800-eC)*i/((it.raf||0)+1));
+    icDonanim(P,it,x,eC,1800);
     for(i=0;i<en;i++){za=A+adim*i;zu=za+adim;cekmeceKutusu(P,it,G,D,za,zu,x.govde);
       cekOn(P,x,Math.max(1.5,x.ins[0]),G-Math.max(1.5,x.ins[1]),za,zu,[G*0.35,G*0.65,zu-67,zu-53])}
     gizliCek(P,it,x,eC+T/2);
     kapakSirasi(P,it,x,eC,Math.min(1800,Tz),nk,'orta');if(Tz>1800)kapakSirasi(P,it,x,1800,Tz,nk,'alt');return}
-  if((mt==='elbk'||mt==='vesk')&&Z===0){var nh=G<=450?1:2;raf(580);raf(1800);gizliCek(P,it,x,590);
+  if((mt==='elbk'||mt==='vesk')&&Z===0){var nh=G<=450?1:2;raf(580);raf(1800);for(i=1;i<=(it.raf||0);i++)raf(590+1210*i/((it.raf||0)+1));icDonanim(P,it,x,590,1800);gizliCek(P,it,x,590);
     kapakSirasi(P,it,x,A,580,nh,'ust');kapakSirasi(P,it,x,580,Math.min(1800,Tz),nh,'orta');if(Tz>1800)kapakSirasi(P,it,x,1800,Tz,nh,'alt');return}
   if(it.gcek&&ARM6.gardrop(mt))gizliCek(P,it,x,A+T);
   if(cek){
@@ -159,6 +173,7 @@ function dolap(P,it,x){
       cekOn(P,x,Math.max(x.kalSol?3:1.5,x.ins[0]),G-Math.max(x.kalSag?3:1.5,x.ins[1]),za,zu,[G*0.35,G*0.65,zk-7,zk+7])}
     return}
   var nr=it.raf!=null?it.raf:(alt?1:Math.max(1,Math.round(H/400)-1));
+  icDonanim(P,it,x,A,Tz-T);
   if(mt!=='evyed'&&mt!=='cam')for(i=1;i<=nr;i++)raf(A+H*i/(nr+1));
   if(mt==='kiler'){var zs=(A+Tz)/2;raf(zs);kapakSirasi(P,it,x,A,zs,kap,'ust');kapakSirasi(P,it,x,zs,Tz,kap,'alt');return}
   if(mt==='dust'||/Kurutma üstü|Davlumbaz üstü dolap/.test(n)){kapakSirasi(P,it,x,A,Tz,kap,'yatay');return}
@@ -168,7 +183,7 @@ function dolap(P,it,x){
 
 function acikKutu(P,it,x){
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,k=rafKt(it),a=it.grenk==null?ahsCol(it):null,c=a||x.govde,ic=a?ahsCol(it,1):c,n=rafN(it),i;
-  P(0,k,0,D,Z,Tz,c);P(G-k,G,0,D,Z,Tz,c);P(k,G-k,0,D,Tz-k,Tz,c);P(k,G-k,0,D,Z,Z+k,c);P(k,G-k,0,ARK,Z+k,Tz-k,ic,true);
+  P(0,k,0,D,Z,Tz,c);P(G-k,G,0,D,Z,Tz,c);P(k,G-k,0,D,Tz-k,Tz,c);P(k,G-k,0,D,Z,Z+k,c);if(!it.arkasiz)P(k,G-k,0,ARK,Z+k,Tz-k,ic);
   for(i=1;i<=n;i++){var z=Z+k+(Tz-Z-2*k)*i/(n+1)-k/2;P(k,G-k,ARK,D,z,z+k,c)}
 }
 
@@ -225,14 +240,15 @@ function tezgah(P,it){
 }
 
 function modul(grup,f,o){
-  var it=f.it,H=o.h||2600,mt=it.mt||'alt',P=yerlestirici(grup,f);
+  var it=f.it,H=o.h||2600,mt=it.mt||'alt',kil=o.clay?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
   if(mt==='tzg'){tezgah(P,it);return}
   if(mt==='bzk'){P(0,it.gen,it.der-40-T,it.der-40,0,it.yuk,TAKIMLAR[TKI][5]);return}
-  if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=H-20,tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
+  if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=Tt+(it.yuk!=null?it.yuk:H-20-Tt),tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
   var x={H:H,G:it.gen||800,D:it.der||580,Z:it.kot||0,baza:bazEl(it)||0,gizli:!!o.kgz,govde:ARM6.renk(it,'g')||ARM6.takim(it),kapakRenk:ARM6.renk(it,'k')||ARM6.takim(it),gola:!!it.gola,ins:(f.kor&&f.kor.ins.get(it))||[0,0],
     kulpRenk:TAKIMLAR[TKI][4],bazaRenk:TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
-  x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));
+  x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));x.acik=it.ktip==='acik';
   x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
+  if(kil&&x.gizli){x.govde='#e6eaee';x.arka='#dde2e8';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
   if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}
@@ -257,9 +273,8 @@ function modul(grup,f,o){
 function kur(moduller,occ,o){
   var sc=new THREE.Scene();
   if(!EDGE)EDGE=new THREE.LineBasicMaterial({color:0x334155});
-  sc.add(new THREE.AmbientLight(0xffffff,0.75*Math.PI));
-  var d1=new THREE.DirectionalLight(0xffffff,0.27*Math.PI);d1.position.set(0.35,-0.55,0.75);sc.add(d1);
-  var d2=new THREE.DirectionalLight(0xffffff,0.20*Math.PI);d2.position.set(-0.45,0.55,-0.7);sc.add(d2);
+  sc.add(new THREE.AmbientLight(0xffffff,0.90*Math.PI));
+  [[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(q){var d=new THREE.DirectionalLight(0xffffff,0.045*Math.PI);d.position.set(q[0]*0.6,q[1]*0.45,0.66);sc.add(d)});
   var g=new THREE.Group();sc.add(g);
   var K=ARM6.kor(o);
   moduller.forEach(function(f){f.kor=K;modul(g,f,o)});
