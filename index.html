@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
+<script>/* tema rengi ilk çizimden önce: açılışta yeşil ekran görünmesin */
+(function(){try{var C={gece:['#d946ef','#22d3ee'],neon:['#00e5ff','#d500f9'],okyanus:['#06b6d4','#2563eb'],gunbatimi:['#f97316','#db2777'],mor:['#8b5cf6','#ec4899'],zumrut:['#059669','#65a30d'],ates:['#dc2626','#f59e0b'],buz:['#38bdf8','#818cf8']},R=document.documentElement,L=localStorage,r=L.getItem('armode_renk'),t=L.getItem('armode_tema');if(!C[r]||(r==='neon'&&!L.getItem('armode_gece_vars2')))r='gece';R.setAttribute('data-renk',r);R.style.setProperty('--lazer',C[r][0]);R.style.setProperty('--lazer-acik','color-mix(in srgb,'+C[r][0]+' 20%,transparent)');R.style.setProperty('--grad','linear-gradient(135deg,'+C[r][0]+','+C[r][1]+')');R.setAttribute('data-tema',t==='koyu'||(t==='oto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(x){}})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -66,7 +68,7 @@ button svg,button svg *{pointer-events:none}
 /* Düzen: tek sütun telefon uygulaması; üstte lazer durumu, oda sekmeleri, canlı 2D çizim, ölçü alanları, altta sabit çıktı çubuğu. */
 :root{
   --bg:#ffffff; --kart:#ffffff; --yazi:#1d211f; --soluk:#677069; --cizgi:#d9dcd5;
-  --lazer:#12a150; --lazer-acik:#dff4e7; --uyari:#c2410c; --mavi:#2563a8;
+  --lazer:#d946ef; --lazer-acik:#f8dafd; --grad:linear-gradient(135deg,#d946ef,#22d3ee); --uyari:#c2410c; --mavi:#2563a8;
   --font-baslik:'Barlow Semi Condensed',system-ui,sans-serif;
   --font-govde:'IBM Plex Sans',system-ui,sans-serif;
   --font-sayi:'IBM Plex Mono',ui-monospace,monospace;
@@ -2300,7 +2302,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='18.12 22:00';
+var SURUM='18.12 22:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
