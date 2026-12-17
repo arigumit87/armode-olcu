@@ -201,8 +201,9 @@ A.golaSec=function(v,hepsi){var sec=(window.MP&&MP.secili)?MP.secili():null,L=(h
   L.forEach(function(it){it.gola=v?true:null});try{kaydet()}catch(x){}yenile();toast((v?'Gola / kulpsuz':'Kulplu')+' kapak'+(L.length>1?' · tüm modüller':''));return true};
 
 /* ---- 2-Nokta perspektif ---- */
-A.iki=function(){return oku('armode-iki')==='1'};
-A.ikiAyar=function(v,sessiz){yaz('armode-iki',v?'1':'0');if(!sessiz){yenile();if(window.RN)RN.ciz();toast(v?'2-Nokta: dikey çizgiler düz':'Normal perspektif')}};
+var IKI=false;
+A.iki=function(){return IKI};
+A.ikiAyar=function(v,sessiz){IKI=!!v;if(!sessiz){yenile();if(window.RN)RN.ciz();toast(v?'2-Nokta: dikey çizgiler düz':'Normal perspektif')}};
 
 /* ---- sahne renderları ---- */
 function anahtar(){var o=oda()||{};return 'armode-render-'+(typeof DB==='object'&&DB.a||'')+'-'+(o.ad||'')}
