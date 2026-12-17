@@ -241,7 +241,7 @@ pre{font:500 12px/1.5 var(--font-sayi);background:var(--bg);border:1px solid var
 #mpUst.mprow,#mpSol{position:absolute;z-index:12;display:flex;flex-direction:column;gap:4px;margin:0}#mpSol{left:0;top:0}#mpUst.mprow:empty,#mpSol:empty{display:none}
 #mpUst button,#mpSol button,#mpYan button{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--cizgi);background:#fff;color:#1f2937;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:0}
 #mpUst button.on{background:var(--lazer);color:#fff;border-color:transparent}#mpUst svg,#mpSol svg,#mpYan svg{width:18px!important;height:18px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;color:inherit!important;stroke:currentColor!important}
-#mpUst.mprow button{width:38px;height:35px;flex:0 0 35px;border-radius:9px;flex-direction:column;gap:1px}#mpUst.mprow svg{width:15px!important;height:15px!important}#mpUst small{font:600 8px var(--font-baslik);line-height:1}
+#mpUst.mprow button{width:30px;height:28px;flex:0 0 28px;border-radius:7px;flex-direction:column;gap:1px}#mpUst.mprow svg{width:12px!important;height:12px!important}#mpUst small{font:600 7px var(--font-baslik);line-height:1}
 #mpEkle{position:absolute;z-index:12;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--grad,var(--lazer));color:#fff;font:700 14px var(--font-baslik);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #mpTut{display:block;width:100%;height:16px;border:0;background:none;padding:0;touch-action:none}#mpTut i{display:block;width:44px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto}
 #yuHz .mpt{touch-action:none}
@@ -2230,7 +2230,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='18.12 02:30';
+var SURUM='18.12 02:40';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
