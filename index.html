@@ -2353,7 +2353,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 05:20';
+var SURUM='19.12 05:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4965,13 +4965,13 @@ function sozAdSor(bit,ilk,bsl){var o=document.createElement('div');o.style.cssTe
   function git(){var v=i.value.trim();o.remove();bit(v)}
   o.querySelector('#sozAdT').onclick=git;o.querySelector('#sozAdV').onclick=function(){o.remove()};i.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();git()}})}
 function sozVar(){return sozler()[SOZID]}
-function sozYeni(){sozler();var id='s'+Date.now().toString(36),s=DB.sozSablon?JSON.parse(JSON.stringify(DB.sozSablon)):JSON.parse(JSON.stringify(SOZ_VARS));delete s.sohbet;delete s.t;s.isveren='';s.adres='';s.bedel=0;s.teslim='';s.tarih=String(s.tablo||'').trim()?'':new Date().toISOString().slice(0,10);s.kayit=Date.now();sozler()[id]=s;depoYaz();return id}
+function sozYeni(){sozler();var id='s'+Date.now().toString(36);sozler()[id]={serbest:1,isveren:'',belge:DB.sozMetinSablon||'',sohbet:[],tarih:new Date().toISOString().slice(0,10),kayit:Date.now()};depoYaz();return id}
 function sozListe(){var e=$('sozEkran');if(e)e.remove();var L=sozler(),ks=Object.keys(L).sort(function(a,b){return (L[b].t||L[b].kayit||0)-(L[a].t||L[a].kayit||0)});
   e=document.createElement('div');e.id='sozEkran';e.style.cssText='position:fixed;inset:0;z-index:8500;background:var(--zemin,#fff);color:var(--yazi);display:flex;flex-direction:column';
   e.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart)"><button class="btn kucuk" id="slX">'+CIs('kapat')+'</button><b style="flex:1">Sözleşmeler</b><button class="btn kucuk" id="slSab">Şablon</button><button class="btn kucuk ana" id="slYeni">+ Yeni sözleşme</button></div><div style="flex:1;overflow:auto;padding:10px 12px 40px">'+(ks.length?ks.map(function(k){var s=L[k],gs=(s.gruplar||[]).filter(function(q){return q.ad}).map(function(q){return q.ad}).join(', ');return '<div class="kart" data-sl="'+k+'" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer"><div style="flex:1;min-width:0"><b>'+kapiQ(s.isveren||'Adsız sözleşme')+'</b><div class="not">'+kapiQ((s.tarih||'')+(s.bedel?' · '+sozFmt(s.bedel)+' TL':''))+'</div>'+(gs?'<div class="not" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+kapiQ(gs)+'</div>':'')+'</div><button class="btn kucuk" data-se="'+k+'" aria-label="Adı düzenle">'+CIs('kalem')+'</button><button class="btn kucuk" data-sd="'+k+'" style="color:var(--uyari)">Sil</button></div>'}).join(''):'<div class="not">Henüz sözleşme yok. “+ Yeni sözleşme” ile her müşteri için ayrı kart aç; silmediğin sürece kalır.</div>')+'</div>';
   document.body.appendChild(e);
   e.onclick=function(ev){var ed=ev.target.closest('[data-se]');if(ed){ev.stopPropagation();var kk=ed.dataset.se;sozAdSor(function(ad){L[kk].isveren=ad;L[kk].t=Date.now();depoYaz();sozListe()},L[kk].isveren||'','Müşteri adını düzenle');return}var d=ev.target.closest('[data-sd]');if(d){ev.stopPropagation();if(confirm('Bu sözleşme kalıcı olarak silinsin mi?')){delete DB.sozler[d.dataset.sd];depoYaz();sozListe();render()}return}
-    if(ev.target.id==='slSab'){sozSablonGor();return}if(ev.target.id==='slX'){e.remove();render();return}if(ev.target.id==='slYeni'){sozAdSor(function(ad){SOZID=sozYeni();if(ad){sozler()[SOZID].isveren=ad;depoYaz()}sozAc()});return}var c=ev.target.closest('[data-sl]');if(c){SOZID=c.dataset.sl;sozAc()}}}
+    if(ev.target.id==='slSab'){sozSablonSerbest();return}if(ev.target.id==='slX'){e.remove();render();return}if(ev.target.id==='slYeni'){sozAdSor(function(ad){SOZID=sozYeni();if(ad){sozler()[SOZID].isveren=ad;depoYaz()}sozAc()});return}var c=ev.target.closest('[data-sl]');if(c){SOZID=c.dataset.sl;sozAc()}}}
 function sozSat(t){return String(t||'').split('\n').map(function(l){return l.split('|').map(function(x){return x.trim()})}).filter(function(a){return a[0]})}
 function sozM2(g){return sozSat(g.satir).reduce(function(t,a){return t+(parseFloat(String(a[2]||'').replace(',','.'))||0)},0)}
 function sozFmt(n){return n.toLocaleString('tr-TR',{maximumFractionDigits:2})}
@@ -4980,6 +4980,7 @@ function sozOzet(j){var d=[],g=(j.gruplar||[]).filter(function(q){return q.ad||q
   if(j.isveren)d.push('İşveren: '+j.isveren);if(j.adres)d.push('Adres yazıldı');if(j.konu)d.push('Sözleşme konusu yazıldı');if(j.proje)d.push('Proje süreci maddeleri yazıldı');if(g.length)d.push('İşin kapsamı: '+g.length+' bölüm, '+n+' kalem ('+g.map(function(q){return q.ad||'adsız'}).join(', ')+')');if(+j.bedel)d.push('Bedel: '+sozFmt(+j.bedel)+' TL');if(j.odeme)d.push('Ödeme planı yazıldı');if(j.haric)d.push('Dahil olmayan kalemler yazıldı');if(j.hukum)d.push('Genel hükümler yazıldı');if(j.ekler)d.push('Ek bölümler yazıldı');
   return d.length?'Kağıdı okudum ve sözleşmeye şunları yazdım:\n• '+d.join('\n• ')+'\n\nOkuyamadığım yerleri boş bıraktım.':'Kağıtta okuyabildiğim bir şey bulamadım; fotoğrafı daha yakından ve düz çekip tekrar dener misin?'}
 function sozAc(){if(!SOZID||!sozler()[SOZID]){sozListe();return}
+  if(sozVar().serbest){sozSerbest();return}
   var s=sozVar(),e=$('sozEkran');if(e)e.remove();e=document.createElement('div');e.id='sozEkran';e.style.cssText='position:fixed;inset:0;z-index:8500;background:var(--zemin,#fff);color:var(--yazi);display:flex;flex-direction:column';
   var ta=function(id,v,r){return '<textarea id="'+id+'" rows="'+r+'" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--cizgi,#ccc);background:var(--kart);color:var(--yazi)">'+kapiQ(v)+'</textarea>'},
    inp=function(id,v,t){return '<input id="'+id+'" type="'+(t||'text')+'" value="'+kapiQ(v)+'" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--cizgi,#ccc);background:var(--kart);color:var(--yazi)">'},
@@ -5062,6 +5063,81 @@ function sozAc(){if(!SOZID||!sozler()[SOZID]){sozListe();return}
     else if(x.id==='sz_sablon'){sablonKaydet()}
     else if(x.id==='sz_sablonGor'){sozSablonGor()}
     else if(x.id==='sz_sil'){if(confirm('Bu sözleşme kalıcı olarak silinsin mi?')){delete DB.sozler[SOZID];depoYaz();e.remove();sozListe();toast('Sözleşme silindi')}}})}
+/* serbest sözleşme: hazır şablon yok; metin fotoğraftan sohbetle kurulur, her cevapta TAMAMI yeniden yazılır */
+var SOZ_FOTO={};
+function sozSerbest(){
+  var s=sozVar(),id=SOZID,e=$('sozEkran');if(e)e.remove();e=document.createElement('div');e.id='sozEkran';e.style.cssText='position:fixed;inset:0;z-index:8500;background:var(--zemin,#fff);color:var(--yazi);display:flex;flex-direction:column';
+  var SH=s.sohbet||(s.sohbet=[]),PEND=[],BZ='',MIK=null,cer='border-radius:18px;border:1px solid var(--cizgi,#ccc);background:var(--kart);color:var(--yazi);box-sizing:border-box;font:inherit;width:100%';
+  e.innerHTML='<div style="padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--kart)"><div style="display:flex;gap:8px;align-items:center"><button class="btn kucuk" id="ss_x">'+CIs('kapat')+'</button><b id="ss_ad" style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:17px"></b><button class="btn kucuk ana" id="ss_pdf">PDF</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><label class="btn kucuk" style="cursor:pointer" title="Çek">'+CIs('foto')+'<input type="file" accept="image/*" capture="environment" class="ss_foto" style="display:none"></label><label class="btn kucuk" style="cursor:pointer" title="Galeri">'+CIs('galeri')+'<input type="file" accept="image/*" multiple class="ss_foto" style="display:none"></label><button class="btn kucuk" id="ss_metin">Metin</button><button class="btn kucuk" id="ss_sab">Şablonu kaydet</button><button class="btn kucuk" id="ss_temiz">Temizle</button></div></div>'
+    +'<textarea id="ss_belge" style="display:none;flex:1;margin:8px 10px;padding:10px;'+cer+';border-radius:12px;width:auto"></textarea><div id="ss_soh" style="flex:1;overflow:auto;padding:10px 12px"></div><div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--kart)"><div id="ss_on" style="display:flex;gap:8px;flex-wrap:wrap"></div><textarea id="ss_m" rows="2" placeholder="Ne istediğini yaz…" style="padding:10px 12px;resize:none;'+cer+'"></textarea><div style="display:flex;gap:6px"><button class="btn" id="ss_mik" aria-label="Konuşarak yaz" style="padding:9px 11px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn ana" id="ss_gonder" style="flex:1">Gönder</button></div></div>';
+  document.body.appendChild(e);
+  var q=function(i){return e.querySelector('#'+i)};
+  function ad(){q('ss_ad').textContent=s.isveren||'Adsız'}
+  function ciz(){var h=SH.map(function(m){var k=m.r==='k';return '<div style="display:flex;justify-content:'+(k?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;background:'+(k?'var(--lazer,#3b82f6);color:#fff':'var(--kart);color:var(--yazi)')+'">'+(m.imgs||[]).map(function(g){return '<img src="'+g+'" style="display:block;max-width:100%;border-radius:8px;margin-bottom:6px">'}).join('')+kapiQ(m.t)+'</div></div>'}).join('');
+    if(!SH.length&&!s.belge)h='<div class="not">Kağıdın fotoğrafını çek ya da galeriden seç, ne istediğini yaz ve gönder. Sonra sohbet ederek düzelttir. Hazır metin yok; sözleşme fotoğraftan ve söylediklerinden oluşur.</div>';
+    if(s.belge)h+='<details class="kart" style="padding:10px;margin-top:8px" open><summary style="font-weight:600">Güncel sözleşme</summary><div style="white-space:pre-wrap;font-size:13px;margin-top:6px">'+kapiQ(s.belge)+'</div></details>';
+    if(BZ)h+='<div class="not" style="margin-top:8px">'+kapiQ(BZ)+'…</div>';q('ss_soh').innerHTML=h;q('ss_soh').scrollTop=q('ss_soh').scrollHeight}
+  function onizle(){q('ss_on').innerHTML=PEND.map(function(p,i){return '<button type="button" data-pk="'+i+'" aria-label="Fotoğrafı kaldır" style="border:0;background:none;padding:0;position:relative"><img src="'+p.th+'" style="height:56px;border-radius:8px;display:block"><span style="position:absolute;top:0;right:2px;color:#fff;text-shadow:0 0 3px #000">×</span></button>'}).join('')}
+  function kaydetS(){s.t=Date.now();depoYaz()}
+  function not_(t){SH.push({r:'a',t:t});kaydetS();ciz()}
+  function sablon(){if(!String(s.belge||'').trim()){toast('Önce sözleşme oluşsun');return}DB.sozMetinSablon=s.belge;depoYaz();not_('✓ Şablon kaydedildi. Yeni sözleşmeler bu metinle açılır.')}
+  function pdf(){if(!String(s.belge||'').trim()){toast('Sözleşme henüz boş');return}sozMetinPdf(s.belge,s.isveren)}
+  async function gonder(){var m=q('ss_m').value.trim(),ek=PEND.slice();if(!m&&!ek.length)return;if(GEM.mesgul){toast('Bitmesini bekleyin');return}
+    if(/şablon/i.test(m)&&/(kaydet|yap)/i.test(m)&&m.length<60){q('ss_m').value='';SH.push({r:'k',t:m});sablon();return}
+    if(/şablon/i.test(m)&&/(sil|sıfırla)/i.test(m)&&m.length<60){q('ss_m').value='';delete DB.sozMetinSablon;SH.push({r:'k',t:m});not_('✓ Kayıtlı şablon silindi.');return}
+    if(/^pdf( (yap|ver|çıkar|oluştur|aç))?$/i.test(m)){q('ss_m').value='';pdf();return}
+    if(!GEM.hazir()){toast('Önce Ayarlar’dan Gemini’yi açın');return}
+    if(MIK)try{MIK.stop()}catch(x){}
+    if(!m)m='Bu kağıdı oku ve sözleşmeyi aynen buna göre yaz.';
+    var gec=SH.slice(-12).map(function(x){return (x.r==='k'?'Kullanıcı: ':'Asistan: ')+x.t}).join('\n');
+    if(ek.length)SOZ_FOTO[id]=ek.map(function(p){return p.u});
+    var foto=SOZ_FOTO[id]||[];
+    GEM.mesgul=true;BZ=ek.length?'Fotoğrafı okuyorum':'Düşünüyorum';SH.push({r:'k',t:m,imgs:ek.map(function(p){return p.th})});PEND=[];onizle();q('ss_m').value='';ciz();
+    try{var j=await GEM.sor([{text:'Sen Google Gemini web sohbeti gibi çalışan bir asistansın; kullanıcıyla birlikte sözleşme yazıyorsun. Her soruya doğal ve eksiksiz cevap ver, kullanıcı ne derse aynen uygula. Hazır bir şablonun yok: yapıyı, başlıkları ve sırayı kullanıcının fotoğrafından ve isteklerinden al; fotoğrafta ya da sohbette olmayan madde, bölüm, ölçü, tutar ekleme; okuyamadığını uydurma, sor.\nMEVCUT SÖZLEŞME:\n<<<\n'+(s.belge||'(boş)')+'\n>>>\nÖnceki konuşma:\n'+gec+'\n'+(foto.length?'Ekteki '+foto.length+' fotoğraf '+(ek.length?'bu mesajla geldi':'daha önce gönderildi, gerektiğinde bak')+'.\n':'')+'Kullanıcının mesajı: '+m+'\nKURALLAR: Sözleşme değişecekse "belge" alanına belgenin TAMAMINI baştan, tek kopya olarak yaz; mevcut metnin altına yeni kopya ya da aynı listeyi ikinci kez ekleme. Her bölüm ve her liste yalnız BİR kez bulunur. Silinmesi istenen tamamen çıkar, değiştirilen eskisinin yerine geçer, istenmeyen yere dokunma. Fotoğraf yeni bir kağıtsa belgeyi o kağıda göre kur. Sözleşme değişmiyorsa "belge" null olsun.\nBiçim: ana başlık "# ", bölüm başlığı "## ", madde "- " ya da numaralı satır, tablo satırı "| hücre | hücre |" (ilk satır sütun adları), imza satırı "İMZA: İŞVEREN | YÜKLENİCİ". Başka işaret kullanma.\nYalnız JSON döndür: {"cevap":"kısa Türkçe açıklama ya da sorunun cevabı","belge":null}'}].concat(foto.map(function(u){return {inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}}})),true,{ms:90000,tok:16384});
+      var yeni=j&&typeof j.belge==='string'&&j.belge.trim();if(yeni)s.belge=j.belge.trim();BZ='';not_(String((j&&j.cevap)||(yeni?'Sözleşmeyi güncelledim.':'Anlayamadım, tekrar yazar mısın?'))+(yeni?'\n✓ Kaydedildi':''))}
+    catch(x){BZ='';SH.pop();PEND=ek;onizle();q('ss_m').value=m;ciz();toast('Gemini hatası: '+x.message)}
+    GEM.mesgul=false}
+  e.addEventListener('change',function(ev){if(!ev.target.classList.contains('ss_foto'))return;var fl=[].slice.call(ev.target.files);ev.target.value='';fl.forEach(async function(f){if(PEND.length>=6){toast('En fazla 6 fotoğraf');return}try{var u=await GEM.kucult(f),th=await sozKucuk(u);PEND.push({u:u,th:th});onizle()}catch(x){toast('Fotoğraf açılamadı')}})});
+  q('ss_belge').addEventListener('input',function(){s.belge=this.value;s.t=Date.now();depoErtele()});
+  e.addEventListener('click',function(ev){var x=ev.target.closest('button');if(!x)return;
+    if(x.dataset.pk!=null){PEND.splice(+x.dataset.pk,1);onizle()}
+    else if(x.id==='ss_x'){depoYaz();e.remove();sozListe()}
+    else if(x.id==='ss_pdf')pdf();
+    else if(x.id==='ss_sab')sablon();
+    else if(x.id==='ss_gonder')gonder();
+    else if(x.id==='ss_temiz'){if(confirm('Sohbet temizlensin mi? Sözleşme metni kalır.')){SH.length=0;delete SOZ_FOTO[id];kaydetS();ciz()}}
+    else if(x.id==='ss_metin'){var t=q('ss_belge'),ac=t.style.display==='none';t.value=s.belge||'';t.style.display=ac?'block':'none';q('ss_soh').style.display=ac?'none':'block';x.textContent=ac?'Sohbet':'Metin';if(!ac){kaydetS();ciz()}}
+    else if(x.id==='ss_mik'){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Bu tarayıcıda sesli giriş yok');return}
+      if(MIK){try{MIK.stop()}catch(y){}return}
+      if(SES.acik)SES.toggle();
+      var r=MIK=new SR();r.lang='tr-TR';r.continuous=true;r.interimResults=false;x.classList.add('ana');
+      r.onresult=function(v){var t='';for(var k=v.resultIndex;k<v.results.length;k++)if(v.results[k].isFinal)t+=v.results[k][0].transcript;if(t)q('ss_m').value=(q('ss_m').value+' '+t.trim()).trim()};
+      r.onerror=function(v){if(v.error==='not-allowed')toast('Mikrofon izni verilmedi')};
+      r.onend=function(){MIK=null;x.classList.remove('ana')};
+      try{r.start();toast('Dinliyorum…')}catch(y){MIK=null;x.classList.remove('ana')}}});
+  ad();ciz()}
+/* serbest sözleşme metni → A4 sayfalar */
+function sozMetinPdf(metin,kim){var W=1240,H=1754,M=90,G=W-2*M,say=[],c,g,y,FN='"IBM Plex Sans",sans-serif';
+  function yeni(){c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='top';say.push(c);y=M}
+  function yer(h){if(y+h>H-M)yeni()}
+  function sar(t,w){var l=[],sat='';String(t).split(/\s+/).forEach(function(k){var d=sat?sat+' '+k:k;if(sat&&g.measureText(d).width>w){l.push(sat);sat=k}else sat=d});l.push(sat);return l}
+  function yazi(t,px,kal,x0,orta){g.font=kal+' '+px+'px '+FN;sar(t,W-M-x0).forEach(function(s){yer(px*1.45);g.font=kal+' '+px+'px '+FN;g.fillStyle='#111';var w=g.measureText(s).width;g.fillText(s,orta?(W-w)/2:x0,y,W-M-x0);y+=px*1.45})}
+  function tablo(rows){var n=Math.max.apply(null,rows.map(function(r){return r.length})),uz=[],i;for(i=0;i<n;i++)uz[i]=Math.max(6,Math.min(48,Math.max.apply(null,rows.map(function(r){return (r[i]||'').length}))));var top=uz.reduce(function(a,b){return a+b},0),wd=uz.map(function(u){return G*u/top});
+    rows.forEach(function(r,ri){var font=(ri?'400':'700')+' 20px '+FN;g.font=font;var h=wd.map(function(w,i){return sar(r[i]||'',w-16)}),yk=Math.max.apply(null,h.map(function(l){return l.length}))*28+14;yer(yk);var x=M;g.font=font;g.fillStyle='#111';g.strokeStyle='#999';wd.forEach(function(w,i){g.strokeRect(x,y,w,yk);h[i].forEach(function(t,k){g.fillText(t,x+8,y+8+k*28,w-16)});x+=w});y+=yk});y+=12}
+  yeni();var L=String(metin).replace(/\*\*/g,'').split('\n'),i=0,m;
+  while(i<L.length){var t=L[i].trim();
+    if(/^\|/.test(t)){var rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){var h=L[i].trim().replace(/^\||\|$/g,'').split('|').map(function(v){return v.trim()});if(!h.every(function(v){return /^:?-*:?$/.test(v)}))rows.push(h);i++}if(rows.length)tablo(rows);continue}
+    if(!t)y+=14;
+    else if(m=t.match(/^#\s+(.*)/)){yazi(m[1],34,'700',M,true);y+=14}
+    else if(m=t.match(/^##+\s+(.*)/)){y+=14;yer(90);yazi(m[1],26,'700',M);g.fillStyle='#111';g.fillRect(M,y,G,2);y+=12}
+    else if(m=t.match(/^İMZA:\s*(.*)/i)){yer(220);y+=40;var ad=m[1].split('|'),w=G/ad.length;ad.forEach(function(a,k){g.fillStyle='#111';g.font='700 24px '+FN;g.fillText(a.trim(),M+k*w,y,w-30);g.font='400 22px '+FN;g.fillText('İmza:',M+k*w,y+60);g.fillStyle='#999';g.fillRect(M+k*w,y+130,w-40,2)});y+=160}
+    else if(m=t.match(/^[-•]\s+(.*)/)){yer(34);g.fillStyle='#111';g.font='400 23px '+FN;g.fillText('•',M+6,y);yazi(m[1],23,'400',M+30)}
+    else yazi(t,23,'400',M);
+    i++}
+  pdfGoster(say.map(function(x){return x.toDataURL('image/jpeg',.9)}),'Sozlesme '+String(kim||'').replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü ._-]/g,'').trim())}
+function sozSablonSerbest(){var t=DB.sozMetinSablon;if(!t){toast('Kayıtlı şablon yok');return}
+  var o=document.createElement('div');o.className='cks ac';o.style.zIndex=9000;o.setAttribute('role','dialog');o.innerHTML='<div class="kt"><h3>Kayıtlı şablon</h3><div style="max-height:50vh;overflow:auto;white-space:pre-wrap;font-size:13px">'+kapiQ(t)+'</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="sil">Sil</button><button class="btn" data-a="pdf">PDF</button><button class="btn ana" data-a="kapat" style="flex:1">Kapat</button></div></div>';document.body.appendChild(o);
+  o.onclick=function(ev){var a=ev.target.dataset&&ev.target.dataset.a;if(a==='sil'){if(!confirm('Kayıtlı şablon silinsin mi?'))return;delete DB.sozMetinSablon;depoYaz();o.remove()}else if(a==='pdf')sozMetinPdf(t,'sablon');else if(a==='kapat'||ev.target===o)o.remove()}}
 async function sozPdf(sx){var s=sx||sozVar(),f={ad:s.isveren||'sablon'};
   try{await document.fonts.load('400 24px "IBM Plex Sans"');await document.fonts.load('700 24px "IBM Plex Sans"')}catch(x){}
   var W=1240,H=1754,M=90,G=W-2*M,say=[],c,g,y,FN='"IBM Plex Sans",sans-serif',D=sozDuz(s.duzen),K=D.yaziBoyu/24;
