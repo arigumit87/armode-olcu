@@ -844,12 +844,15 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
   /* Gemini'nin doğal sesi; alınamazsa null döner, telefon sesi okur */
   dogalSes:async function(m,uzun){var k=GEM.al('armode_gem_key');if(!k||navigator.onLine===false)return null;var mods=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'],an=GEM.secSes()+'|'+m;
     if(GEM.hazirSes[an])return URL.createObjectURL(GEM.hazirSes[an]);
+    var sa='https://ses.armode/'+encodeURIComponent(an),sk=null;
+    if(m.length<60)try{sk=await caches.open('armode-ses');var es=await sk.match(sa);if(es){var eb=GEM.hazirSes[an]=await es.blob();return URL.createObjectURL(eb)}}catch(x){}
+    if(!uzun&&Date.now()<(GEM.kota||0))return null;
     for(var i=0;i<mods.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},uzun?20000:i?3500:6000);
       try{var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mods[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:[{text:m,speech_metadata:{style:'samimi, sıcak, doğal ve akıcı günlük sohbet tonu; karşısındaki kişiyle rahatça konuşuyor, okur gibi değil'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:GEM.secSes()}}}})});
         if(r.ok){var j=await r.json(),d=j.candidates[0].content.parts[0].inlineData.data,b=atob(d),u=new Uint8Array(b.length);for(var q=0;q<b.length;q++)u[q]=b.charCodeAt(q);
           if(b.slice(0,4)!=='RIFF'){var h=new DataView(new ArrayBuffer(44)),y=function(o,t){for(var n=0;n<t.length;n++)h.setUint8(o+n,t.charCodeAt(n))};y(0,'RIFF');h.setUint32(4,36+u.length,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,24000,true);h.setUint32(28,48000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,u.length,true);u=new Blob([h.buffer,u])}
-          GEM.sesHata='';var bl=new Blob([u],{type:'audio/wav'});if(m.length<60){if(Object.keys(GEM.hazirSes).length>30)GEM.hazirSes={};GEM.hazirSes[an]=bl}return URL.createObjectURL(bl)}
-        var mm='';try{mm=((await r.json()).error||{}).message||''}catch(x){}GEM.sesHata=r.status===429?'ücretsiz ses sınırı doldu':'hata '+r.status+(mm?' · '+mm.slice(0,100):'')}
+          GEM.sesHata='';var bl=new Blob([u],{type:'audio/wav'});if(m.length<60){if(Object.keys(GEM.hazirSes).length>30)GEM.hazirSes={};GEM.hazirSes[an]=bl;if(sk)try{await sk.put(sa,new Response(bl))}catch(x){}}return URL.createObjectURL(bl)}
+        var mm='';try{mm=((await r.json()).error||{}).message||''}catch(x){}if(r.status===429)GEM.kota=Date.now()+60000;GEM.sesHata=r.status===429?'ücretsiz ses sınırı doldu':'hata '+r.status+(mm?' · '+mm.slice(0,100):'')}
       catch(x){GEM.sesHata='ses alınamadı'}
       finally{clearTimeout(z)}}
     return null},
@@ -2350,7 +2353,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 05:10';
+var SURUM='19.12 05:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3918,7 +3921,7 @@ var SES={acik:false,rec:null,hook:null,ac:null,
     var rec=SES.rec=new SR();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=6;
     rec.onresult=function(e){if(GEM.konusuyor||GEM.mesgul||Date.now()-GEM.sonKonus<700)return;for(var i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;var r=e.results[i],alts=[];for(var k=0;k<r.length;k++)alts.push(r[k].transcript.trim());
       var ok=null;try{ok=SES.isle(alts)}catch(x){}
-      if(ok){if(SES.acik){SES.bip(true);toast(String(ok).slice(0,40))}}else if(GEM.hazir()){GEM.cumle(alts[0])}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}}};
+      if(ok){if(SES.acik&&!(GEM.konusuyor&&$('kapiEkran'))){SES.bip(true);toast(String(ok).slice(0,40))}}else if(GEM.hazir()){GEM.cumle(alts[0])}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}}};
     rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){SES.acik=false;SES.sync();toast('Mikrofon izni verilmedi')}else if(e.error==='network'){SES.acik=false;SES.sync();toast('Sesli giriş için internet gerekir')}};
     rec.onend=function(){if(SES.acik){try{rec.start()}catch(x){}}else SES.sync()};
     try{rec.start()}catch(x){}},
@@ -5303,7 +5306,14 @@ function kapiUygula(r){
   var ks_=Object.keys(r.a);if(KP.k===4&&KP.bas&&x.oda){KP.k=0;KP.bas=false}else if(KP.k>2||r.a.yon)KP.k=kapiSonra(x);KP.hedef=r.n.length?['y','g','d'][Math.min(2,KP.k-1)]:(ks_.length?ks_[ks_.length-1]:null);
   kaydet();kapiCiz();return true}
 window.KP_SES=function(alts){if(!$('kapiEkran')||$('perde').classList.contains('ac')||$('pdfEkran'))return null;
-  for(var i=0;i<alts.length;i++){var r=kapiCoz(alts[i]);if(r&&kapiUygula(r))return alts[i]}return null};
+  for(var i=0;i<alts.length;i++){var r=kapiCoz(alts[i]);if(r&&kapiUygula(r)){kapiYanki(r);return alts[i]}}return null};
+/* Sesli modda kaydedilen değer seçili Gemini sesiyle tekrarlanır */
+function kapiYankiMetni(r){if(r.geri)return 'Geri alındı';var a=r.a,t=[],v=function(n){return String(n).replace('.',',')};
+  if(r.yeni)t.push('Yeni kapı');if(a.kat)t.push(a.kat==='Zemin'||a.kat==='Bodrum'?a.kat+' kat':a.kat);if(a.daire)t.push(a.daire.replace('D-','Daire '));
+  if(a.oda)t.push(a.oda.replace('WC','ve ce'));if(a.tip)t.push((KAPI_TIP.filter(function(q){return q[0]===a.tip})[0]||KAPI_TIP[0])[1]);
+  ['y','g','d'].forEach(function(k){if(a[k]!=null)t.push({y:'Boy ',g:'En ',d:'Derinlik '}[k]+v(a[k]))});
+  r.n.forEach(function(n){t.push(v(n))});if(a.yon)t.push(a.yon==='sol'?'Sol açılır':'Sağ açılır');if(a.adet)t.push(a.adet+' adet');return t.join(', ')}
+function kapiYanki(r){var m=kapiYankiMetni(r);if(m&&GEM.mod()==='sesli')GEM.konus(m)}
 /* kapı tablosu PDF sayfaları (A4) */
 Object.keys(DB.d).forEach(function(id){(DB.d[id].kapilar||[]).forEach(kapiGecerli)});
 function kapiSayfalar(){var W=1240,H=1754,M=60,say=[],c,g,y,f=DB.d[DB.a];
@@ -5460,7 +5470,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
         catch(e){bekleme=250}
         dinle(false);
         if(alts.length){if(!SES.yerli){await bekle(400);await sessiz(false);await bekle(200)}var ok=null;try{ok=SES.isle(alts)}catch(x){}
-          if(ok){if(SES.acik){SES.bip(true);toast(String(ok).slice(0,40))}}else if(GEM.hazir()){GEM.cumle(alts[0])}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
+          if(ok){if(SES.acik&&!(GEM.konusuyor&&$('kapiEkran'))){SES.bip(true);toast(String(ok).slice(0,40))}}else if(GEM.hazir()){GEM.cumle(alts[0])}else{SES.bip(false);toast('Anlaşılmadı: “'+alts[0]+'”')}
           bekleme=SES.yerli?650:1000} /* onay sesi (~0,5 sn + cihaz gecikmesi) bitmeden medya sesi kısılmasın */
         if(!SES.acik)break;
         await bekle(bekleme)}
