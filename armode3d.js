@@ -81,9 +81,9 @@ function kapakSayisi(it){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800;
 
 function cekmeceKutusu(P,it,G,D,z0,z1,renk){
   var ray=it.ray||KAYAR.ray,kasa=it.kasa||KAYAR.kasa,bos=ray==='telescopic'?13:5,
-      R=calcDrawer(G/10,D/10,ray,kasa,false),L=R.rayD*10,
-      u0=T+bos,u1=G-T-bos,e1=D-2,e0=Math.max(ARK+2,e1-L),za=z0+25,
-      hon=Math.min(kasa==='bordered'?180:98,z1-za-15),hyan=Math.min(110,z1-za-15);
+      R=calcDrawer((G-(it.ickal&&it.ickal.sol?50:0)-(it.ickal&&it.ickal.sag?50:0))/10,D/10,ray,kasa,false),L=R.rayD*10,
+      ik=it.ickal||{},u0=T+bos+(ik.sol?50:0),u1=G-T-bos-(ik.sag?50:0),e1=D-2,e0=Math.max(ARK+2,e1-L),za=z0+25,
+      hon=Math.min(kasa==='bordered'?180:98,z1-za-15),hyan=Math.min(kasa==='bordered'?180:110,z1-za-15);
   P(u0,u1,e0,e1,za,za+ARK,renk);
   P(u0,u0+T,e0,e1,za+ARK,za+hyan,renk);P(u1-T,u1,e0,e1,za+ARK,za+hyan,renk);
   P(u0+T,u1-T,e0,e0+T,za+ARK,za+hon,renk);P(u0+T,u1-T,e1-T,e1,za+ARK,za+hon,renk);
@@ -102,6 +102,7 @@ function govde(P,it,x){
     else P(9,G-9,0,ARK,I0+9,Tz-9,x.arka);
   }
   if(x.baza&&!x.bazaSerit)P(0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
+  var ik=it.ickal;if(ik){[[ik.sol,T,T+50],[ik.sag,G-T-50,G-T]].forEach(function(q){if(q[0])P(q[1],q[2],D-430,D-80,I0+T,Tz-T,x.govde)})}
   return alt;
 }
 
@@ -209,7 +210,11 @@ function acikKutu(P,it,x){
 
 /* açık kenar: 3 parçalı U (iç dönüş 8 · ön yüz 4 · dış yanak). Duvara dayalıysa 2 parçalı L. */
 function kalinlastirma(P,it,x){
-  var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,c=x.kapakRenk;
+  var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,c=x.kapakRenk,kt=it.kt||'kal';
+  if(kt==='tabla'){P(0,G,0,D+20,Z,Z+T,c);return}
+  if(x.baza){if(!x.bazaSerit)P(0,G,D-40-T,D-40,Z,Z+x.baza,x.bazaRenk);Z+=x.baza}
+  if(kt==='duz'){P(0,G,0,D+20,Z,Tz,c);return}
+  if(kt==='kapama'){var sg=x.komsuSag||!x.komsuSol;P(0,G,D,D+T,Z,Tz,c);if(sg)P(G-T,G,D+T-80,D,Z,Tz,c);else P(0,T,D+T-80,D,Z,Tz,c);return}
   if(G<T*2){P(0,G,0,D+T,Z,Tz,c);return}
   var govdeSagda=x.komsuSag||!x.komsuSol;
   P(0,G,D,D+T,Z,Tz,c);
