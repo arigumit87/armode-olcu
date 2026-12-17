@@ -301,9 +301,9 @@ function cihaz(P,it,x,tur){
   if(tur==='mikro'){P(0,G,0,D,Z,Tz,x.govde);var m=Math.min(370,Tz-Z-10),b2=Z+(Tz-Z-m)/2;
     P(12,G-12,D,f+6,b2,b2+m,C);P(32,G*0.70,f+6,f+10,b2+30,b2+m-30,CAM);P(G*0.76,G-28,f+6,f+9,b2+30,b2+m-30,CAM);
     P(G*0.79,G-45,f+9,f+11,b2+m-85,b2+m-55,'#38bdf8',true);f+=6;kulpD(G*0.73,b2+70,b2+m-70);return}
-  if(tur==='bulasik'){var zb=Z+100,kp=Tz-120;P(0,G,0,D,zb,Tz,CK);P(20,G-20,0,D-50,Z,zb,K);
-    if(it.mt==='bulasiky')P(1.5,G-1.5,D,f,zb,kp-3,x.kapakRenk);else{P(0,G,D,f+8,zb,kp-3,C);f+=8}
-    P(0,G,D,f+8,kp,Tz-3,it.mt==='bulasiky'?C:CK);f=D+T+8;
+  if(tur==='bulasik'){var zb=Z+x.baza,kp=Tz-120; /* baza mutfakla aynı (12 cm) · ön yüz kapak hizasında */P(0,G,0,D,zb,Tz,CK);if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,zb,x.bazaRenk);
+    if(it.mt==='bulasiky')P(1.5,G-1.5,D,f,zb,kp-3,x.kapakRenk);else P(0,G,D,f,zb,kp-3,C);
+    P(0,G,D,f,kp,Tz-3,it.mt==='bulasiky'?C:CK);
     P(G*0.36,G*0.64,f,f+3,kp+40,kp+80,CAM);P(G*0.46,G*0.54,f+3,f+5,kp+52,kp+68,'#38bdf8',true);
     [0.12,0.19,0.26,0.74,0.81].forEach(function(q){P(G*q-9,G*q+9,f,f+6,kp+50,kp+68,C)});
     kulpY(G*0.14,G*0.86,kp-55);return}
