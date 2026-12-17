@@ -45,6 +45,10 @@ function yerlestirici(grup,f){
   };
 }
 
+/* kapak gizliyken iç gövde bir ton koyu: raf ve arkalık derinliği okunsun */
+function koyu(c,k){if(typeof c!=='string'||c.charAt(0)!=='#'||c.length!==7)return c;
+  return '#'+[1,3,5].map(function(i){return ('0'+Math.round(parseInt(c.substr(i,2),16)*k).toString(16)).slice(-2)}).join('')}
+
 /* ---- mobilya kuralları ---- */
 function cekSayisi(it){var n=it.not||'',mt=it.mt||'alt';
   return /[Tt]ek çekmeceli/.test(n)?1:/3 çekmeceli/.test(n)?3:/2 çekmeceli/.test(n)?2:/^[emv]?cek[234]$/.test(mt)?+mt.slice(-1):mt==='tv'?Math.max(1,Math.round((it.gen||800)/600)):0}
@@ -73,8 +77,8 @@ function govde(P,it,x){
     P(0,T,0,D,I0,Tz,c);P(G-T,G,0,D,I0,Tz,c);P(T,G-T,0,D,Tz-T,Tz,c);P(T,G-T,0,D,I0,I0+T,c);
   }
   if(it.mt!=='evyed'&&it.mt!=='cam'){
-    if(alt)P(9,G-9,0,ARK,I0+T,I0+T+Math.min(ARMODE.BACK_H*10,hb-50),c,true);
-    else P(9,G-9,0,ARK,I0+9,Tz-9,c,true);
+    if(alt)P(9,G-9,0,ARK,I0+T,I0+T+Math.min(ARMODE.BACK_H*10,hb-50),x.arka);
+    else P(9,G-9,0,ARK,I0+9,Tz-9,x.arka);
   }
   if(x.baza&&!x.bazaSerit)P(0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
   return alt;
@@ -134,7 +138,7 @@ function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
 
 function dolap(P,it,x){
   var mt=it.mt||'alt',n=it.not||'',G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,alt=govde(P,it,x),A=Z+x.baza,cek=cekSayisi(it),kap=kapakSayisi(it),H=Tz-A,i,za,zu;
-  var raf=function(z){P(T,G-T,ARK,D-20,z-T/2,z+T/2,x.govde)};
+  var raf=function(z){P(T,G-T,ARK,D-2,z-T/2,z+T/2,x.govde)};
   if((mt==='elb'||mt==='ves'||/^ecek[234]$/.test(mt))&&Z===0&&Tz>=1900){ /* 3 katlı gardırop */
     var en=/^ecek[234]$/.test(mt)?+mt.slice(-1):2,eC=100+(en===2?460:en===3?640:820),adim=(eC-A)/en,nk=G<500?1:2;
     raf(eC);raf(1800);
@@ -228,6 +232,7 @@ function modul(grup,f,o){
   var x={H:H,G:it.gen||800,D:it.der||580,Z:it.kot||0,baza:bazEl(it)||0,gizli:!!o.kgz,govde:ARM6.renk(it,'g')||ARM6.takim(it),kapakRenk:ARM6.renk(it,'k')||ARM6.takim(it),gola:!!it.gola,ins:(f.kor&&f.kor.ins.get(it))||[0,0],
     kulpRenk:TAKIMLAR[TKI][4],bazaRenk:TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
   x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));
+  x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
   if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}
@@ -251,7 +256,7 @@ function modul(grup,f,o){
 /* sahne: moduller = [{it,x,y,ux,uy,nx,ny,...}], kam = {cs,sn,cp,sp,DC}, occ = arkasında kalanları gizleyen görünmez kutular */
 function kur(moduller,occ,o){
   var sc=new THREE.Scene();
-  if(!EDGE)EDGE=new THREE.LineBasicMaterial({color:0x454d5e});
+  if(!EDGE)EDGE=new THREE.LineBasicMaterial({color:0x334155});
   sc.add(new THREE.AmbientLight(0xffffff,0.75*Math.PI));
   var d1=new THREE.DirectionalLight(0xffffff,0.27*Math.PI);d1.position.set(0.35,-0.55,0.75);sc.add(d1);
   var d2=new THREE.DirectionalLight(0xffffff,0.20*Math.PI);d2.position.set(-0.45,0.55,-0.7);sc.add(d2);
@@ -291,7 +296,7 @@ window.ARMODE3D={
       var n=DC*0.05,far=DC*3,s=n/DC;
       cam.projectionMatrix.makePerspective(map.geriX(x0)*s,map.geriX(x1)*s,-map.geriY(y0)*s,-map.geriY(y1)*s,n,far);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      if(EDGE)EDGE.color.set(cizgi?0x000000:0x454d5e);
+      if(EDGE)EDGE.color.set(cizgi?0x000000:0x334155);
       renderer.render(sc,cam);
       var url=renderer.domElement.toDataURL('image/png');
       sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
