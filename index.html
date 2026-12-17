@@ -578,7 +578,7 @@ body.giris .gT2 .gAna::after,body.giris .gT3 .gAna::after{display:none}
 
 <script src="three.min.js"></script>
 <script src="armode3d.js?v=1912-1100"></script>
-<script src="ek6.js?v=1912-1030"></script>
+<script src="ek6.js?v=1912-1110"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -2454,7 +2454,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 11:00';
+var SURUM='19.12 11:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3630,7 +3630,7 @@ var SES_YARDIM=[
  ['İmalat paftası',['imalat paftası (3 sayfa PDF)']],
  ['Modül paneli (modüle dokunduktan sonra)',['ölçü sekmesi / kapak sekmesi / iç dizayn / renk ve doku sekmesi','sola yasla / sağa yasla','duvarları gizle / duvarları göster','pdf al','genişlik 60','ray teleskopik / ray blum · kasa bordürlü / kasa bordürsüz (yalnız o modül)','modül ekle','paneli küçült / paneli büyüt','modülü onayla / paneli kapat / modülü kopyala / modülü sil','kapakları gizle / kapakları göster','tesisatı göster / tesisatı sakla','modül ölçülerini göster / modül ölçülerini gizle']],
  ['Maket paneli',['mobilya sekmesi · yerleştir','açık kutu / düz kapak / cam kapak / gola kapak · açılış sol, sağ, çift, kalkar','dış kenar yok / duvar kapama ekle / açık kalınlaştırma ekle / kör köşe yap','taç yok / 4 / 10 / 220 / tavan','raf sayısı 2 · tek askı / çift askı / çekmeli askı / ayakkabı rafı','dolap içi led aç / kapat · arkalık var / yok','zemin meşe / ceviz / mermer / antrasit / yükle']],
- ['Renk ve kapak tipi',['gövde rengi beyaz / kapak rengi dolunay','tüm kapak rengi antrasit','gola / kulplu kapak / tüm gola','gizli çekmece üç / gizli çekmeceyi kaldır','gizli klapa ekle / gizli klapayı kaldır','kör kapama aç / kör kapama kapat']],
+ ['Renk ve kapak tipi',['gövde rengi beyaz / kapak rengi dolunay','kapak rengi ral 7016','(renk adı) renginin adını (yeni ad) yap','tüm kapak rengi antrasit','gola / kulplu kapak / tüm gola','gizli çekmece üç / gizli çekmeceyi kaldır','gizli klapa ekle / gizli klapayı kaldır','kör kapama aç / kör kapama kapat']],
  ['Perspektif ve render',['iki nokta aç / iki nokta kapat','render al, sonra: sahne 1 kaydet / sahne 2','sahneleri renderla','render galerisi']],
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz']],
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
@@ -3692,6 +3692,8 @@ function sesCoz(s,ham){
     if(R(/^(her şeyi|hepsini|tüm modülleri|bazayı|tacı|tablayı) (.+?)(?: rengi(?:ne)?)?(?: yap| boya)$/)){var ri_=MRENKLER.findIndex(function(q){return !q[2]&&q[0].toLocaleLowerCase('tr-TR').replace(' (doku)','')===m[2]});if(ri_>=0){ARM6.boya(/baza|tac|tabla/.test(m[1])?'p':'h',ri_,true);return true}}
     if(R(/^(yeni )?(renk|doku) ekle$/)){ARM6.ozAc();return true}
     if(R(/^(sonraki |önceki |diğer )?takım( .+)?$/)){ARM6.palet();return true}
+    if(R(/^(.+?) (?:renginin|dokusunun) adını (.+?) (?:yap|olarak değiştir)$/)){var od_=MRENKLER.findIndex(function(q){return !q[2]&&q[0].toLocaleLowerCase('tr-TR')===m[1]});if(od_>=0){ARM6.ozAdla(od_,m[2].charAt(0).toLocaleUpperCase('tr-TR')+m[2].slice(1));if(document.getElementById('renkSheet'))ARM6.palet();return true}}
+    if(R(/^(?:(gövde|kapak|klapa|baza|taç|tabla) )?(?:reng[iı] )?ral ?(\d[\d ]{3,6})(?: yap| olsun)?$/)){var rl_=ARM6.ralSec(m[2].replace(/ /g,''));if(rl_){ARM6.boya(m[1]==='gövde'?'g':/^(baza|taç|tabla)/.test(m[1]||'')?'p':'k',10,!(window.MP&&MP.acik()),rl_);return true}}
     if(R(/^(.+?) (?:rengini|dokusunu) sil$/)){var os_=MRENKLER.findIndex(function(q){return !q[2]&&q[0].toLocaleLowerCase('tr-TR')===m[1]});if(os_>=0){ARM6.ozSilSor(os_);return true}}
     if(R(/^renk(?:ler)? paleti(?:ni)?(?: aç)?$/)){ARM6.palet();return true}
     if(R(/^(ölçü|kenar|kenar ekle|kapak|iç dizayn|iç tasarım|modüller|renk|doku|renk ve doku) sekmesi$|^(iç dizayn|iç tasarım|renk ve doku)$/)){var sk_=m[1]||m[2];window.MP.sekme(sk_==='ölçü'?'olcu':sk_==='kapak'?'kapak':/kenar/.test(sk_)?'kenar':/renk|doku/.test(sk_)?'renk':'ic');return true}
