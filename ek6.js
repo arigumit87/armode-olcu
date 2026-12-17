@@ -126,12 +126,13 @@ async function gemini(kare){
   var mods=gmModel?[gmModel]:[];
   if(!mods.length){try{var l=await (await fetch(kok+'models?pageSize=200',{headers:{'x-goog-api-key':k}})).json();
     mods=(l.models||[]).filter(function(q){return /image/.test(q.name)&&(q.supportedGenerationMethods||[]).indexOf('generateContent')>=0}).map(function(q){return q.name.replace('models/','')}).reverse().slice(0,4)}catch(x){}}
-  for(var i=0;i<mods.length;i++){var ac=new AbortController(),z=setTimeout(function(){ac.abort()},90000);
+  for(var i=0;i<mods.length;i++){if(IPTAL)return null;var ac=GAC=new AbortController(),z=setTimeout(function(){ac.abort()},90000);
     try{var r=await fetch(kok+'models/'+mods[i]+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:kare.split(',')[1]}},{text:'Turn this 3D furniture drawing into a '+tarif()+'. Do not move, add or remove any furniture.'}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
       if(r.ok){var j=await r.json(),p=(j.candidates[0].content.parts||[]).filter(function(q){return q.inlineData||q.inline_data})[0];if(p){var d=p.inlineData||p.inline_data;gmModel=mods[i];return 'data:'+(d.mimeType||d.mime_type)+';base64,'+d.data}}}
     catch(x){}finally{clearTimeout(z)}}
   return null}
 var bekle=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var IPTAL=false,GAC=null,UYAN=null;
 async function horde(kare,durum){
   var kok='https://aihorde.net/api/v2/',bas={'Content-Type':'application/json','apikey':'0000000000','Client-Agent':'armode-olcu:1.0:github.com/arigumit87/armode-olcu'};
   var m=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=kare});
@@ -139,7 +140,7 @@ async function horde(kare,durum){
   var k=576/Math.max(m.width,m.height),w=Math.max(192,Math.round(m.width*k/64)*64),h=Math.max(192,Math.round(m.height*k/64)*64),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,0,w,h);
   var r=await fetch(kok+'generate/async',{method:'POST',headers:bas,body:JSON.stringify({prompt:tarif()+' ### blurry, distorted, deformed, text, watermark, people',params:{width:w,height:h,steps:25,cfg_scale:7,denoising_strength:0.45,sampler_name:'k_euler_a',n:1},source_image:c.toDataURL('image/jpeg',.92).split(',')[1],source_processing:'img2img',nsfw:false,censor_nsfw:true,r2:false})});
   var j=await r.json();if(!j.id)throw new Error(j.message||'servis isteği almadı');
-  for(var t=0;t<60;t++){await bekle(5000);var q=await (await fetch(kok+'generate/check/'+j.id)).json();
+  for(var t=0;t<60;t++){await Promise.race([bekle(5000),new Promise(function(r){UYAN=r})]);if(IPTAL){try{fetch(kok+'generate/status/'+j.id,{method:'DELETE',headers:bas})}catch(x){}throw new Error('durduruldu')}var q=await (await fetch(kok+'generate/check/'+j.id)).json();
     if(q.faulted)throw new Error('servis hata verdi');if(q.is_possible===false)throw new Error('şu an uygun gönüllü bilgisayar yok');
     if(q.done){var s=await (await fetch(kok+'generate/status/'+j.id)).json(),g=s.generations&&s.generations[0];if(!g||g.censored)throw new Error('servis görüntüyü vermedi');
       return g.img.slice(0,4)==='http'?g.img:'data:image/webp;base64,'+g.img}
@@ -164,14 +165,15 @@ A.renderla=async function(nolar,ai){
   if(mesgul){toast('Render sürüyor');return}
   var L=RN.sahneler().filter(function(q){return !nolar||nolar.indexOf(q.n)>=0}).sort(function(a,b){return a.n-b.n});
   if(!L.length){toast('Önce “Sahneyi Kaydet” ile sahne kaydedin');return}
-  mesgul=true;var e=ust('rnBekle');e.innerHTML='<div id="rnDurum" style="margin-top:40vh;text-align:center">Kareler alınıyor…</div>';
+  mesgul=true;IPTAL=false;var e=ust('rnBekle');e.innerHTML='<div id="rnDurum" style="margin-top:40vh;text-align:center">Kareler alınıyor…</div><div style="text-align:center;margin-top:18px"><button type="button" class="btn ana" id="rnDur">'+CIs('kapat')+' Durdur</button></div>';
+  document.getElementById('rnDur').onclick=function(){IPTAL=true;if(GAC)GAC.abort();if(UYAN)UYAN();e.remove();toast('Render durduruldu · 3B kare kondu')};
   var durum=function(t){var d=document.getElementById('rnDurum');if(d)d.textContent=t},cikti=[],hata='';
   try{
     var kareler=[];for(var i=0;i<L.length;i++){kareler.push({n:L[i].n,jpg:await RN.kare(L[i])})}
     RN.geri();
     for(i=0;i<kareler.length;i++){var k=kareler[i],son=null,kaynak='3B kare';
-      if(ai){durum('Sahne '+k.n+' AI render…');
-        try{son=await gemini(k.jpg);if(son)kaynak='Gemini';else{son=await horde(k.jpg,function(t){durum('Sahne '+k.n+' · '+t)});kaynak='AI Horde'}}catch(x){hata=x.message||'bağlantı yok';son=null;kaynak='3B kare'}}
+      if(ai&&!IPTAL){durum('Sahne '+k.n+' AI render…');
+        try{son=await gemini(k.jpg);if(son)kaynak='Gemini';else{son=await horde(k.jpg,function(t){durum('Sahne '+k.n+' · '+t)});kaynak='AI Horde'}}catch(x){hata=IPTAL?'':x.message||'bağlantı yok';son=null;kaynak='3B kare'}}
       cikti.push({n:k.n,jpg:await kucult(son||k.jpg),kaynak:son?kaynak:'3B kare'})}
     var eski=A.renderlar().filter(function(q){return !cikti.some(function(c){return c.n===q.n})});
     sakla(eski.concat(cikti).sort(function(a,b){return a.n-b.n}));

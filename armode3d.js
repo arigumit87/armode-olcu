@@ -8,11 +8,15 @@ if(!window.THREE)return;
 
 function createSolidPanel(w,h,d,material){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material)}
 
-var DOKU={};
+var DOKU={},DY=false;
+/* dokuyu parçanın gerçek mm ölçüsüne göre döşe: her parçada aynı büyüklük, parçalar arasında devam eder */
+function dokuUV(geo,w,h,d,off,boy,yatay){var uv=geo.attributes.uv,F=[[d,h,off[1],off[2]],[d,h,off[1],off[2]],[w,d,off[0],off[1]],[w,d,off[0],off[1]],[w,h,off[0],off[2]],[w,h,off[0],off[2]]];
+  for(var i=0;i<uv.count;i++){var f=F[(i/4)|0],a=f[2]+uv.getX(i)*f[0],b=f[3]+uv.getY(i)*f[1];if(yatay){var t=a;a=b;b=t}uv.setXY(i,a/boy[0],b/boy[1])}uv.needsUpdate=true}
 function dokuMat(col){var i=DOKU[col];
   if(!i||!i.complete||!i.naturalWidth)return null;
-  if(!MAT[col]){var t=new THREE.Texture(i);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;
-    MAT[col]=new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})}
+  if(!MAT[col]){var t=new THREE.Texture(i);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;
+    MAT[col]=new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+    var en=col==='url(#ahsd)'?300:600;MAT[col].userData.boy=[en,en*i.naturalHeight/i.naturalWidth]}
   return MAT[col]}
 function mat(col,cam){
   if(col.charAt(0)==='u'){var dm=dokuMat(col);if(dm)return dm;col='#b08d62'}
@@ -28,7 +32,7 @@ function tezgahMat(){
   }
   if(!TEX)return mat('#eef0f1');
   if(!MAT.tzg)MAT.tzg=new THREE.MeshStandardMaterial({map:TEX,roughness:1,metalness:0,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-  return MAT.tzg;
+  MAT.tzg.userData.boy=[1600,794];return MAT.tzg;
 }
 
 /* bir modülün yerel eksenlerine panel koyan yardımcı */
@@ -37,8 +41,9 @@ function yerlestirici(grup,f,kil){
       rot=new THREE.Matrix4().makeBasis(U,Z,new THREE.Vector3().crossVectors(U,Z));
   return function(u0,u1,e0,e1,z0,z1,m,kenarsiz){
     var w=u1-u0,h=z1-z0,d=e1-e0;if(!(w>0.5&&h>0.5&&d>0.5))return;
-    if(kil){if(typeof m==='string'){if(m!=='#111111')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#f1f5f9')}else if(!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
-    var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2;
+    if(kil){if(typeof m==='string'){if(m!=='#111111'&&m.charAt(0)!=='u')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#f1f5f9')}else if(!m.map&&!m.transparent&&!kenarsiz)m=mat('#f1f5f9')}
+    var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2,M2=p.material;
+    if(M2.map&&M2.userData.boy)dokuUV(p.geometry,w,h,d,[u0,e0,z0],M2.userData.boy,DY&&M2!==MAT.tzg);
     p.quaternion.setFromRotationMatrix(rot);
     p.position.set(f.x+U.x*um+N.x*em,f.y+U.y*um+N.y*em,(z0+z1)/2);
     if(!kenarsiz){var l=new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry),EDGE);p.add(l)}
@@ -240,6 +245,7 @@ function tezgah(P,it){
 }
 
 function modul(grup,f,o){
+  DY=f.it.dyon==='yatay';
   var it=f.it,H=o.h||2600,mt=it.mt||'alt',kil=o.clay?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
   if(mt==='tzg'){tezgah(P,it);return}
   if(mt==='bzk'){P(0,it.gen,it.der-40-T,it.der-40,0,it.yuk,TAKIMLAR[TKI][5]);return}
@@ -301,7 +307,7 @@ window.ARMODE3D={
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
     var cizgi=!!window.__d3cizgi;
-    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?800:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?560:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       renderer.setSize(pw,ph,false);
@@ -319,6 +325,6 @@ window.ARMODE3D={
     }catch(e){if(window.console)console.error(e);return ''}
   },
   dokuHazirla:function(k,src,sonra){if(!src)return;var i=new Image();i.onload=function(){DOKU[k]=i;if(MAT[k]){MAT[k].map.dispose();delete MAT[k]}if(sonra)sonra()};i.src=src},
-  hazirla:function(src){if(!IMG){IMG=new Image();IMG.src=src}}
+  hazirla:function(src){if(!IMG){IMG=new Image();IMG.onload=function(){TEX=null;if(MAT.tzg)delete MAT.tzg};IMG.src=src}}
 };
 })();
