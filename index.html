@@ -873,9 +873,12 @@ function tezgahSekil(v,H){var G=v.gen,T=v.yuk,e=v.der+28,z=T+30,cu='url(#tzgd)',
 /* Sürekli taç: bitişik, aynı yükseklikte biten üst/boy modüller tek parça taç; kalınlaştırma (tavana çıkan) taçı keser, taç yanından başlar */
 function tacEl(it,H){if(SUS[it.mt]||!TAMD.tac||it.t!=='mobilya'||it.mt==='tzg'||it.mt==='tac'||it.mt==='kal'||it.cihaz||it.gen==null)return false;var T=(it.kot||0)+(it.yuk||0),tc=tcEf(it);if(tc==='yok')return false;return H-T>=20&&(H-T<=160||tc==='220'||(!!tc&&T>=1800))}
 function kalUst(m,H){var T=(m.kot||0)+(m.yuk||0);if(!tacEl(m,H))return T;var tc=tcEf(m);return tc==='220'?Math.max(T,2200):tc==='tavan'?H:tc==='4'?T+40:tc==='10'?T+100:Math.max(T,H-20)}
-function kalBoy(items,H,zorla){items.forEach(function(k){if(k.t!=='mobilya'||k.mt!=='kal'||k.kt==='tabla'||!(k.yuk>0))return;var z0=k.kot||0,z1=z0+k.yuk,a=k.off||0,b=a+k.gen;if(z1<1800)return;var h=0;
-  items.forEach(function(m){if(m===k||SUS[m.mt]||m.t!=='mobilya'||m.wall!==k.wall||m.gen==null||/^(kal|tzg|tac|bzk)$/.test(m.mt||''))return;var u=m.off||0,v=u+m.gen,t=(m.kot||0)+(m.yuk||0);if((Math.abs(v-a)<=6||Math.abs(u-b)<=6)&&t>=1800&&(m.kot||0)<z1&&t>z0)h=Math.max(h,kalUst(m,H))});
-  if(h&&(z1>h+1||zorla))k.yuk=h-z0})}
+/* kenar kapama · kalınlaştırma · 18 mm düz: üstü yanındaki modülün taç üstüyle aynı (kısaysa uzar, uzunsa kısalır); yan yana iki parça da zincirle hizalanır */
+function kalBoy(items,H){var bitti=[],K=items.filter(function(k){return k.t==='mobilya'&&k.mt==='kal'&&k.kt!=='tabla'&&k.yuk>0&&(k.kot||0)+k.yuk>=1800});
+  function yan(k,m){var a=k.off||0,b=a+k.gen,u=m.off||0,v=u+m.gen,z0=k.kot||0;return m!==k&&m.t==='mobilya'&&m.wall===k.wall&&m.gen!=null&&(Math.abs(v-a)<=6||Math.abs(u-b)<=6)&&(m.kot||0)<z0+k.yuk&&(m.kot||0)+(m.yuk||0)>z0}
+  function ayarla(k,h){var z0=k.kot||0;if(h>z0&&Math.abs(z0+k.yuk-h)>1)k.yuk=h-z0;bitti.push(k)}
+  K.forEach(function(k){var h=0;items.forEach(function(m){if(SUS[m.mt]||/^(kal|tzg|tac|bzk)$/.test(m.mt||'')||!yan(k,m)||(m.kot||0)+(m.yuk||0)<1800)return;h=Math.max(h,kalUst(m,H))});if(h)ayarla(k,h)});
+  for(var tur=true;tur;){tur=false;K.forEach(function(k){if(bitti.indexOf(k)>=0)return;var q=bitti.filter(function(m){return yan(k,m)})[0];if(q){ayarla(k,(q.kot||0)+q.yuk);tur=true}})}}
 function tacKos(items,H){var out=[],W={};if(!TAMD.tac){kalBoy(items,H);return out}items.forEach(function(it){if(it.t==='mobilya'&&/^Buzdolabı · (sol|sağ) kalınlaştırma/.test(it.not||'')&&(it.kot||0)===0&&it.yuk>H-120)it.yuk=H-120});items.forEach(function(it){if(it.t!=='mobilya'||SUS[it.mt]||it.cihaz||it.gen==null||it.mt==='kal'||it.mt==='tzg'||it.mt==='tac'||it.mt==='bzk'||!(it.yuk>0))return;var d=H-(it.kot||0)-it.yuk;if(!tcEf(it)&&d>0&&d<=200&&d!==120)it.yuk=H-120-(it.kot||0)});kalBoy(items,H);items.forEach(function(it){if(tacEl(it,H))(W[it.wall]=W[it.wall]||[]).push(it)});
   Object.keys(W).forEach(function(w){var run=null,bit=function(){if(run)out.push({t:'mobilya',mt:'tac',wall:+w,off:run.a,gen:run.b-run.a,kot:run.T,yuk:(run.tc==='220'?2200:run.tc==='tavan'?H:run.tc==='4'?run.T+40:run.tc==='10'?run.T+100:H-20)-run.T,der:run.D,tz:0})};
     W[w].sort(function(a,b){return (a.off||0)-(b.off||0)}).forEach(function(it){var a=it.off||0,b=a+it.gen,T=(it.kot||0)+(it.yuk||0),D=it.der||580;if(run&&a<=run.b+5&&Math.abs(T-run.T)<=5&&Math.abs(D-run.D)<=5&&(tcEf(it)||'')===run.tc){run.b=Math.max(run.b,b);run.D=Math.max(run.D,D)}else{bit();run={a:a,b:b,T:T,D:D,tc:tcEf(it)||''}}});bit()});return out}
@@ -2502,7 +2505,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 12:40';
+var SURUM='19.12 12:55';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
