@@ -107,9 +107,19 @@ function govde(P,it,x){
 }
 
 /* kapak + kulp. sol: kulp solda */
+/* render: kapağın dört kenarında içeri doğru yumuşayan gölge (pah / derinlik hissi) */
+var KRN=false,KG=null;
+function kenarGolge(P,x,u0,u1,z0,z1){
+  if(!KG)KG=[[0,3,.30],[3,6,.19],[6,9,.12],[9,12,.07],[12,15,.04],[15,18,.018]].map(function(q){return [q[0],q[1],new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:q[2],depthWrite:false})]});
+  var e=x.D+T+.6;
+  KG.forEach(function(q){var a=q[0],b=q[1],m=q[2];if(u1-u0<2*b+20||z1-z0<2*b+20)return;
+    P(u0+a,u1-a,e,e+.8,z0+a,z0+b,m,true);P(u0+a,u1-a,e,e+.8,z1-b,z1-a,m,true);
+    P(u0+a,u0+b,e,e+.8,z0+b,z1-b,m,true);P(u1-b,u1-a,e,e+.8,z0+b,z1-b,m,true)});
+}
 function kapak(P,x,u0,u1,z0,z1,kulp){
   if(x.gizli)return;
   P(u0,u1,x.D,x.D+T,z0,z1,x.kapakRenk);
+  if(KRN)kenarGolge(P,x,u0,u1,z0,z1);
   if(kulp&&!x.gola)P(kulp[0],kulp[1],x.D+T,x.D+T+20,kulp[2],kulp[3],x.kulpRenk,true);
 }
 function camKapak(P,x,u0,u1,z0,z1){
@@ -339,7 +349,7 @@ function kur(moduller,occ,o){
   sc.add(new THREE.AmbientLight(0xffffff,0.90*Math.PI));
   [[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(q){var d=new THREE.DirectionalLight(0xffffff,0.045*Math.PI);d.position.set(q[0]*0.6,q[1]*0.45,0.66);sc.add(d)});
   var g=new THREE.Group();sc.add(g);
-  KIL=!!o.clay;
+  KIL=!!o.clay;KRN=!!o.rnd;
   var K=ARM6.kor(o);
   moduller.forEach(function(f){f.kor=K;modul(g,f,o)});
   if(occ.length){if(!MAT.occ)MAT.occ=new THREE.MeshStandardMaterial({colorWrite:false,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true});
