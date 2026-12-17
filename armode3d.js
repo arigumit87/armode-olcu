@@ -363,7 +363,7 @@ window.ARMODE3D={
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
     var cizgi=!!window.__d3cizgi;
-    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?560:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?420:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       renderer.setSize(pw,ph,false);
@@ -374,9 +374,9 @@ window.ARMODE3D={
       cam.projectionMatrix.makePerspective(map.geriX(x0)*s,map.geriX(x1)*s,-map.geriY(y0)*s,-map.geriY(y1)*s,n,far);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
-      var guc=window.RFXG?(window.RFXG.ao?1:0):0.75;
+      var guc=hizli?0:window.RFXG?(window.RFXG.ao?1:0):0.75; /* döndürürken derinlik efekti yok */
       if(cizgi||!guc)renderer.render(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
-      var url=renderer.domElement.toDataURL('image/png');
+      var url=renderer.domElement.toDataURL(hizli?'image/webp':'image/png',0.8); /* döndürürken hızlı sıkıştırma */
       sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
       return '<image data-m3d="1" pointer-events="none" x="'+x0.toFixed(2)+'" y="'+y0.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="none" href="'+url+'"/>';
     }catch(e){if(window.console)console.error(e);return ''}

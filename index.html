@@ -447,6 +447,10 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 .yz .yz3t .btn.ic.on,.yz .yz3t .btn.ic.ana,.yz .yz3t.acik #yuMo,.yz #yuGz.on,.yz #yuCz.on{background:var(--grad,var(--lazer))!important;border-color:transparent!important;color:#fff!important}
 .yz #yuCz:not(.on)::after{left:8px;right:8px;top:17px;height:1.8px}
 /* 3B/plan kısayolları: tek boy, düzenli iki sıra; "..." düğmesi hep aynı yerde */
+.yz #yuHz>.dizS{position:sticky;left:0;z-index:4;order:-99!important;grid-row:1/-1;grid-column:auto;align-self:stretch;flex:0 0 58px;width:58px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.yz #yuHz>.dizS button{flex:1 1 0;min-height:36px;padding:2px!important;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:inherit;font:700 11.5px/1.15 var(--font-baslik)}
+.yz #yuHz>.dizS button i{display:block;font-style:normal;font-size:15px;color:var(--lazer)}
+.yz #yuHz>.dizS button.on{background:var(--grad,var(--lazer));border-color:transparent;color:#fff}.yz #yuHz>.dizS button.on i{color:#fff}
 .yz .yz3t{gap:3px 6px!important;padding:0 80px 0 8px!important;top:16px;margin-top:-8px}
 .yz .yz3t .btn,.yz .yz3t .btn.ic,.yz #yuTk,.yz #yuGz,.yz #yuCz,.yz #yuKes2,.yz .yzTamS .btn{width:32px!important;height:32px!important;min-width:32px!important;border-radius:9px!important;margin:0!important;box-sizing:border-box}
 .yz .yz3t #yuGi{width:auto!important;padding:0 10px!important;font-size:12px!important}
@@ -1901,6 +1905,7 @@ function renkAc(alan){ARM6.palet(alan)}
     if(M&&M.t==='kapi'){var kms_=M.it.mnt==='sag'?'sag':'sol';kaS+=[['sol','Menteşe Sol'],['sag','Menteşe Sağ']].map(function(y){return '<button class="sekme'+(kms_===y[0]?' on':'')+'" data-kpm="'+y[0]+'">'+y[1]+'</button>'}).join('')+[['ic','İçeri açılır'],['dis','Dışarı açılır']].map(function(y){return '<button class="sekme'+((M.it.dsr?'dis':'ic')===y[0]?' on':'')+'" data-kpd="'+y[0]+'">'+y[1]+'</button>'}).join('')}
     var th_=tarafHedef();if(th_)kaS+='<button class="sekme'+(th_.ref==='sag'?'':' on')+'" data-ty="0">Soldan ölç</button><button class="sekme'+(th_.ref==='sag'?' on':'')+'" data-ty="1">Sağdan ölç</button>';
     $('yuHz').classList.toggle('iki',!!(M&&M.t==='mobilya'));$('yuHz').innerHTML=(tasVar()&&!M?'<button class="sekme on" data-elsil="1">'+CI('kapat')+'Taslağı sil</button>':'')+kaS+edH+((bit&&!M)?(kapali()?'':'<button class="sekme on" data-dev="1">＋ Duvar çizmeye devam · '+OKT[yon]+'</button>'):(M&&M.edit==null&&M.sec==null&&ALAN[M.t].indexOf('off')>=0)?'<button class="sekme'+((M.hz&&M.adim!=='yer')||M.sag?'':' on')+'" data-sy="0">Soldan ölç</button><button class="sekme'+((M.hz&&M.adim!=='yer')||!M.sag?'':' on')+'" data-sy="1">Sağdan ölç</button>':(M||!W.length)?'':(kapali()?'':'<button class="sekme'+(BAS?' on':'')+'" data-ucd="1">⇄ '+(BAS?'Son uca dön':'Diğer uçtan devam')+'</button>')+(tasVar()?[]:hizalar()).map(function(h){return '<button class="sekme" data-hz="'+h.d+'">'+(h.i===0?'Başlangıç':(BS()&&h.i===W.length)?'Son uç':h.i+'. duvar')+' hizası · '+cm(h.d)+' '+OKT[yon]+'</button>'}).join(''));
+    dizSutun();
     var tsb_=document.querySelector('#yuIk [data-tes]');if(tsb_)tsb_.classList.toggle('on',(TES!==null&&!M)||!!(M&&TESG.indexOf(M.t)>=0));
     if(TES!==null&&!M&&!CZ&&W.length){$('yuHz').innerHTML=tesCip();$('yuBilgi').textContent=TES?'Eklenecek tesisatı seçin.':'Tesisat · bölüm seçin: Elektrik, Su, Isıtma ve gaz.'}
     mpCiz();
@@ -1940,6 +1945,11 @@ function renkAc(alan){ARM6.palet(alan)}
   /* dizme yönü: boş ✓ son modülün soluna mı sağına mı koyar; seçilmediyse ölçülen tarafa göre */
   var MYON=null,MDEV=null; /* MDEV: devam edilecek seçili modül */
   function mobSola(sag){return MYON?MYON==='sol':!!sag}
+  /* ok, modüllerin EKRANDA gerçekten gideceği yönü gösterir (plan ve döndürülmüş 3B) */
+  function dizOk(sol){var w=M&&M.wall,q=w&&W[w-1];if(!q||!VEC[q.dir])return sol?'◀':'▶';var k=sol?-1:1,x=VEC[q.dir][0]*k,y=VEC[q.dir][1]*k;if(gor==='3b'){return x*Math.cos(YK.yaw)+y*Math.sin(YK.yaw)<0?'◀':'▶'}return x?(x>0?'▶':'◀'):(y>0?'▼':'▲')}
+  window.YU_DIZ=function(){document.querySelectorAll('#yuHz .dizS button').forEach(function(b){var s_=b.dataset.myon==='sol';b.innerHTML='<i>'+dizOk(s_)+'</i>'+(s_?'Sola':'Sağa')+'<br>diz'})};
+  /* modül listesinin solunda sabit, alt alta iki düğme */
+  function dizSutun(){var hz=$('yuHz'),es=hz.querySelector('.dizS');if(es)es.remove();if(!(M&&M.t==='mobilya'&&M.edit==null&&hz.querySelector('[data-mt]')))return;hz.querySelectorAll(':scope>[data-myon]').forEach(function(b){b.remove()});var d=document.createElement('div');d.className='dizS';d.innerHTML=['sol','sag'].map(function(y){return '<button type="button" data-myon="'+y+'" class="'+((mobSola(M.sag))===(y==='sol')?'on':'')+'"></button>'}).join('');hz.insertBefore(d,hz.firstChild);window.YU_DIZ()}
   /* Kalınlaştırma: yanına geldiği modülün yüksekliği ve derinliği; yanında modül yoksa duvar dibinde boydan (tavan - taç) */
   function kalYeri(w,v,sag,G,dip){var en=G||40;if(en<10)return {hata:'Genişlik en az 1 cm'};var H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,L=duvL(w),A=mobDolu(w,{z0:-1,z1:1e9,der:600},sag,L).filter(function(g){return !g.kose});
     var yan=function(u){return A.filter(function(g){return Math.abs(g.b-u)<=10||Math.abs(g.a-u-en)<=10}).sort(function(a,b){return a.z0-b.z0})[0]},son=null,u,k,crv=null;A.forEach(function(g){if(!son||g.n>son.n)son=g});
@@ -2317,7 +2327,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 00:05';
+var SURUM='19.12 00:25';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3002,7 +3012,7 @@ var D3RAF=0;
 function d3Tazele(){
   var el=$('svg3d');if(el){var t=document.createElement('div');var ob_=D3O||oda();if(el.closest('#app')){var o0_=oda();ob_=S.mgiz!==false?Object.assign({},o0_,{items:o0_.items.filter(function(i){return i.t!=='mobilya'})}):o0_;if(S.tv3!==false)ob_=Object.assign({},ob_,{tvc:true,tvk:200})}t.innerHTML=cizim3d(ob_);var n3=t.querySelector('#svg3d');if(n3){['style','viewBox','data-bw','data-bh','data-by','data-bx'].forEach(function(a){var v=el.getAttribute(a);if(v!=null)n3.setAttribute(a,v)});el.replaceWith(n3);if(n3.dataset.bw)yaziOlcek(n3,n3.dataset.bw/n3.getAttribute('viewBox').split(' ')[2])}}
 }
-document.addEventListener('pointerup',function(){var s=DR&&DR.go;DR=null;if(s)d3Tazele()});
+document.addEventListener('pointerup',function(){var s=DR&&DR.go;DR=null;if(s){d3Tazele();if(window.YU_DIZ)window.YU_DIZ()}});
 document.addEventListener('pointercancel',function(){DR=null});
 
 /* ---- Fotoğraf: duvara ve elemana ---- */
