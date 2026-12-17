@@ -255,7 +255,7 @@ function dolap(P,it,x){
       var zk=zu-Math.min(80,(zu-za)*0.3);
       cekOn(P,x,Math.max(x.kalSol?3:1.5,x.ins[0]),G-Math.max(x.kalSag?3:1.5,x.ins[1]),za,zu,[G*0.35,G*0.65,zk-7,zk+7])}
     return}
-  var nr=it.raf!=null?it.raf:(alt?1:Math.max(1,Math.round(H/400)-1));
+  var nr=it.raf!=null?it.raf:ustRaf(it)?2:(alt?1:Math.max(1,Math.round(H/400)-1));
   icDonanim(P,it,x,A,Tz-T);
   if(mt!=='evyed'&&mt!=='cam')for(i=1;i<=nr;i++)raf(A+H*i/(nr+1));
   if(mt==='kiler'){var zs=(A+Tz)/2;raf(zs);kapakSirasi(P,it,x,A,zs,kap,'ust');kapakSirasi(P,it,x,zs,Tz,kap,'alt');return}
