@@ -711,12 +711,18 @@ function tezgahKos(items,H){var out=[];if(!TAMD.tezgah)return out;var W={};
     l.forEach(function(it){var a=it.off||0,b=a+it.gen;if(run&&a<=run.b+5){run.b=Math.max(run.b,b);run.T=Math.max(run.T,it.yuk);run.D=Math.max(run.D,it.der||580);if(it.mt==='evyed'){var bw=Math.min(it.gen-160,600);run.h.push([a+Math.round((it.gen-bw)/2),a+Math.round((it.gen-bw)/2)+bw])}}
       else{bit();run={a:a,b:b,T:it.yuk,D:it.der||580,h:[]};if(it.mt==='evyed'){var bw2=Math.min(it.gen-160,600);run.h.push([a+Math.round((it.gen-bw2)/2),a+Math.round((it.gen-bw2)/2)+bw2])}}});bit()});
   out.forEach(function(v){v.h=v.holes.map(function(q){return [q[0]-v.off,q[1]-v.off]})});return out}
-function tezgahKose(T,IW,nw){T.forEach(function(A){if(A.mt!=='tzg')return;var YA=IW(A.wall);if(!YA)return;var LA=Math.hypot(YA.b.x-YA.a.x,YA.b.y-YA.a.y);
-  for(var w2=1;w2<=nw;w2++){if(w2===A.wall)continue;var YB=IW(w2);if(!YB||Math.hypot(YB.a.x-YA.b.x,YB.a.y-YA.b.y)>5)continue;var ux=(YA.b.x-YA.a.x)/LA,uy=(YA.b.y-YA.a.y)/LA,LB=Math.hypot(YB.b.x-YB.a.x,YB.b.y-YB.a.y)||1,vx=(YB.b.x-YB.a.x)/LB,vy=(YB.b.y-YB.a.y)/LB;if(ux*vy-uy*vx<=0)continue;
-    T.forEach(function(B){if(B.mt==='tzg'&&B.wall===w2){var bos=LA-(A.off+A.gen);
-      if(bos>10){ /* bu duvarın dizisi köşedeki dolaplara dayanıp bitiyor: tezgah ve alın köşeye kadar uzatılır */
-        if((B.off||0)<=10&&bos<=B.der+60){A.gen=Math.max(A.gen,LA-(B.der+28)-A.off);A.trf=Math.max(0,A.off+A.gen-(LA-B.der-28));A.au1=LA-A.off;B.au0=30}return}
-      if((B.off||0)<=10){A.trf=B.der+28;B.tr=A.der+28}if((B.off||0)<=A.der+60){A.au1=A.gen-30;B.au0=-(B.off||0)}}})}})}
+/* her iç köşe aynı kuralla: köşeye yakın olan dizi köşeyi alır (tezgah + alın duvar ucuna kadar), diğeri onun önünden başlar, alını köşede birleşir */
+function tezgahKose(T,IW,nw){var Z=T.filter(function(v){return v.mt==='tzg'});
+  Z.forEach(function(v){v.s=v.off;v.e=v.off+v.gen;v.a0=v.off;v.a1=v.off+v.gen}); /* duvar boyunca mutlak ölçüler */
+  Z.forEach(function(A){var YA=IW(A.wall);if(!YA)return;var LA=Math.hypot(YA.b.x-YA.a.x,YA.b.y-YA.a.y)||1,ux=(YA.b.x-YA.a.x)/LA,uy=(YA.b.y-YA.a.y)/LA;
+    for(var w2=1;w2<=nw;w2++){if(w2===A.wall)continue;var YB=IW(w2);if(!YB||Math.hypot(YB.a.x-YA.b.x,YB.a.y-YA.b.y)>30)continue;
+      var LB=Math.hypot(YB.b.x-YB.a.x,YB.b.y-YB.a.y)||1;if(ux*(YB.b.y-YB.a.y)/LB-uy*(YB.b.x-YB.a.x)/LB<=.3)continue;
+      Z.forEach(function(B){if(B.wall!==w2)return;var bos=LA-A.e,bas=B.s,da=A.der+28,db=B.der+28;
+        if(bos>db+160||bas>da+160||Math.min(bos,bas)>160)return; /* köşeye ulaşmayan diziler ayrı kalır */
+        if(bos<=bas){A.e=LA;A.a1=LA;B.s=da;B.a0=30}
+        else{B.s=0;B.a0=30;A.e=LA-db;A.a1=LA}})}});
+  Z.forEach(function(v){var d=v.off-v.s,kay=function(q){return [q[0]+d,q[1]+d].concat(q.slice(2))};
+    v.h=(v.h||[]).map(kay);v.ust=(v.ust||[]).map(kay);v.off=v.s;v.gen=Math.max(0,v.e-v.s);v.au0=v.a0-v.s;v.au1=v.a1-v.s;delete v.s;delete v.e;delete v.a0;delete v.a1})}
 if(window.ARMODE3D){ARMODE3D.hazirla(TZG_IMG);ARMODE3D.dokuHazirla('url(#ahsd)',WOOD_IMG);ARMODE3D.dokuHazirla('url(#adk)',ARM6.dokuSrc())}
 function tezgahSekil(v,H){var G=v.gen,T=v.yuk,e=v.der+28,z=T+30,cu='url(#tzgd)',cf='url(#tzgd)',cb='url(#tzgd)',vn='none',L=[],q4=function(p,col,f,g){if(col==='none')return;L.push({p:p,c:col,g:g||'ust',f:f?1:0})},u0t=v.tr||0,u1t=G-(v.trf||0),pf=function(u0,u1,e0,e1){u0=Math.max(u0,u0t);if(u1-u0>0&&e1-e0>0)q4([[u0,z,e0],[u1,z,e0],[u1,z,e1],[u0,z,e1]],cu)};
   if(u1t>u0t)q4([[u0t,z,e],[u1t,z,e],[u1t,T,e],[u0t,T,e]],cf);if(!v.tr)q4([[0,T,0],[0,T,e],[0,z,e],[0,z,0]],cf);q4([[G,T,0],[G,T,e],[G,z,e],[G,z,0]],cf);if(u1t>u0t){q4([[u0t,T,0],[u1t,T,0],[u1t,T,e],[u0t,T,e]],'#8f99a5');L[L.length-1].u=1} /* tezgahın alt yüzü: alttan bakınca dolap içi görünmesin */
@@ -2343,7 +2349,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 03:30';
+var SURUM='19.12 04:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -2834,7 +2840,7 @@ function cizim3dHam(o){
     quad(pt(le.x,le.y,0),pt(gx,gy,0),pt(gx,gy,H0),pt(le.x,le.y,H0),AC(),.38);
     quad(pt(le.x,le.y,0),pt(gx,gy,0),pt(gx,gy,40),pt(le.x,le.y,40),AC(),.9)}
   function IW(w){var k=w-1;if(k>=0&&k<nw)return sg<0?{a:P[(k+1)%n],b:P[k]}:{a:P[k],b:P[(k+1)%n]};var q=AW[k-nw];return q?ekYuz(q.a,q.b,q.nx,q.ny):null}
-  var TZK_=tezgahKos(o.items,H0);try{tezgahKose(TZK_,IW,nw)}catch(x_){}
+  var TZK_=tezgahKos(o.items,H0);try{tezgahKose(TZK_,IW,nw+AW.length)}catch(x_){}
   o.items.concat(TZK_,tacKos(o.items,H0),bazKos(o.items,o)).forEach(function(it){
     var Y_=IW(it.wall);if(!Y_)return;curI=o.items.indexOf(it);curIw=it.wall;
     var a=Y_.a,b=Y_.b,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
