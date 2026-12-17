@@ -2441,7 +2441,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 08:00';
+var SURUM='19.12 08:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3621,7 +3621,7 @@ var SES_YARDIM=[
  ['Lazer',['lazere bağlan','lazer duraklat','lazer devam et','lazer bağlantısını kes']],
  ['Tavan ve duvar',['dişi bitir / sarkıtı bitir (diş ölçüsü girerken istediğin yerde)','tavanı göster / tavanı gizle (oda ekranında 3D ve çizimde)','duvarı gizle / duvarları göster','geri al / ileri (eleman ölçüleri tek tek)']],
  ['Elemanlar',['elemanları aç / elemanları gizle','eleman 2 aç','pencere bilgilerini aç / kapat']],
- ['Müşteri',['yapımcıya e posta gönder','seçili müşteri','müşteriyi ara','telefon ekle / telefon 0532…','haritada aç','konum kaydet','müşteri seç','yeni müşteri','yeni müşteri Ahmet Yılmaz','Ahmet Yılmaz müşterisini aç','müşteri adı Ali','müşteriyi sil','silinen müşteriyi geri al','konumu kaydet / haritada aç / konumu gönder','gelen kutusu','not ekle kapılar beyaz','yaz …']],
+ ['Müşteri',['yapımcıya e posta gönder','seçili müşteri','müşteriyi ara','telefon ekle / telefon 0532…','haritada aç','konum kaydet','müşteri seç','yeni müşteri','yeni müşteri Ahmet Yılmaz','Ahmet Yılmaz müşterisini aç','müşteri adı Ali','müşteriyi sil','silinen müşteriyi geri al','konumu kaydet / haritada aç / konumu gönder / konumu sil','gelen kutusu','not ekle kapılar beyaz','yaz …']],
  ['Oda',['yeni oda','mutfak odasını aç / oda 2','oda adı salon','odayı düzenle','ek duvar çiz','odayı sil','silinen odayı geri al','oda notu zemin bozuk','plan / cephe / üç boyut','cephe duvar 3','duvar 2 fotoğraf']],
  ['Duvar çizimi',['duvar 2 350 (parmakla çizdiğin duvara ölçü)','taslağı sil (ölçüsüz duvarları siler)','350 sağ 280 aşağı','sağa dön 120','tavan 260','duvar 2 350','duvar 3 seç','odayı kapat (birleştir)','bitir / devam','sağdan / soldan','geri al / ileri al','sil','kaydet','ekranı kapat','önceki / sonraki duvar','duvara bak','yakınlaştır / uzaklaştır']],
  ['Eleman',['pencere, kapı, kiriş, kolon, niş, diş, tavan kademesi, priz (ikili priz, ocak fırın prizi, ocak davlumbaz prizi), anahtar (ikili anahtar, anahtar priz), görüntülü diyafon, evye, pano, kombi (kombi tesisat, kollektör), LED kablo ucu, diyafon, gider, radyatör (petek), boru, doğalgaz borusu, mobilya','duvar 2 pencere','alt dolap / üst dolap / boy dolap / serbest mobilya (tür seçer, ölçüler tür varsayılanıyla gelir)','buzdolabı / fırın boy dolabı / fırın dolabı / evye dolabı / iki çekmeceli modül / iki kapaklı modül / çamaşır makinesi modülü / lavabo dolabı / aynalı dolap (hazır mobilya modülü; üst kısımlar tavana göre uzar, tavanla arası 10 cm taç)','sağa kopyala / sola kopyala (seçili mobilyayı yanına kopyalar; duvar sonunda kalan boşluğa göre ölçülenir, köşede sonraki duvara geçer)','boydan (seçili mobilya yerden tavana boy dolap olur, sonra yüksekliği yazarsın)','mutfak / elbise dolabı / vestiyer (seçili duvarı 80 cm civarı eşit modüllere böler; sağa / sola kopyala komşu duvara komple eşit bölerek kopyalar)','tamam / iptal (mutfak, elbise dolabı, vestiyer önizlemesini onaylar ya da siler)','mobilyayı gizle / mobilyayı göster (oda ekranındaki çizimlerde)','eşit böl (seçili mobilyanın boşluğunu eşit modüllere böler)','yana doldur (seçili mobilya duvara ya da yandaki boy dolaba kadar genişler)','geç / atla / boydan boya (boş bırak)','kiriş üstten / alttan (ölçü yönü)','diş yukarı / diş aşağı (kiriş dişi), diş tüm genişlik / diş sol uç / diş sağ uç (uç dişi, sonra genişlik)','üstten 40 (tavandan aşağı)','sarkıt zeminden ölç / üstten ölç','menteşe sağ / sol','içeri açılır / dışarı açılır','boru sağdan / soldan','karşı duvara kadar','pencereyi düzenle','genişlik 90 / yükseklik 210 / yerden 90','1. basamak sol / sağ (kolon basamağının tarafı)','3B: duvarı gizle / duvarı göster (seçili duvar)','3B: tavanı göster / tavanı gizle','tavan planı (tavan kesiti)','tavan kademesi: sarkıt / havuz (kenardan genişlik, sonra kaç cm)','sarkıt ekle (soldan / sağdan mesafe, kaç cm aşağı, derinlik, genişlik)','evye yüksekliği boşsa 50','bitti']],
@@ -3767,6 +3767,7 @@ function sesCoz(s,ham){
     if(R(/^müşteriyi sil$/)){dosyaSayfa();sesBas('#sayfa [data-dsil="'+DB.a+'"]');return true}
     if(R(/^silinen müşteriyi geri al$/)){if(!$('dGeriAl'))dosyaSayfa();return sesBas('#dGeriAl')}
     if(R(/^gelen kutusu( aç)?$/)){gelenSayfa();return true}
+    if(R(/^konum(u|umu)? sil$/)){if(!DB.d[DB.a].konum){toast('Konum kayıtlı değil');return true}dosyaSayfa();return sesBas('#dKonumSil')}
     if(R(/^konum(u|umu)? kaydet$|^konumu yenile$/)){konumKaydet();return true}
     if(R(/^(haritada aç|haritayı aç|konumu aç)$/)){var ky=DB.d[DB.a].konum;if(ky)window.open(haritaUrl(ky),'_blank');else toast('Konum kayıtlı değil');return true}
     if(R(/^konum(u)? (gönder|paylaş)$/)){konumGonder();return true}
@@ -4241,7 +4242,7 @@ function dosyaSayfa(){
   $('sayfa').innerHTML=h;$('perde').classList.add('ac')}
 /* İnşaat konumu: yalnız düğmeye basınca alınır, müşteri dosyasında telefonda durur */
 function haritaUrl(k){return 'https://www.google.com/maps?q='+k.lat+','+k.lng}
-function konumHtml(f){var k=f&&f.konum;return (k?'<div class="not">Konum kayıtlı · '+tarih(k.t)+' · ±'+k.acc+' m</div>':'')+'<div class="ikSira"><button class="btn" id="dKonum">'+CI('konum')+(k?'Yenile':'Konumu kaydet')+'</button>'+(k?'<button class="btn" id="dHarita">'+CI('harita')+'Haritada aç</button><button class="btn" id="dKonumG">'+CI('gonder')+'Konumu gönder</button>':'')+'</div>'}
+function konumHtml(f){var k=f&&f.konum;return (k?'<div class="not">Konum kayıtlı · '+tarih(k.t)+' · ±'+k.acc+' m</div>':'')+'<div class="ikSira"><button class="btn" id="dKonum">'+CI('konum')+(k?'Yenile':'Konumu kaydet')+'</button>'+(k?'<button class="btn" id="dHarita">'+CI('harita')+'Haritada aç</button><button class="btn" id="dKonumG">'+CI('gonder')+'Konumu gönder</button><button class="btn mSil" id="dKonumSil">'+CI('sil')+'Konumu sil</button>':'')+'</div>'}
 /* Telefonun konumu kapalıysa sor; "Aç" konum ayarını açar, dönünce kayıt sürer (yalnız APK) */
 function konumSor(devam){var B=window.Capacitor.Plugins.BluetoothLe,e=document.createElement('div');e.className='cks ac';e.setAttribute('role','dialog');
   var k=document.createElement('div');k.className='kt';var h=document.createElement('h3');h.textContent='Konum kapalı';var p=document.createElement('p');p.textContent='Konum açılsın mı? Açılan ekranda konumu açıp geri dönün.';k.appendChild(h);k.appendChild(p);
@@ -4249,7 +4250,14 @@ function konumSor(devam){var B=window.Capacitor.Plugins.BluetoothLe,e=document.c
   dg('Aç',function(){var son=Date.now()+120000;function don(){if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',don);if(Date.now()<son)setTimeout(devam,800)}
     document.addEventListener('visibilitychange',don);B.openLocationSettings().catch(function(){document.removeEventListener('visibilitychange',don);toast('Konum ayarı açılamadı · elle açın')})},true);
   dg('Vazgeç');e.appendChild(k);e.onclick=function(ev){if(ev.target===e)e.remove()};document.body.appendChild(e)}
+function konumDegissinMi(){if(document.querySelector('.cks.ac.kDeg'))return;var id=DB.a,k=document.createElement('div');k.className='cks ac kDeg';k.setAttribute('role','dialog');
+  k.innerHTML='<div class="kt"><h3>Eski konum değişsin mi?</h3><p></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn ana" data-v="1">Vazgeç</button><button type="button" class="btn" data-s="1">Değiştir</button></div></div>';
+  k.querySelector('p').textContent=DB.d[id].ad+' için kayıtlı konumun üstüne şu an bulunduğun yer yazılır.';
+  k.onclick=function(e){if(e.target===k||e.target.closest('[data-v]')){k.remove();return}if(e.target.closest('[data-s]')){k.remove();if(DB.a===id)konumKaydet('onay')}};
+  document.body.appendChild(k)}
+function konumSil(){var f=DB.d[DB.a];if(!f||!f.konum)return;delete f.konum;f.t=Date.now();f.kirli=true;kaydet();render();if($('perde').classList.contains('ac'))dosyaSayfa();toast('Konum silindi')}
 async function konumKaydet(tekrar){if(!navigator.geolocation){toast('Bu telefonda konum alınamıyor');return}var id=DB.a;
+  if(tekrar!==true&&tekrar!=='onay'&&DB.d[id]&&DB.d[id].konum){konumDegissinMi();return}
   try{if(window.APK){var le=await window.Capacitor.Plugins.BluetoothLe.isLocationEnabled();if(le&&le.value===false){if(tekrar===true)toast('Konum hâlâ kapalı');else konumSor(function(){if(DB.a===id)konumKaydet(true)});return}}}catch(x){}
   toast('Konum alınıyor…');
   navigator.geolocation.getCurrentPosition(function(p){var f=DB.d[id];if(!f)return;f.konum={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),t:Date.now()};f.t=Date.now();f.kirli=true;kaydet();if($('perde').classList.contains('ac')&&$('dKonum'))dosyaSayfa();if(S.giris)render();toast('Konum kaydedildi · '+f.ad)},
@@ -4298,6 +4306,7 @@ $('sayfa').addEventListener('click',function(e){
   if(t.id==='dKonum'){konumKaydet();return}
   if(t.id==='dHarita'){var hk=DB.d[DB.a].konum;if(hk)window.open(haritaUrl(hk),'_blank');return}
   if(t.id==='dKonumG'){konumGonder();return}
+  if(t.id==='dKonumSil'){konumSil();return}
   if(t.id==='dBitti'){$('perde').classList.remove('ac');return}
   if(t.id==='dBagla'){var c=$('dCid').value.trim();if(!c){toast('Önce istemci kimliğini yazın');return}DRV.cid=c;try{localStorage.setItem('armode_cid',c)}catch(x){}driveGiris(true);return}
   if(t.id==='dYedekle'){yedekle();return}
@@ -5381,11 +5390,12 @@ document.addEventListener('keydown',function(e){var t=secHedef(e);if(t&&(e.key==
 /* bütün silmelerde aynı soru kartı (kapı listesindekiyle aynı) */
 var SIL_ONAY=false;
 document.addEventListener('click',function(e){if(SIL_ONAY)return;
-  var t=e.target.closest&&e.target.closest('#bOdaSil,#yuESil,[data-dsil],[data-gsil],[data-fsil],[data-sil],[data-isil],[data-pisil],[data-sdel],[data-arasil],[data-dvsil],[data-cz="ksil"]');
+  var t=e.target.closest&&e.target.closest('#bOdaSil,#dKonumSil,#yuESil,[data-dsil],[data-gsil],[data-fsil],[data-sil],[data-isil],[data-pisil],[data-sdel],[data-arasil],[data-dvsil],[data-cz="ksil"]');
   if(!t||t.closest('.cks'))return;e.stopImmediatePropagation();e.preventDefault();
   var d=t.dataset,baslik='Silinsin mi?',metin='';
   function ogeAd(i){var o=oda(),it=o&&o.items[+i];return it?TIPLER[it.t].ad+' · Duvar '+it.wall:''}
-  if(t.id==='bOdaSil'){baslik='Oda silinsin mi?';metin=oda()?oda().ad:''}
+  if(t.id==='dKonumSil'){baslik='Konum silinsin mi?';metin=DB.d[DB.a]?DB.d[DB.a].ad:''}
+  else if(t.id==='bOdaSil'){baslik='Oda silinsin mi?';metin=oda()?oda().ad:''}
   else if(t.id==='yuESil')metin=String($('yuBilgi').textContent).split('. ')[0].replace(' düzenle','');
   else if(d.dsil!=null){if(t.closest('#yz'))baslik='Basamak / diş silinsin mi?';else{baslik='Müşteri silinsin mi?';metin=DB.d[d.dsil]?DB.d[d.dsil].ad:''}}
   else if(d.gsil!=null){baslik='Gelen ölçü silinsin mi?';metin=DB.d[d.gsil]?DB.d[d.gsil].ad:''}
