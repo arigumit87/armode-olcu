@@ -290,7 +290,7 @@ function modul(grup,f,o){
     kulpRenk:TAKIMLAR[TKI][4],bazaRenk:TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
   x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));x.acik=it.ktip==='acik';
   x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
-  if(kil&&x.gizli){x.govde='#fafafa';x.arka='#f4f4f4';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
+  if(kil&&x.gizli){x.govde='#fafafa';x.arka='#e4e7eb';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
   if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}
@@ -309,6 +309,26 @@ function modul(grup,f,o){
   dolap(P,it,x);
   if(mt==='lav'){var w=G/2;P(25,G-25,20,D-15,Tz,Tz+130,'#ffffff');P(w-190,w+190,D*0.3,D-70,Tz+130,Tz+134,'#bae6fd');batarya(P,w,70,Tz+130)}
   if(TAMD.led&&Z>=1300&&!/^(dust|urf)$/.test(mt))P(30,G-30,D-60,D-40,Z-12,Z,mat('#fde047'),true);
+}
+
+/* derinlik efekti: çizimin derinliğinden köşe / girinti gölgesi (raf altı, dolap içi, kapak araları, baza girintisi) */
+var AO=null;
+function derinCiz(sc,cam,pw,ph,n,far,guc){
+  if(!AO){var rt=new THREE.WebGLRenderTarget(1,1,{samples:4,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});rt.texture.colorSpace=THREE.SRGBColorSpace;
+    var m=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},px:{value:new THREE.Vector2()},n:{value:1},f:{value:2},pm:{value:1},guc:{value:1}},
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:['uniform sampler2D tC,tD;uniform vec2 px;uniform float n,f,pm,guc;varying vec2 v;',
+        'float L(vec2 p){float z=texture2D(tD,p).x;return n*f/(f-z*(f-n));}',
+        'void main(){vec4 c=texture2D(tC,v);float d=L(v),o=0.;',
+        'if(c.a>0.&&d<f*.99){for(int r=0;r<3;r++){float R=r==0?14.:(r==1?45.:130.),rp=clamp(R*pm/d,1.5,90.);float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));',
+        'for(int i=0;i<16;i++){float a=(float(i)+g)*.19635;vec2 q=vec2(cos(a),sin(a))*rp*(.35+.65*fract(g+float(i)*.618))*px;',
+        /* karşılıklı iki örnek: düz eğik yüzeyde gölge çıkmaz, yalnız girintide çıkar */
+        'float k=d-.5*(L(v+q)+L(v-q));o+=smoothstep(1.5,R*.45,k)*(1.-smoothstep(R*4.,R*9.,k));}}}',
+        'o=clamp(o/48.*2.4,0.,1.);gl_FragColor=vec4(c.rgb*(1.-.42*guc*o),c.a);',
+        '#include <colorspace_fragment>','}'].join('\n'),depthTest:false,depthWrite:false,blending:THREE.NoBlending});
+    var s2=new THREE.Scene();s2.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),m));AO={rt:rt,m:m,s:s2,c:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}}
+  AO.rt.setSize(pw,ph);var u=AO.m.uniforms;u.px.value.set(1/pw,1/ph);u.n.value=n;u.f.value=far;u.pm.value=cam.projectionMatrix.elements[5]*ph/2;u.guc.value=guc;
+  renderer.setRenderTarget(AO.rt);renderer.clear();renderer.render(sc,cam);renderer.setRenderTarget(null);renderer.clear();renderer.render(AO.s,AO.c);
 }
 
 /* sahne: moduller = [{it,x,y,ux,uy,nx,ny,...}], kam = {cs,sn,cp,sp,DC}, occ = arkasında kalanları gizleyen görünmez kutular */
@@ -355,7 +375,8 @@ window.ARMODE3D={
       cam.projectionMatrix.makePerspective(map.geriX(x0)*s,map.geriX(x1)*s,-map.geriY(y0)*s,-map.geriY(y1)*s,n,far);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
-      renderer.render(sc,cam);
+      var guc=window.RFXG?(window.RFXG.ao?1:0):0.75;
+      if(cizgi||!guc)renderer.render(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
       var url=renderer.domElement.toDataURL('image/png');
       sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
       return '<image data-m3d="1" pointer-events="none" x="'+x0.toFixed(2)+'" y="'+y0.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="none" href="'+url+'"/>';
