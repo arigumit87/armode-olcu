@@ -262,7 +262,7 @@ function cihaz(P,it,x,tur){
   if(tur==='ocak'){
     if(TAMD.tezgah&&Z>=850&&Z<=900){ocakUstu(P,G,D,Z+1);return}
     P(0,G,0,D,Z,Tz,CK);ocakUstu(P,G,D,Tz);return}
-  if(tur==='davlumbaz'){var ust=it.bac?Tz:Math.max(Tz,H), /* üstünde dolap varsa baca dolabın altında biter */g1=Z+55,g2=Z+Math.min(330,(Tz-Z)*0.5),bw=Math.min(300,G*0.4);
+  if(tur==='davlumbaz'){var ust=Tz, /* baca ve alın aynı yükseklikte (davUydur) */g1=Z+55,g2=Z+Math.min(330,(Tz-Z)*0.5),bw=Math.min(300,G*0.4);
     /* arkası boydan boya tezgah alını */
     if(TAMD.tezgah)P(x.komsuSol?0:-50,x.komsuSag?G:G+50,0,28,890,ust,tezgahMat(),true); /* yanda dolap varsa alın onun içine girmez */
     P(0,G,30,D,Z,g1,C);P(30,G-30,60,D-40,Z-6,Z,CK,true);
