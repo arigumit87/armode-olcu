@@ -63,6 +63,20 @@ function makineMat(tur,W,H,cam){var k='mk-'+tur+(cam?'-c':'-'+Math.round(W)+'x'+
     if(K){for(i=0;i<11;i++)kutu(318+i*23,az+h*.018,11,h*.048,5,'#8d96a1')}else{kutu(408,az+h*.014,150,h*.056,6,'#cfd4da');kutu(411,az+h*.017,144,h*.05,5,'#f4f6f8')}}
   var t=new THREE.Texture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;
   return MAT[k]=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})}
+/* TV ekranı: dağ ve göl manzarası, cam yansımalı */
+function ekranMat(){if(MAT.ekran)return MAT.ekran;var c=document.createElement('canvas'),g,i;c.width=960;c.height=540;g=c.getContext('2d');
+  function gr(y0,y1,l){var q=g.createLinearGradient(0,y0,0,y1);l.forEach(function(s){q.addColorStop(s[0],s[1])});return q}
+  function cok(p,col){g.fillStyle=col;g.beginPath();p.forEach(function(v,k){g[k?'lineTo':'moveTo'](v[0],v[1])});g.closePath();g.fill()}
+  function sirt(y,amp,seed,col){var p=[[0,540],[0,y]];for(var x=0;x<=960;x+=12)p.push([x,y-amp*(Math.abs(Math.sin(x*.0061+seed))*.7+Math.abs(Math.sin(x*.019+seed*3))*.22+Math.abs(Math.sin(x*.071+seed*7))*.08)]);p.push([960,540]);cok(p,col)}
+  g.fillStyle=gr(0,340,[[0,'#2f6fb4'],[1,'#cfe8f8']]);g.fillRect(0,0,960,540);
+  for(i=0;i<26;i++){g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.ellipse((i*173)%960,40+(i*37)%90,60+(i%5)*18,10+(i%3)*5,0,0,7);g.fill()}
+  sirt(330,230,0.9,gr(100,330,[[0,'#eef4fa'],[.28,'#8aa4c0'],[1,'#4d6c8c']]));sirt(345,130,2.6,gr(210,345,[[0,'#56788a'],[1,'#335a5e']]));sirt(370,70,4.1,'#24463a');
+  g.fillStyle=gr(365,540,[[0,'#6fa8c8'],[1,'#17405c']]);g.fillRect(0,365,960,175);
+  for(i=0;i<140;i++){g.fillStyle='rgba(220,240,255,'+(.05+(i%7)*.02)+')';g.fillRect((i*131)%930,370+(i*53)%165,14+(i%9)*7,2)}
+  for(i=0;i<90;i++){var x=(i*47)%960,h=18+(i*29)%34,y=368+(i%4)*3;if(x<300||x>660)cok([[x-h*.28,y],[x,y-h],[x+h*.28,y]],'#163026')}
+  cok([[0,0],[360,0],[120,540],[0,540]],'rgba(255,255,255,.06)');
+  var t=new THREE.Texture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;
+  return MAT.ekran=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,depthWrite:true,depthTest:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})}
 function tezgahMat(){
   if(!TEX&&IMG&&IMG.complete&&IMG.naturalWidth){
     TEX=new THREE.Texture(IMG);TEX.colorSpace=THREE.SRGBColorSpace;TEX.wrapS=TEX.wrapT=THREE.RepeatWrapping;TEX.anisotropy=4;TEX.needsUpdate=true;
@@ -349,9 +363,12 @@ function modul(grup,f,o){
     P(0,G,0,D,A,F0,x.govde);kapak(P,x,1.5,G-1.5,A,F0-3,[G*0.35,G*0.65,(A+F0)/2-7,(A+F0)/2+7]);
     cihaz(PC,it,{G:G,D:D,Z:F0,Tz:Tz,H:H,govde:x.govde},'firin');ocakUstu(PC,G,D,Tz+(TAMD.tezgah?31:0));return}
   if(tur){cihaz(PC,it,x,tur);return}
+  if(mt==='tv55'||mt==='tv65'){var d=it.der||80;P(G*0.35,G*0.65,0,d-30,Z+(Tz-Z)*0.3,Z+(Tz-Z)*0.7,'#1f2937');P(0,G,d-30,d,Z,Tz,'#111111');P(10,G-10,d,d+2,Z+20,Tz-10,ekranMat(),true);return}
+  if(mt==='tvpano'){P(0,G,0,it.der||18,Z,Tz,x.kapakRenk);return}
+  if(mt==='cita'){var cd=it.der||30,ac=x.kapakRenk.charAt(0)==='#'?koyu(x.kapakRenk,0.72):x.kapakRenk;P(0,G,0,8,Z,Tz,ac);citaU(G).forEach(function(u){P(u,u+25,8,cd,Z,Tz,x.kapakRenk)});return}
   if(mt==='urf'){P(0,G,0,D,Z,Z+T,x.govde);P(0,G,0,D,Z+T,Z+2*T,x.govde);return}
   if(mt==='ser'&&!cekSayisi(it)&&!kapakSayisi(it)){P(0,G,0,D,Z,Tz,x.govde);return}
-  if(mt==='krf'||mt==='ukrf'){acikKutu(P,it,x);return}
+  if(mt==='krf'||mt==='ukrf'){acikKutu(P,it,x);if(kutuKapakli(it))kapakSirasi(P,it,x,Z,Tz+3,G<=450?1:2,Z>=1000?'alt':'orta');return}
   if(/^(kose|uko|vko|vkou|eko|ekou)$/.test(mt)){if(it.ters){var P0=P;P=function(a,b){P0.apply(null,[G-b,G-a].concat([].slice.call(arguments,2)))}}govde(P,it,x);var A2=Z+x.baza,kp=Math.min(G-300,500,Math.max(300,G-(it.der||580)));P(T,G-T,ARK,D-20,(A2+Tz)/2-9,(A2+Tz)/2+9,x.govde);P(kp+1.5,G,D,D+T,A2,Tz-3,x.kapakRenk);
     var h0=Z>=1000?A2+45:Tz-225;kapak(P,x,1.5,kp-1.5,A2,Tz-3,[38,52,h0,h0+180]);return}
   if(mt==='cam'){P(0,T,0,D,Z,Tz,x.govde);P(G-T,G,0,D,Z,Tz,x.govde);P(T,G-T,0,D,Tz-T,Tz,x.govde);cihaz(PC,it,{G:G-2*T,D:D-20,Z:Z,Tz:Tz-T,H:H,govde:x.govde},'camasir');return}
