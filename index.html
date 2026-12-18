@@ -473,6 +473,7 @@ body.giris .ust h1{display:flex;align-items:center;gap:2px}
 html body.giris .ust>div:first-child{min-width:128px}
 html body.giris .ust .btn.ic,html body.giris .ust #bBt{width:36px!important;height:36px!important;padding:0!important;background:var(--kart)!important;border:1px solid var(--cizgi)!important;color:var(--lazer)!important}
 html body.giris .ust .btn.ic svg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:19px!important;height:19px!important;stroke:var(--lazer)!important;filter:none!important}
+html body.giris .ust{justify-content:space-between;row-gap:10px}html body.giris .ust>div:first-child{flex:1 1 100%;min-width:0}html body.giris .ust .btn.ic,html body.giris .ust #bBt{width:40px!important;height:40px!important}html body.giris .ust .btn.ic.mikBtn.on{border:3px solid transparent!important;background:linear-gradient(var(--kart),var(--kart)) padding-box,conic-gradient(from 0deg,#e30613,#f39200,#ffed00,#8cb81f,#009640,#009fe3,#0069b4,#951b81,#e6007e,#e30613) border-box!important;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 14px 4px rgba(0,159,227,.45),0 0 18px 6px rgba(230,0,126,.3)!important;color:var(--lazer)!important}html body.giris .ust .btn.ic.mikBtn.on svg{stroke:var(--lazer)!important}
 html body.giris .gUc .btn svg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:19px!important;height:19px!important;stroke:var(--lazer)!important;filter:none!important}
 html body.giris .gTile .gTi svg[viewBox]{width:48px!important;height:48px!important;padding:10px!important;border:0!important;border-radius:14px!important;background:var(--grad,linear-gradient(135deg,#d946ef,#22d3ee))!important;stroke:#fff!important;box-shadow:0 6px 14px rgba(90,80,220,.3)!important;filter:none!important}
 .gT2 .gAna,.gT3 .gAna{position:relative}.gT2 .gAna::after{content:"";position:absolute;right:16px;bottom:22px;width:34px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--lazer) 60%,var(--cizgi) 60%)}.gT3 .gAna::after{content:"✓";position:absolute;right:16px;bottom:16px;width:20px;height:20px;border-radius:50%;background:var(--lazer-acik);color:var(--lazer);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -2585,7 +2586,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 20:50';
+var SURUM='19.12 21:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
