@@ -510,7 +510,7 @@ window.ARMODE3D={
       cam.projectionMatrix.makePerspective(map.geriX(x0)*s,map.geriX(x1)*s,-map.geriY(y0)*s,-map.geriY(y1)*s,n,far);
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
-      var guc=hizli?0:window.RFXG?(window.RFXG.ao?1:0):0.75; /* döndürürken derinlik efekti yok */
+      var guc=(hizli||!o.rnd)?0:window.RFXG?(window.RFXG.ao?1:0):0.75; /* döndürürken derinlik efekti yok */
       if(cizgi||!guc)renderer.render(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
       var url=renderer.domElement.toDataURL(hizli?'image/webp':'image/png',0.8); /* döndürürken hızlı sıkıştırma */
       sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
