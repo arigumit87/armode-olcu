@@ -141,22 +141,6 @@ public class KurulumPlugin extends Plugin {
         }
     }
 
-    // yatay / dikey ekran: telefonun otomatik döndürmesinden bağımsız kilitler (uygulama her açılışta dikey başlar)
-    @PluginMethod
-    public void yon(PluginCall call) {
-        final boolean yatay = Boolean.TRUE.equals(call.getBoolean("yatay", false));
-        try {
-            getActivity().runOnUiThread(new Runnable() {
-                public void run() {
-                    getActivity().setRequestedOrientation(yatay ? 6 : 1);
-                }
-            });
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("yonlenemedi");
-        }
-    }
-
     // render görüntüsünü telefonun galerisine (Resimler/ARMODE) yazar; izin gerekmez (Android 10+)
     @PluginMethod
     public void galeri(PluginCall call) {
