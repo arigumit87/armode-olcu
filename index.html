@@ -2586,7 +2586,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 20:00';
+var SURUM='19.12 20:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4196,7 +4196,11 @@ var SES={acik:false,rec:null,hook:null,ac:null,
     var A=SES.ac=SES.ac||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume();if(SES.nefes)return;
     var o=A.createOscillator(),g=A.createGain();o.frequency.value=30;g.gain.value=.001;o.connect(g);g.connect(A.destination);o.start();SES.nefes=o}catch(x){}},
   anahtar:function(t){return String(t||'').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşüâîû]/g,'')},
-  sync:function(){[].forEach.call(document.querySelectorAll('.mikBtn'),function(b){b.classList.toggle('on',SES.acik)})},
+  /* iki mikrofon: normal = yalnız dinler ve yazar; dalgalı = dinler, yazar ve sesli konuşur */
+  sync:function(){var KON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="6" height="11" rx="3"/><path d="M5 10a6 6 0 0 0 12 0M11 16v4M8 20h6M19 6a6 6 0 0 1 0 8M21.500 3.500a10 10 0 0 1 0 13"/></svg>';
+    [].forEach.call(document.querySelectorAll('.mikBtn:not(.konBtn)'),function(b){var n=b.nextElementSibling;if(!n||!n.classList.contains('konBtn')){var k=document.createElement('button');k.type='button';k.className=b.className.replace(/\bon\b/,'').trim()+' konBtn';k.setAttribute('aria-label','Sesli konuşan mikrofon');k.title='Dinler, yazar ve sesli konuşur';k.innerHTML=KON;b.parentNode.insertBefore(k,b.nextSibling)}b.title='Yalnız dinler ve yazar'});
+    var ses=GEM.sohbet();[].forEach.call(document.querySelectorAll('.mikBtn'),function(b){b.classList.toggle('on',SES.acik&&(b.classList.contains('konBtn')?ses:!ses))})},
+  kip:function(v){if(SES.acik&&GEM.sohbet()===v){SES.toggle();return}GEM.yaz('armode_gem_sohbet',v?'1':'0');if(!v){GEM.sus();GEM.gecmis=[]}if(!SES.acik)SES.toggle();else{SES.sync();toast(v?'Sesli konuşma açık':'Yalnız dinler ve yazar')}if(SES.acik)setTimeout(SES.sync,50)},
   eslestir:function(txt){
     var s=SES.anahtar(txt);if(!s)return null;
     var AL={'üçbe':'3b','3be':'3b','üçb':'3b','üçboyutlu':'3b','ikibe':'2b'};if(AL[s])s=AL[s];
@@ -4238,7 +4242,7 @@ var SES={acik:false,rec:null,hook:null,ac:null,
     SES.acik=true;SES.sync();toast('Dinliyorum · komut ya da ölçü söyleyin');SES.bip(true);
     /* tınlama bitmeden tanıyıcı başlamasın (medya sesi kısılıyor) */
     SES.tz=setTimeout(function(){if(SES.acik)SES.baslat()},600)}};
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.mikBtn'))SES.toggle()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mikBtn');if(b)SES.kip(b.classList.contains('konBtn'))});
 /* Ekran açık kalsın: uygulama görünürken uyku kilidi; 10 dk dokunuş yoksa bırakılır */
 var EKRAN={kilit:null,zm:null,
   al:function(){clearTimeout(EKRAN.zm);EKRAN.zm=setTimeout(EKRAN.birak,600000);
@@ -5578,7 +5582,7 @@ function kapiAc(){if($('kapiEkran'))return;var e=document.createElement('div');e
   e.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!(a&&a.matches&&a.matches('#kapiEkran .kpTablo input:not([readonly]),#kapiEkran .kpNot')))e.classList.remove('yazim')},100)});
   e.addEventListener('focusin',function(v){if(v.target.classList.contains('kpNot')){e.classList.add('yazim');return}var tr=v.target.closest&&v.target.closest('tr[data-i]');if(!tr)return;KP.i=+tr.dataset.i;var a=v.target.dataset.a;KP.k=a==='g'?1:a==='d'?2:0;KP.yaz=false;e.classList.toggle('yazim',v.target.tagName==='INPUT'&&!v.target.readOnly);kapiKatGor(v.target.readOnly&&(a==='kat'||a==='daire')&&a);kapiSecili();kapiPanel();if(v.target.select&&!v.target.readOnly)try{v.target.select()}catch(x){}});
   kapiDizi().forEach(function(x){x.daire=daireDuzen(x.daire);x.kat=katDuzen(x.kat)});
-  document.body.appendChild(e);var kn=e.querySelector('.kpNot');kn.value=DB.d[DB.a].kapiNot||'';kapiNotGor();kn.addEventListener('blur',function(){setTimeout(kapiNotGor,150)});KP.eski=[];KP.i=Math.max(0,kapiListe().length-1);KP.bas=false;var sx_=kapiListe()[KP.i];KP.k=sx_?kapiSonra(sx_):5;kapiCiz();SES.sync()}
+  document.body.appendChild(e);try{SES.sync()}catch(x){}var kn=e.querySelector('.kpNot');kn.value=DB.d[DB.a].kapiNot||'';kapiNotGor();kn.addEventListener('blur',function(){setTimeout(kapiNotGor,150)});KP.eski=[];KP.i=Math.max(0,kapiListe().length-1);KP.bas=false;var sx_=kapiListe()[KP.i];KP.k=sx_?kapiSonra(sx_):5;kapiCiz();SES.sync()}
 function kapiYonEksik(x){return x.tip!=='kanatsiz'&&!x.yon}
 /* sıralı giriş: oda adı (4) → ölçüler (0-2) → yön (3) → sıradaki kapı (5); yanıp sönen simge sıradakini gösterir */
 function kapiSonra(x){return kapiYonEksik(x)?3:x.oda?5:4}
@@ -5760,7 +5764,7 @@ function kapiYankiMetni(r){if(r.geri)return 'Geri alındı';var a=r.a,t=[],v=fun
   if(a.oda)t.push(a.oda.replace('WC','ve ce'));if(a.tip)t.push((KAPI_TIP.filter(function(q){return q[0]===a.tip})[0]||KAPI_TIP[0])[1]);
   ['y','g','d'].forEach(function(k){if(a[k]!=null)t.push({y:'Boy ',g:'En ',d:'Derinlik '}[k]+v(a[k]))});
   r.n.forEach(function(n){t.push(v(n))});if(a.yon)t.push(a.yon==='sol'?'Sol açılır':'Sağ açılır');if(a.adet)t.push(a.adet+' adet');return t.join(', ')}
-function kapiYanki(r){/* ölçü söylenince hızlı devam: sesli tekrar yok (tekrar sırasında mikrofon beklemede kalıyordu), yalnız bip + yazı */if(r.n&&r.n.length||['y','g','d'].some(function(k){return r.a&&r.a[k]!=null}))return;var m=kapiYankiMetni(r);if(m&&GEM.mod()==='sesli')GEM.konus(m)}
+function kapiYanki(r){/* ölçü söylenince hızlı devam: sesli tekrar yok (tekrar sırasında mikrofon beklemede kalıyordu), yalnız bip + yazı */if(r.n&&r.n.length||['y','g','d'].some(function(k){return r.a&&r.a[k]!=null}))return;var m=kapiYankiMetni(r);if(m&&GEM.sohbet())GEM.konus(m)}
 /* kapı tablosu PDF sayfaları (A4) */
 Object.keys(DB.d).forEach(function(id){(DB.d[id].kapilar||[]).forEach(kapiGecerli)});
 /* kanat (Yük.×Gen.): kasadan 3,8 / 4,7 düşülür; sürgülü (kasa 3 cm): iki yönde 3 cm; kanatsız kasada yok */
