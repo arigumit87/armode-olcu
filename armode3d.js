@@ -272,6 +272,14 @@ function acikKutu(P,it,x){
 
 /* açık kenar: 3 parçalı U (iç dönüş 8 · ön yüz 4 · dış yanak). Duvara dayalıysa 2 parçalı L. */
 function kalinlastirma(P,it,x){
+  var kt0=it.kt||'kal';
+  if(kt0==='kapalt'||kt0==='kalalt'){ /* alt kapalı: normal parçalar + altta kapatan levha */
+    kalinlastirma0(P,Object.assign({},it,{kt:kt0==='kapalt'?'kapama':'kal'}),x);
+    var G_=x.G,D_=x.D,Z0=x.Z+(x.baza&&kt0==='kapalt'?x.baza:0);
+    if(kt0==='kapalt')P(0,G_,D_+T-80,D_+T,Z0,Z0+T,x.kapakRenk);else P(0,G_,0,D_+T,Z0,Z0+T,x.kapakRenk);
+    return}
+  kalinlastirma0(P,it,x)}
+function kalinlastirma0(P,it,x){
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,c=x.kapakRenk,kt=it.kt||'kal';
   if(kt==='tabla'){P(0,G,0,D+20,Z,Z+T,c);return}
   if(x.baza){if(!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,Z+x.baza,x.bazaRenk);Z+=x.baza}
