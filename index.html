@@ -606,7 +606,7 @@ html body.giris .gNasil{padding:8px 12px;margin-bottom:6px;border-radius:16px}
 html body.giris .gNasil summary{font-size:13px}
 html body.giris .gNasil+.not{display:none}
 .hesapKart{padding:12px}.hesapUst{display:flex;align-items:center;gap:12px;margin-bottom:8px}.hesapLogo{width:52px;height:52px;border-radius:16px;background:var(--grad,var(--lazer));display:flex;align-items:center;justify-content:center;flex:none}.hesapLogo svg{width:32px;height:32px}.hesapAd{display:flex;flex-direction:column;gap:2px;min-width:0}.hesapAd b{font:700 18px 'IBM Plex Sans',sans-serif}.hesapAd em{align-self:flex-start;font:700 10px/1 'IBM Plex Sans',sans-serif;font-style:normal;color:#fff;background:var(--grad,var(--lazer));border-radius:6px;padding:3px 6px}.hesapOzet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hesapOzet div{border:1px solid var(--cizgi);border-radius:14px;padding:8px;text-align:center}.hesapOzet b{display:block;font:700 20px 'IBM Plex Sans',sans-serif}.hesapOzet small{font-size:11px;color:var(--soluk)}
-html body.giris #app{padding-bottom:84px}
+html body.giris #app{padding-bottom:84px;gap:0}
 </style>
 </head>
 <body>
@@ -2694,7 +2694,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 20:50';
+var SURUM='19.12 21:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3538,7 +3538,7 @@ function render(){try{setTimeout(lzEtiket,0)}catch(x){}
   /* odasız müşteride ayrı boş sayfa yok: açılış sayfası gösterilir */
   var gir=S.giris||!o;
   document.body.classList.toggle('giris',!!gir);
-  if(gir){h+='<div class="ust gUst2"><span class="hev gLogo" role="button" aria-label="Ana sayfa"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7 9 14v15l13 7 13-7V14zM9 14l13 7 13-7M22 21v15"/><path d="M30 41l11-11 3 3-11 11-3-3zM34 37l2 2M37 34l2 2" stroke-width="2"/></svg></span><div class="gBaslik"><b>ARMODE</b><b>ÖLÇÜ<em>PRO</em></b></div><small>'+(S.durum&&S.durum!=='Hazır'?S.durum:'Lazer &amp; 3B Motor Hazır')+' · v'+SURUM+' · <a class="gunBtn" style="color:var(--lazer);text-decoration:underline;padding:4px 2px">Güncelle</a></small><button class="btn kucuk ic mikBtn" id="bMik" data-et="AI Ses" aria-label="Sesli komut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+btDugme()+'<button type="button" class="btn kucuk ic gKapat" id="bCik" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button></div>';
+  if(gir){h+='<div class="ust gUst2"><span class="hev gLogo" role="button" aria-label="Ana sayfa"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7 9 14v15l13 7 13-7V14zM9 14l13 7 13-7M22 21v15"/><path d="M30 41l11-11 3 3-11 11-3-3zM34 37l2 2M37 34l2 2" stroke-width="2"/></svg></span><div class="gBaslik"><b>ARMODE</b><b>ÖLÇÜ<em>PRO</em></b></div><small>3B Mimari &amp; Mobilya Ölçü Sistemi</small><button class="btn kucuk ic mikBtn" id="bMik" data-et="AI Ses" aria-label="Sesli komut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+btDugme()+'<button type="button" class="btn kucuk ic gKapat" id="bCik" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button></div>';
     var ik=function(d){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},gs=gelenSayi();
     var no=S.odalar.length,nk=kapiListe().length;
     var nn=String(S.not||'').trim(),f_=DB.d[DB.a]||{},sozN=(Object.keys(DB.sozler||{}).length+(Object.keys(DB.d).filter(function(k){return DB.d[k].soz}).length));
@@ -4030,7 +4030,7 @@ function sesCoz(s,ham){
   /* açık pencereye cevap */
   if(u&&R(/^(evet|onayla|onaylıyorum|tamam|olur|sil|sil evet|evet sil)$/)){
     /* "Vazgeç" düğmesi (data-v/data-h) asla seçilmez */
-    var sira=['.cks.ac [data-s]','.cks.ac [data-e]:not(#sesYardim [data-e])','.cks.ac [data-d]','.cks.ac #cksC','.cks.ac .btn.ana:not([data-v]):not([data-h])','#notEkran .notUst .btn'];
+    var sira=['.cks.ac [data-s]','.cks.ac [data-e]:not(#sesYardim [data-e])','.cks.ac [data-d]','.cks.ac #cksC','.cks.ac .btn.ana:not([data-v]):not([data-h])','#notEkran .notUst .btn.ana'];
     for(var q0=0;q0<sira.length;q0++)if(sesBas(sira[q0]))return true;
     return sesBas('.cks.ac button',function(b){return !/^(Vazgeç|Kapat)$/.test(b.textContent.trim())})}
   if(u&&R(/^(hayır|vazgeç|iptal)$/))return geriKapat();
@@ -4117,6 +4117,7 @@ function sesCoz(s,ham){
     if(R(/^(müşteri notu|not)( ekle)? (.+)$/)){sesNotEkle(false,ham.replace(/^.*?(müşteri notu|not)\s+(ekle\s+)?/i,''));return true}
     if(R(/^oda notu( ekle| aç)?$/))return sesBas('#bOdaNot');
     if(R(/^(not|müşteri notu|not ekle)( aç)?$/))return sesBas('#gNotEk,#bOdaNot');
+    if($('notEkran')&&R(/^(sesle yaz|dikte et|yazmaya başla)$/)){var nm_=$('notMik');if(nm_)nm_.click();return true}
     if(document.getElementById('rndEkran')){if(R(/^kapakları (gizle|göster)$/)){var rk_=$('rnKp');if((m[1]==='gizle')!==rk_.classList.contains('ana'))rk_.click();return true}if(R(/^(ışık|efekt|zemin)(?: sekmesi| bölümü)?$/)){window.RNTAB({'ışık':'rnGn','efekt':'rnEf','zemin':'rnZm'}[m[1]]);return true}if(R(/^zemin (düz|meşe|ceviz|mermer|antrasit)$/)){window.RNTAB('rnZm');return sesBas('#rnZm [data-rz="'+{'düz':'','meşe':'mese','ceviz':'ceviz','mermer':'mermer','antrasit':'antrasit'}[m[1]]+'"]')}if(R(/^sahne (ekle|kaydet)$/))return sesBas('#rnSa');if(R(/^(sahneyi sil|sahne sil)$/))return sesBas('#rnSs');if(R(/^sahne (\d+)( aç| göster| git)?$/))return sesBas('#rndEkran [data-sh="'+m[1]+'"]');if(R(/^(döndür|döndürmeyi aç|döndürmeyi kapat)$/))return sesBas('#rnD');if(R(/^(güneş|güneşi aç|güneşi kapat|güneşi göster|güneşi gizle|ışığı aç|ışığı kapat)$/))return sesBas('#rnGb');if(R(/^(vinyet|sıcak ton|soğuk ton|parlama|gün batımı|derinlik)( aç| kapat)?$/)){var fk_={'vinyet':'vin','sıcak ton':'sic','soğuk ton':'sog','parlama':'par','gün batımı':'bat','derinlik':'ao'}[m[1]];return sesBas('#rnEf [data-fx="'+fk_+'"]')}}
     if(R(/^yeni oda( ekle| oluştur| çiz)?$/)){S.giris=false;yuruyus();return true}
     if(R(/^(sözleşme|sözleşmeyi aç|sözleşme aç)$/))return sesBas('#bSoz');
@@ -4469,7 +4470,7 @@ function uygula(){var f=DB.d[DB.a];S.odalar=f.odalar;S.not=f.not||'';S.dosya=f.a
 /* KAYIT · küçük kopya localStorage'da, tam kopya IndexedDB'de (fotoğraflar için geniş alan); açılışta yeni olan kazanır */
 var IDB=null,IDBOKUNDU=false;
 function idbAc(){return new Promise(function(ok,hata){if(IDB)return ok(IDB);var r=indexedDB.open('armode_olcu',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){IDB=r.result;ok(IDB)};r.onerror=function(){hata(r.error)}})}
-function durumYaz(t){S.durum=t;var sm=document.querySelector('.ust small');if(sm)sm.textContent=t}
+function durumYaz(t){S.durum=t;var sm=document.querySelector('.ust:not(.gUst2) small');if(sm)sm.textContent=t}
 function idbYaz(lsTamam){if(!window.indexedDB){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu');return}if(!IDBOKUNDU)return;
   idbAc().then(function(db){var t=db.transaction('kv','readwrite');t.objectStore('kv').put(DB,'db');t.onabort=t.onerror=function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')}}).catch(function(){if(!lsTamam)durumYaz('Kayıt hatası: yer dolu')})}
 function depoYaz(){clearTimeout(DEPOT);DEPOT=0;DEPOILK=0;if(IDBOKUNDU)DB.ts=Date.now();var ls=true;try{localStorage.setItem('armode_olcu',JSON.stringify(DB))}catch(x){ls=false}idbYaz(ls);return ls||!!window.indexedDB}
@@ -4495,7 +4496,7 @@ function kaydet(){
   var f=DB.d[DB.a];if(!f)return;
   f.odalar=S.odalar;f.not=S.not;f.ad=S.dosya;f.t=Date.now();f.kirli=true;
   depoErtele();S.durum='Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):'');
-  var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;
+  var sm=document.querySelector('.ust:not(.gUst2) small');if(sm)sm.textContent=S.durum;
   yedekPlanla()}
 function dosyaAd(f){return (f.ad||'olcu').replace(/[^\wığüşöçİĞÜŞÖÇ\- ]/g,'').trim()||'olcu'}
 function dosyaJson(f,tam){var od=f.odalar;if(!tam){od=JSON.parse(JSON.stringify(f.odalar));od.forEach(function(o){var ek=(o.items||[]).filter(function(x){return x.ek});if(ek.length){o.ekItems=ek;o.items=o.items.filter(function(x){return !x.ek})}})}return JSON.stringify({sema:1,dosya:f.ad,kimden:benimAd(),odalar:od,kapilar:f.kapilar||[],kapiNot:f.kapiNot||'',not:f.not||'',tel:f.tel||undefined,konum:f.konum||undefined},null,1)}
@@ -5103,7 +5104,7 @@ function yedekPlanla(){
   if(!DRV.acik)return;clearTimeout(DRV.zaman);DRV.zaman=setTimeout(yedekle,15000)}
 async function yedekle(goster){
   if(!DRV.acik)return;
-  if(!DRV.tok||Date.now()>DRV.exp){S.durum='Drive yedeği için giriş gerekli: Hesabım → Yeniden giriş';var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;return}
+  if(!DRV.tok||Date.now()>DRV.exp){S.durum='Drive yedeği için giriş gerekli: Hesabım → Yeniden giriş';var sm=document.querySelector('.ust:not(.gUst2) small');if(sm)sm.textContent=S.durum;return}
   var H={Authorization:'Bearer '+DRV.tok};
   try{
     if(!DRV.folder){
@@ -5128,7 +5129,7 @@ async function yedekle(goster){
     try{localStorage.setItem('armode_sonyedek',String(Date.now()))}catch(x){}
     S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});if(goster)toast('Drive\'a yedeklendi · '+Object.keys(DB.d).length+' müşteri')}
   catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Hesabım → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
-  var sm2=document.querySelector('.ust small');if(sm2)sm2.textContent=S.durum}
+  var sm2=document.querySelector('.ust:not(.gUst2) small');if(sm2)sm2.textContent=S.durum}
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}try{navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__rl)return;var y=document.getElementById('yz');if(y&&y.classList.contains('ac'))return;window.__rl=1;location.reload()})}catch(x){}}
 yukle();idbYukle();
 
@@ -5437,7 +5438,7 @@ function kartEk(){var f=DB.d[DB.a]||{},n=S.odalar.length,k=kapiListe().reduce(fu
     +(f.tel?'<button type="button" class="gTel" id="bKartTel">'+kapiQ(f.tel)+' '+CIs('kalem')+'</button>':'')}
 function kartEk2(){var f=DB.d[DB.a]||{},n=S.odalar.length,k=kapiListe().reduce(function(t,x){return t+(x.adet||1)},0),d=new Date(f.t||Date.now());
   return '<div class="gOzet">'+n+' Oda • '+k+' Kapı • 18 mm MDF • Son kayıt '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'</div>'
-    +'<div class="gPil"><button type="button" id="bKartKonum">'+KART_IKON.konum+(f.konum?'Konum':'Konum ekle')+'</button><button type="button" id="bKartAra">'+KART_IKON.tel+(f.tel?'Ara':'Tel ekle')+'</button><button type="button" id="bKartGon">'+KART_IKON.gonder+'Paylaş</button></div>'
+    +'<div class="gPil"><button type="button" id="bKartKonum">'+KART_IKON.konum+'Konum</button><button type="button" id="bKartAra">'+KART_IKON.tel+'Telefon</button><button type="button" id="bKartGon">'+KART_IKON.gonder+'Paylaş</button></div>'
     +(f.tel?'<button type="button" class="gTel" id="bKartTel">'+kapiQ(f.tel)+' '+CIs('kalem')+'</button>':'')}
 function kartKonum(){var f=DB.d[DB.a];if(f.konum)window.open(haritaUrl(f.konum),'_blank');else konumKaydet()}
 function telYaz(v){var f=DB.d[DB.a],t=String(v||'').replace(/[^\d+ ]/g,'').trim();if(t&&t.replace(/\D/g,'').length<7){toast('Telefon numarası eksik');return}f.tel=t;kaydet();render();toast(t?'Telefon kaydedildi':'Telefon silindi')}
@@ -5475,11 +5476,22 @@ function alanYazi(o,it,a){if(it.sarkit){if(a[0]==='kot')return 'üstten aşağı
 /* Not ekranı: sayfadan bağımsız tek yazı alanı; sayfa yenilense de klavye kapanmaz */
 function notKapat(){var e=$('notEkran');if(!e)return;e._bitir();e.remove();render()}
 function notAc(baslik,deger,yaz){if($('notEkran'))return;var e=document.createElement('div');e.id='notEkran';
-  e.innerHTML='<div class="notUst"><b></b><button type="button" class="btn ana">Tamam</button></div><textarea placeholder="Not"></textarea>';
+  e.innerHTML='<div class="notUst"><b></b><button type="button" class="btn ic" id="notMik" aria-label="Sesle yaz" title="Sesle yaz"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="btn ana" id="notTamam">Tamam</button></div><textarea placeholder="Not"></textarea>';
   e.querySelector('b').textContent=baslik;var t=e.querySelector('textarea'),vv=window.visualViewport;t.value=deger||'';
-  t.addEventListener('input',function(){yaz(t.value)});e.querySelector('button').onclick=notKapat;
+  t.addEventListener('input',function(){yaz(t.value)});e.querySelector('#notTamam').onclick=notKapat;
+  var mk=e.querySelector('#notMik'),rc=null;
+  function mkDur(){if(rc){try{rc.stop()}catch(x){}}}
+  mk.onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Bu tarayıcıda sesli giriş yok');return}
+    if(rc){mkDur();return}
+    if(window.SES&&SES.acik)SES.toggle();
+    var r=rc=new SR();r.lang='tr-TR';r.continuous=true;r.interimResults=false;mk.classList.add('ana');
+    r.onresult=function(ev){var q='';for(var k=ev.resultIndex;k<ev.results.length;k++)if(ev.results[k].isFinal)q+=ev.results[k][0].transcript;
+      if(q){t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+q.trim();yaz(t.value)}};
+    r.onerror=function(ev){if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('Mikrofon izni verilmedi');else if(ev.error==='network')toast('Sesli yazma için internet gerekir')};
+    r.onend=function(){rc=null;mk.classList.remove('ana')};
+    try{r.start();toast('Dinliyorum…')}catch(x){rc=null;mk.classList.remove('ana')}};
   function boy(){if(vv){e.style.height=vv.height+'px';e.style.top=vv.offsetTop+'px'}}
-  if(vv)vv.addEventListener('resize',boy);e._bitir=function(){yaz(t.value);if(vv)vv.removeEventListener('resize',boy)};
+  if(vv)vv.addEventListener('resize',boy);e._bitir=function(){mkDur();yaz(t.value);if(vv)vv.removeEventListener('resize',boy)};
   document.body.appendChild(e);boy();t.focus()}
 (function(){var st=document.createElement('style');st.textContent='#notEkran{position:fixed;left:0;right:0;top:0;height:100%;z-index:9000;background:var(--bg);color:var(--yazi);display:flex;flex-direction:column;gap:8px;padding:10px;box-sizing:border-box}#notEkran .notUst{display:flex;align-items:center;gap:8px}#notEkran .notUst b{flex:1;min-width:0;font:700 17px var(--font-baslik);text-transform:uppercase}#notEkran textarea{flex:1;min-height:0;resize:none}.notKutu{display:block;width:100%;text-align:left;white-space:pre-wrap;word-break:break-word;font:inherit;color:inherit;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:10px;margin-top:6px}.notKutu.bos{color:var(--soluk)}.lzAra{animation:lzAra 1s ease-in-out infinite alternate}@keyframes lzAra{from{opacity:1}to{opacity:.25}}.lzkSon{display:block;width:100%;border:0;background:none;color:inherit;font:700 44px var(--font-sayi);padding:4px 0 10px}.lzkBuyuk{font:700 44px var(--font-sayi)}.lzkListe{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}';document.head.appendChild(st)})();
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#gNotEk,#bOdaNot,#bLzDur');if(!t)return;
