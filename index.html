@@ -423,6 +423,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 #rapor svg text{fill:#111}
 #rapor svg .soluk{fill:#555}
 @media (min-width:700px){.app,.alt-cubuk div{max-width:760px}.sayfa{max-width:640px}.ciz,.yz{max-width:900px}.gDugme button{font-size:16px;padding:16px 4px}.gDugme svg{width:30px;height:30px}}
+@media (orientation:landscape) and (min-width:700px){.app,.alt-cubuk div{max-width:1100px}.ciz,.yz{max-width:none}}
 @media print{body>*:not(#rapor){display:none!important}#rapor{display:block}.perde{display:none!important}}
 .sl{display:flex;flex-direction:column;gap:3px;margin-top:6px}
 .sl .e{font-size:12px;color:var(--soluk)}
@@ -2585,7 +2586,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 19:40';
+var SURUM='19.12 19:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3406,7 +3407,7 @@ function mvUyg(){var sv=mvSvg();if(!sv)return;var kk=S.gorunum+'|'+S.ri+'|'+S.cw
   document.addEventListener('touchmove',function(e){if(ok(e)&&(e.touches.length>1||MV.z>1.02))e.preventDefault()},{passive:false});
   document.addEventListener('wheel',function(e){if(!ok(e))return;e.preventDefault();var B=bs(),sx=MV.x+(e.clientX-B.r.left)/B.r.width*B.w/MV.z,sy=MV.y+(e.clientY-B.r.top)/B.r.height*B.h/MV.z;MV.z=Math.max(.6,Math.min(60,MV.z*(e.deltaY<0?1.15:1/1.15)));MV.x=sx-(e.clientX-B.r.left)/B.r.width*B.w/MV.z;MV.y=sy-(e.clientY-B.r.top)/B.r.height*B.h/MV.z;mvUyg()},{passive:false});
 })();
-function btDugme(){return '<button class="btn kucuk ic'+(bagli?' on':'')+'" id="bBt" aria-label="Bluetooth" title="Lazer Bluetooth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg></button><button class="btn kucuk ic" id="bAyr" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>'}
+function btDugme(){return '<button class="btn kucuk ic" id="bDon" aria-label="Yatay / dikey çevir" title="Yatay / dikey çevir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M9 3h6a6 6 0 0 1 6 6v1M18 7l3 3 3-3" transform="translate(-1 0)"/></svg></button><button class="btn kucuk ic'+(bagli?' on':'')+'" id="bBt" aria-label="Bluetooth" title="Lazer Bluetooth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg></button><button class="btn kucuk ic" id="bAyr" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>'}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bBt'))window.baglan()});
 function lzEtiket(){var b=$('yuLz');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>';b.setAttribute('aria-label',bagli?'Lazer bağlı · bağlantıyı yönet':'Lazer bağlı değil');b.classList.toggle('on',bagli);b.classList.toggle('lzAra',(!bagli&&!!BLE.oto)||(bagli&&!!window.LZDUR));b.style.color=bagli?'#fff':'';b.style.background=bagli?'var(--grad,linear-gradient(135deg,#d946ef,#22d3ee))':'';b.style.borderColor=bagli?'transparent':'';b.style.padding='';b.style.minWidth='';}
   var u=$('bBt');if(u)u.classList.toggle('lzAra',bagli&&!!window.LZDUR)}
@@ -3850,6 +3851,7 @@ function sesCoz(s,ham){
   var m,u=sesUst(),yzA=$('yz')&&$('yz').classList.contains('ac'),kp=u&&u.id==='kapiEkran';
   function R(re){m=s.match(re);return !!m}
   if(window.FOTO&&FOTO.acik())return FOTO.ses(s);
+  if(R(/^(ekranı )?(yatay|dikey) (çevir|yap|ol)$|^ekranı çevir$|^(yatay|dikey) ekran$/)){ekranCevir(/yatay/.test(s)?'landscape':/dikey/.test(s)?'portrait':null);return true}
   if(R(/^(fotoğraf ölç|fotoğraftan ölç|fotoğraf ölçüsü|fotoğraf ölçüsü aç|fotoğraf ölçü)$/)){FOTO.ac();return true}
   /* açık seçim kartı: seçeneğin adını söylemek yeter */
   if(u&&u.id==='secKart'){var sa=sesAnahtar(s.replace(/ (seç|olsun|yap|açılır|açılsın)$/,'')),sl=[].slice.call(u.querySelectorAll('[data-secno]'));
@@ -4695,7 +4697,9 @@ var GC={mesgul:false,
     GC.mesgul=false;b=$('gcBtn');if(b)b.textContent='Gerçekçi yap'}};
 /* ana sayfa alt menüsü */
 function anaMenu(k){var b;if(k==='ana'){window.scrollTo(0,0);return}if(k==='mus')b=$('bDosya');else if(k==='olcu')b=$('bGiris')||$('bYuru');else if(k==='proje')b=$('bSoz');else if(k==='hesap')b=$('bAyr');if(b)b.click()}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-anav]');if(b)anaMenu(b.dataset.anav)});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-anav]');if(b)anaMenu(b.dataset.anav);if(e.target.closest&&e.target.closest('#bDon'))ekranCevir()});
+function ekranCevir(yon){var o=screen.orientation,yat=window.innerWidth>window.innerHeight,hedef=yon||(yat?'portrait':'landscape');
+  try{var pr=o&&o.lock?o.lock(hedef):null;if(pr&&pr.then){pr.then(function(){toast(hedef==='landscape'?'Yatay ekran':'Dikey ekran')}).catch(function(){toast('Çevrilemedi · telefonun otomatik döndürmesini açıp cihazı çevirin')})}else toast('Çevrilemedi · telefonun otomatik döndürmesini açıp cihazı çevirin')}catch(x){toast('Çevrilemedi · telefonun otomatik döndürmesini açıp cihazı çevirin')}}
 async function renderAl(){var sv=document.getElementById('svg3d');if(!sv){toast('Önce 3B görünümü açın');return}
   var n0=null,rc=sv.getBoundingClientRect(),inApp=!!sv.closest('#app'),v0=sv.getAttribute('viewBox');
   try{RNDM=true;var ob0=D3O||oda();if(inApp){var o0_=oda();ob0=S.mgiz!==false?Object.assign({},o0_,{items:o0_.items.filter(function(i){return i.t!=='mobilya'})}):o0_;if(S.tv3!==false)ob0=Object.assign({},ob0,{tvc:true,tvk:200})}var tt=document.createElement('div');tt.innerHTML=cizim3d(ob0);n0=tt.querySelector('#svg3d')}catch(x){n0=null}finally{RNDM=false}
