@@ -410,7 +410,7 @@ function dograma(grup,f){
 function modul(grup,f,o){
   if(f.it.mt==='dgr'){dograma(grup,f);return}
   var mt0=f.it.mt||'alt';DY=mt0==='bzk'||mt0==='tac'||(mt0!=='kal'&&f.it.dyon==='yatay'); /* baza, taç hep yatay · kapama, kalınlaştırma, 18 mm düz hep dikey */
-  var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
+  var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o,mt==='bzk'?'b':mt==='tac'?'t':'k'),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
   if(kil&&gc)kil.ic[gc]=gc; /* boyanan baza/taç rengi beyaz görünümde de kalsın */
   if(mt==='tzg'){tezgah(P,it);return}
   if(mt==='bzk'){var bc=gc||TAKIMLAR[TKI][5],be=it.der-40-T;P(0,it.gen,be,it.der-40,0,it.yuk,bc);if(it.dl!=null)P(0,T,it.dl,be,0,it.yuk,bc);if(it.dr!=null)P(it.gen-T,it.gen,it.dr,be,0,it.yuk,bc);return}

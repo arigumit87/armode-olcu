@@ -24,15 +24,20 @@ A.dokuSrc=function(){return oku('armode-doku')};
 /* Baza · Taç · Kalınlaştırma · düz tabla ayrı renk grubu (prenk); modüllerin üstünde saklanır */
 function liste(){try{if(window.MP&&MP.liste){var l=MP.liste();if(l)return l}return oda().items||[]}catch(x){return []}}
 function parcalar(o){return o?o.items||[]:liste()}
-A.grupCol=function(o){var q=parcalar(o).filter(function(i){return i.t==='mobilya'&&i.prenk!=null})[0];return q&&MRENKLER[q.prenk]?(q.prenk===A.RAL?q.poz||MRENKLER[q.prenk][1]:MRENKLER[q.prenk][1]):null};
+A.grupCol=function(o,kind){var L=parcalar(o).filter(function(i){return i.t==='mobilya'}),K=kind?kind.toUpperCase():'',f='prenk'+K,q=K?L.filter(function(i){return i[f]!=null})[0]:null;
+  if(q&&MRENKLER[q[f]])return q[f]===A.RAL?q['poz'+K]||MRENKLER[q[f]][1]:MRENKLER[q[f]][1];
+  q=L.filter(function(i){return i.prenk!=null})[0];return q&&MRENKLER[q.prenk]?(q.prenk===A.RAL?q.poz||MRENKLER[q.prenk][1]:MRENKLER[q.prenk][1]):null};
 /* iki yanında da modül olan kapama/tabla: kendi rengi verilebilir */
 A.ortada=function(o,it){if(!it||it.mt!=='kal')return false;var a=it.off||0,b=a+(it.gen||0),L=parcalar(o).filter(function(i){return i.t==='mobilya'&&i.wall===it.wall&&i.gen!=null&&!/^(kal|tac|tzg|bzk)$/.test(i.mt||'')});
   return L.some(function(i){return Math.abs((i.off||0)+i.gen-a)<=10})&&L.some(function(i){return Math.abs((i.off||0)-b)<=10})};
-A.kalRenk=function(o,it){return (it.renk!=null&&A.ortada(o,it))?A.renk(it,'k'):A.grupCol(o)};
-A.tacRenk=function(o){return A.grupCol(o)};
+A.kalRenk=function(o,it){return (it.renk!=null&&A.ortada(o,it))?A.renk(it,'k'):A.grupCol(o,'k')};
+A.tacRenk=function(o){return A.grupCol(o,'t')};
 A.boya=function(alan,i,hepsi,ek){
-  var o={items:liste()},sec=(window.MP&&MP.secili)?MP.secili():null;
-  var L=hepsi?(o.items||[]).filter(function(q){return q.t==='mobilya'}):(sec?[sec]:[]);
+  var o={items:liste()},sec=(window.MP&&MP.secili)?MP.secili():null,MS=(window.MP&&MP.coklu)?MP.coklu():[];if(!sec&&MS.length&&!hepsi)sec=MS[0];
+  var L=hepsi?(o.items||[]).filter(function(q){return q.t==='mobilya'}):(MS.length?MS.slice():(sec?[sec]:[]));
+  if(/^p[btk]$/.test(alan)){var KK=alan.charAt(1).toUpperCase(),ADK={B:'Baza',T:'Taç',K:'Kalınlaştırma · Tabla'}[KK];
+    (o.items||[]).forEach(function(q){if(q.t!=='mobilya')return;q['prenk'+KK]=i<=0?null:i;if(i===A.RAL&&ek)q['poz'+KK]=ek.hex});
+    try{kaydet()}catch(x){}yenile();toast(ADK+' rengi: '+(i<=0?'Ortak / takım rengi':MRENKLER[i][0]));return true}
   if(!L.length){if(!hepsi){toast('Önce bir mobilyaya dokunun');return false}
     if(alan==='h'){vrYaz('k',i<=0?null:i,ek);vrYaz('p',i<=0?null:i,ek)}else vrYaz(alan,i<=0?null:i,ek);
     try{kaydet()}catch(x){}toast('Renk seçildi · yeni modüller bu renkte üretilecek');return true}
@@ -44,7 +49,7 @@ A.boya=function(alan,i,hepsi,ek){
   /* ortadaki kapama seçiliyken yalnız o boyanır; uçtaki parça kendi grubunu boyar */
   var tek=!hepsi&&sec&&sec.mt==='kal'&&A.ortada(o,sec);
   if(!tek&&!hepsi&&sec&&sec.mt==='kal'&&alan!=='g')alan='p';
-  if(alan==='p'&&!tek){(o.items||[]).forEach(function(q){if(q.t!=='mobilya')return;q.prenk=i<=0?null:i;if(i===A.RAL&&ek){q.poz=ek.hex}if(q.mt==='kal'&&!A.ortada(o,q))q.renk=null});vrYaz('p',i<=0?null:i,ek);
+  if(alan==='p'&&!tek){(o.items||[]).forEach(function(q){if(q.t!=='mobilya')return;q.prenk=i<=0?null:i;q.prenkB=q.prenkT=q.prenkK=null;if(i===A.RAL&&ek){q.poz=ek.hex}if(q.mt==='kal'&&!A.ortada(o,q))q.renk=null});vrYaz('p',i<=0?null:i,ek);
     try{kaydet()}catch(x){}yenile();toast('Baza · Taç · Tabla rengi: '+(i<=0?'Takım rengi':MRENKLER[i][0]));return true}
   if(alan==='p')alan='k';
   if(hepsi&&alan==='k')L=L.filter(function(q){return q.mt!=='kal'});
@@ -104,13 +109,13 @@ A.vrUygula=function(L){var v=((window.DB&&DB.d[DB.a])||{}).vr;(L||[]).forEach(fu
 var PAL={alan:'k',hepsi:false};
 A.palet=function(alan){
   if(alan)PAL.alan=alan;else if(PAL.alan==='t')PAL.alan='k';
-  var sec=(window.MP&&MP.secili)?MP.secili():null;
+  var MS=(window.MP&&MP.coklu)?MP.coklu():[],sec=MS.length?MS[0]:((window.MP&&MP.secili)?MP.secili():null);
   var e=document.getElementById('renkSheet');if(!e){PAL.hepsi=!sec;if(!alan)PAL.alan='h'}else e.remove();if(!sec)PAL.hepsi=true;e=document.createElement('div');e.id='renkSheet';
   e.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:8600;background:var(--kart);color:var(--yazi);padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:75vh;overflow-y:auto';
-  var it=sec||(liste().filter(function(q){return q.t==='mobilya'})[0])||{},simdi=PAL.alan==='g'?it.grenk:PAL.alan==='p'?it.prenk:it.renk;
+  var it=sec||(liste().filter(function(q){return q.t==='mobilya'})[0])||{},simdi=PAL.alan==='g'?it.grenk:PAL.alan==='p'?it.prenk:/^p[btk]$/.test(PAL.alan)?it['prenk'+PAL.alan.charAt(1).toUpperCase()]:it.renk;
   var btn=function(at,t,on){return '<button type="button" class="btn kucuk'+(on?' ana':'')+'" style="flex:1;min-width:0;white-space:normal" '+at+'>'+t+'</button>'};
-  e.innerHTML='<div style="display:flex;gap:6px;margin-bottom:6px">'+btn('data-al="h"','Tümü (gövde hariç)',PAL.alan==='h')+btn('data-al="g"','Gövde',PAL.alan==='g')+btn('data-al="k"','Kapak / Klapa',PAL.alan==='k')+btn('data-al="p"','Baza · Taç · Tabla',PAL.alan==='p')+'<button type="button" class="btn kucuk" id="renkX">'+CIs('kapat')+'</button></div>'
-    +('<div style="display:flex;gap:6px;margin-bottom:8px">'+btn('data-hp="0"','Seçili modül',!PAL.hepsi)+btn('data-hp="1"','Tüm modüller',PAL.hepsi)+'</div>')
+  e.innerHTML='<div style="display:flex;gap:6px;margin-bottom:6px">'+btn('data-al="h"','Tümü (gövde hariç)',PAL.alan==='h')+btn('data-al="g"','Gövde',PAL.alan==='g')+btn('data-al="k"','Kapak / Klapa',PAL.alan==='k')+'<button type="button" class="btn kucuk" id="renkX">'+CIs('kapat')+'</button></div><div style="display:flex;gap:6px;margin-bottom:6px">'+btn('data-al="p"','Baza · Taç · Tabla (ortak)',PAL.alan==='p')+btn('data-al="pb"','Baza',PAL.alan==='pb')+btn('data-al="pt"','Taç',PAL.alan==='pt')+btn('data-al="pk"','Kalınlaştırma',PAL.alan==='pk')+'</div>'
+    +('<div style="display:flex;gap:6px;margin-bottom:8px">'+btn('data-hp="0"',MS.length>1?'Seçilenler ('+MS.length+')':'Seçili modül',!PAL.hepsi)+btn('data-hp="1"','Tüm modüller',PAL.hepsi)+'</div>')
     +'<button type="button" class="btn" data-oz="1" style="width:100%;border:1.5px dashed var(--lazer,#3b82f6);margin-bottom:8px">'+CIs('ekle')+' Dışarıdan renk / doku ekle</button><div id="rkEk" style="margin-bottom:8px"></div>'
     +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+MRENKLER.map(function(r,i){
       if(i===0||r[2]||(i===A.DOKU&&!A.dokuSrc()))return '';var oz=OZ[i-OZ0];
