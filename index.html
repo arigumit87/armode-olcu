@@ -2585,7 +2585,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 20:40';
+var SURUM='19.12 20:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -5761,7 +5761,7 @@ function kapiYankiMetni(r){if(r.geri)return 'Geri alındı';var a=r.a,t=[],v=fun
   if(a.oda)t.push(a.oda.replace('WC','ve ce'));if(a.tip)t.push((KAPI_TIP.filter(function(q){return q[0]===a.tip})[0]||KAPI_TIP[0])[1]);
   ['y','g','d'].forEach(function(k){if(a[k]!=null)t.push({y:'Boy ',g:'En ',d:'Derinlik '}[k]+v(a[k]))});
   r.n.forEach(function(n){t.push(v(n))});if(a.yon)t.push(a.yon==='sol'?'Sol açılır':'Sağ açılır');if(a.adet)t.push(a.adet+' adet');return t.join(', ')}
-function kapiYanki(r){/* ölçü söylenince hızlı devam: sesli tekrar yok (tekrar sırasında mikrofon beklemede kalıyordu), yalnız bip + yazı */if(r.n&&r.n.length||['y','g','d'].some(function(k){return r.a&&r.a[k]!=null}))return;var m=kapiYankiMetni(r);if(m&&GEM.sohbet())GEM.konus(m)}
+function kapiYanki(r){var m=kapiYankiMetni(r);if(m&&GEM.sohbet())GEM.konus(m)}
 /* kapı tablosu PDF sayfaları (A4) */
 Object.keys(DB.d).forEach(function(id){(DB.d[id].kapilar||[]).forEach(kapiGecerli)});
 /* kanat (Yük.×Gen.): kasadan 3,8 / 4,7 düşülür; sürgülü (kasa 3 cm): iki yönde 3 cm; kanatsız kasada yok */
