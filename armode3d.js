@@ -95,7 +95,7 @@ function yerlestirici(grup,f,kil){
     if(kil){if(typeof m==='string'){if(m!=='#111111'&&m.charAt(0)!=='u')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#ffffff');if(m==='#ffffff')m=beyaz()}else if(!m.map&&!m.transparent&&!kenarsiz)m=beyaz()}
     if(KIL&&m==='#ffffff')m=beyaz();
     var p=createSolidPanel(w,h,d,typeof m==='string'?mat(m):m),um=(u0+u1)/2,em=(e0+e1)/2,M2=p.material;
-    if(M2.map&&M2.userData.boy)dokuUV(p.geometry,w,h,d,[u0,e0,z0],M2.userData.boy,DY&&M2!==MAT.tzg);
+    if(M2.map&&M2.userData.boy)dokuUV(p.geometry,w,h,d,[u0,e0,z0],(M2===MAT.tzg?M2.userData.boy:M2.userData.boy.map(function(x){return x*(window.DKO||1)})),DY&&M2!==MAT.tzg);
     if(tepe){ /* üstü daralan kapalı gövde (davlumbaz): yanlardan tepe[0], önden tepe[1] mm */
       var s=Math.sign(new THREE.Vector3().crossVectors(U,Z).dot(N))||1,v=p.geometry.attributes.position;
       for(var i=0;i<v.count;i++)if(v.getY(i)>0){v.setX(i,v.getX(i)*(w-2*tepe[0])/w);if(v.getZ(i)*s>0)v.setZ(i,v.getZ(i)-tepe[1]*s)}

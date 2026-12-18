@@ -216,7 +216,7 @@ A.renderlar=function(key){try{return JSON.parse(oku(key||anahtar())||'[]')}catch
 function sakla(L,key){if(!yaz(key||anahtar(),JSON.stringify(L)))toast('Renderlar telefonda saklanamadı (yer yok), galeriden kaydedin')}
 function tarif(){
   var M=(oda().items||[]).filter(function(q){return q.t==='mobilya'&&!/^(tzg|tac|bzk)$/.test(q.mt||'')}),it=M[0]||{};
-  var ing={'Takım rengi':'white','Beyaz':'white','Dolunay':'light warm grey','Gri':'grey','Antrasit':'anthracite grey','Açık meşe':'light oak wood','Ceviz':'walnut wood','Bal Meşe (doku)':'honey oak wood','Kumtaşı':'sandstone beige','Derin Ud':'dark oud wood','Bej':'beige','Ahşap + beyaz':'oak wood and white'};
+  var ing={'Takım rengi':'white','Beyaz':'white','Dolunay':'light warm grey','Gri':'grey','Antrasit':'anthracite grey','Açık meşe':'light oak wood','Ceviz':'walnut wood','DerinUd':'dark brown oak wood','Kumtaşı':'sandstone beige','Derin Ud (düz)':'dark oud wood','Bej':'beige','Ahşap + beyaz':'oak wood and white'};
   var ad=function(a){var n=A.renkAd(it,a);return ing[n]||n};
   return 'photorealistic interior photograph of the same room, same camera angle and same furniture layout, '+ad('k')+' matte lacquer cabinet doors, '+ad('g')+' cabinet carcass, porcelain countertop and backsplash, '+(TAMD.led?'warm LED strip lighting under the upper cabinets, ':'')+'soft daylight, realistic shadows and reflections, straight vertical lines, high detail'}
 var gmModel=null;
