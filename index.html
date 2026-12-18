@@ -2694,7 +2694,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 20:30';
+var SURUM='19.12 20:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3932,7 +3932,7 @@ var SES_YARDIM=[
  ['Eleman',['pencere, kapı, balkon kapısı, oda kapısı, kapı rengi antrasit, pencere rengi beyaz (beyaz, gri, antrasit, siyah, meşe, ceviz), kiriş, kolon, niş, diş, tavan kademesi, priz (ikili priz, ocak fırın prizi, ocak davlumbaz prizi), anahtar (ikili anahtar, anahtar priz), görüntülü diyafon, evye, pano, kombi (kombi tesisat, kollektör), LED kablo ucu, diyafon, gider, radyatör (petek), boru, doğalgaz borusu, mobilya','duvar 2 pencere','alt dolap / üst dolap / boy dolap / serbest mobilya (tür seçer, ölçüler tür varsayılanıyla gelir)','buzdolabı / fırın boy dolabı / fırın dolabı / evye dolabı / iki çekmeceli modül / iki kapaklı modül / çamaşır makinesi modülü / lavabo dolabı / aynalı dolap (hazır mobilya modülü; üst kısımlar tavana göre uzar, tavanla arası 10 cm taç)','sağa kopyala / sola kopyala (seçili mobilyayı yanına kopyalar; duvar sonunda kalan boşluğa göre ölçülenir, köşede sonraki duvara geçer)','boydan (seçili mobilya yerden tavana boy dolap olur, sonra yüksekliği yazarsın)','mutfak / elbise dolabı / vestiyer (seçili duvarı 80 cm civarı eşit modüllere böler; sağa / sola kopyala komşu duvara komple eşit bölerek kopyalar)','tamam / iptal (mutfak, elbise dolabı, vestiyer önizlemesini onaylar ya da siler)','mobilyayı gizle / mobilyayı göster (oda ekranındaki çizimlerde)','eşit böl (seçili mobilyanın boşluğunu eşit modüllere böler)','yana doldur (seçili mobilya duvara ya da yandaki boy dolaba kadar genişler)','geç / atla / boydan boya (boş bırak)','kiriş üstten / alttan (ölçü yönü)','diş yukarı / diş aşağı (kiriş dişi), diş tüm genişlik / diş sol uç / diş sağ uç (uç dişi, sonra genişlik)','üstten 40 (tavandan aşağı)','sarkıt zeminden ölç / üstten ölç','menteşe sağ / sol','içeri açılır / dışarı açılır','boru sağdan / soldan','karşı duvara kadar','pencereyi düzenle','genişlik 90 / yükseklik 210 / yerden 90','1. basamak sol / sağ (kolon basamağının tarafı)','3B: duvarı gizle / duvarı göster (seçili duvar)','3B: tavanı göster / tavanı gizle','tavan planı (tavan kesiti)','tavan kademesi: sarkıt / havuz (kenardan genişlik, sonra kaç cm)','sarkıt ekle (soldan / sağdan mesafe, kaç cm aşağı, derinlik, genişlik)','evye yüksekliği boşsa 50','bitti']],
  ['Ek duvar',['ek duvar çiz','duvar 1','50 (başlangıç) / ortası','içeri / dışarı','sağ 120','duvara kadar','kalınlık','bölümü bitir','ad giyinme odası','ara duvara kapı']],
  ['Oda kapıları',['oda kapıları','salon 210 90 16 sağ','yeni kapı','aynısı / ileri','satır 3','satırı sil','not …','pdf / gönder']],
- ['Paylaşım ve ayarlar',['hesabım (hesap sayfası) / ayarlar / drive\'dan geri yükle / google ile giriş','tam ekran / normal görünüm (ölçü ekranında çizim)','üstten bak / geri çekil (3B)','sola kaydır / sağa kaydır (3B)','yedek al','tümünü seç / Ahmet işaretle / işareti kaldır','telefona kaydet / yedeği gönder','tüm müşterileri yedekle','yedekten geri yükle','kaydet','paylaş','pdf','pdf aç / pdf paylaş / pdf kaydet / yazdır','dosya gönder / link gönder','ayarlar','tema / koyu tema / açık tema / otomatik tema','renk neon','renk gece ışığı','adım Ümit','programı gönder','apk gönder','şimdi yedekle']]];
+ ['Paylaşım ve ayarlar',['hesabım (hesap sayfası) / ayarlar / drive\'dan geri yükle / google ile giriş / şimdi yedekle','tam ekran / normal görünüm (ölçü ekranında çizim)','üstten bak / geri çekil (3B)','sola kaydır / sağa kaydır (3B)','yedek al','tümünü seç / Ahmet işaretle / işareti kaldır','telefona kaydet / yedeği gönder','tüm müşterileri yedekle','yedekten geri yükle','kaydet','paylaş','pdf','pdf aç / pdf paylaş / pdf kaydet / yazdır','dosya gönder / link gönder','ayarlar','tema / koyu tema / açık tema / otomatik tema','renk neon','renk gece ışığı','adım Ümit','programı gönder','apk gönder','şimdi yedekle']]];
 function sesNorm(s){return String(s||'').toLocaleLowerCase('tr-TR').replace(/[!?;:…"'’]/g,'').replace(/[.,]+(?=\s|$)/g,'').replace(/\s+/g,' ').trim()
   .replace(/^((lütfen|hadi|şimdi|bana|artık|peki|bir de) )+/,'').replace(/( (lütfen|bakalım|hemen|misin|mısın))+$/,'').replace(/doğal gaz/g,'doğalgaz').replace(/(^| )gaz borusu/,'$1doğalgaz borusu')}
 function sesAnahtar(s){return SES.anahtar(String(s||''))}
@@ -4053,6 +4053,7 @@ function sesCoz(s,ham){
   if(R(/^ayarlar(ı)?( aç)?$/)){ayarSayfa();return true}
   if(R(/^(hesabım|hesabımı aç|hesap)$/)){hesapSayfa();return true}
   if(R(/^(drive'?dan geri yükle|google'?dan geri yükle|yedeği drive'?dan getir)$/)){driveGeri();return true}
+  if(R(/^(şimdi yedekle|drive'?a yedekle|yedeği drive'?a at)$/)){driveYedekBas();return true}
   if(R(/^(google ile giriş|drive'?a bağlan)$/)){if(DRV.cid)driveGiris(true);else toast('Önce istemci kimliğini yazın');return true}
   if(R(/^(adım|benim adım) (.+)$/)){var a=ham.replace(/^.*?adım\s+/i,'');try{localStorage.setItem('armodeAd',a)}catch(x){}if($('dBenim'))$('dBenim').value=a;toast('Adın: '+a);return true}
   if(R(/^(programı|programın linkini) (gönder|paylaş)$/)){progGonder();return true}
@@ -4527,7 +4528,7 @@ function hesapSayfa(){
   h+='<div class="aBas">Yedek</div><div class="aKutu">'+satir('dYedek','<path d="M12 4v10M8 10l4 4 4-4M4 18h16"/>','Müşterileri yedekle','Telefona kaydet, bilgisayara gönder, geri yükle')+'</div>';
   h+='<div class="aBas">Google Drive yedeği <span class="aDurum'+(DRV.acik?' on':'')+'">'+(DRV.acik?'Açık':'Kapalı')+'</span></div><div class="aKutu aIc"><small>'+(DRV.acik?'Değişiklikler birkaç saniye sonra Drive\'daki "ARMODE Ölçü" klasörüne yedeklenir.':'Açmak için Google istemci kimliğini bir kez yazın.')+'</small>'
     +'<input class="metin mono" id="dCid" placeholder="İstemci kimliği" value="'+kc(DRV.cid||'')+'"><button class="btn ana" id="dBagla">'+(DRV.acik?'Yeniden giriş':'Google ile giriş')+'</button>'
-    +(DRV.acik?'<div class="aIki"><button class="btn" id="dYedekle">Şimdi yedekle</button><button class="btn" id="dKapat">Bağlantıyı kapat</button></div>':'')+(DRV.cid?'<button class="btn" id="dDriveGeri" style="margin-top:8px">Drive\'dan geri yükle</button><small style="margin-top:6px">Yeni telefonda: aynı Google hesabıyla giriş yap, sonra buna bas. Telefondaki veri silinmez, farklı olanlar ayrı müşteri olarak eklenir.</small>':'')+'</div>';
+    +(DRV.cid?'<div class="aIki"><button class="btn ana" id="dYedekle">Şimdi yedekle</button>'+(DRV.acik?'<button class="btn" id="dKapat">Bağlantıyı kapat</button>':'')+'</div><small>'+(yedekSon()?'Son Drive yedeği: '+tarih(yedekSon()):'Henüz Drive yedeği alınmadı')+'</small>':'')+(DRV.cid?'<button class="btn" id="dDriveGeri" style="margin-top:8px">Drive\'dan geri yükle</button><small style="margin-top:6px">Yeni telefonda: aynı Google hesabıyla giriş yap, sonra buna bas. Telefondaki veri silinmez, farklı olanlar ayrı müşteri olarak eklenir.</small>':'')+'</div>';
   h+='<div class="aBas">Yardım</div><div class="aKutu">'+satir('hKlv','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.700M12 17h.01"/>','Kullanma kılavuzu','Ana sayfadaki kılavuzu aç')+satir('hKom','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','Sesli komutlar','Neleri sesle yapabilirsin')+'</div>';
   if(window.APK)h+='<button class="btn" id="hCik" style="margin-top:8px">Uygulamayı kapat</button>';
   h+='<button class="btn" id="dBitti">Kapat</button>';
@@ -4662,7 +4663,7 @@ $('sayfa').addEventListener('click',function(e){
   if(t.id==='dKonumSil'){konumSil();return}
   if(t.id==='dBitti'){$('perde').classList.remove('ac');return}
   if(t.id==='dBagla'){var c=$('dCid').value.trim();if(!c){toast('Önce istemci kimliğini yazın');return}DRV.cid=c;try{localStorage.setItem('armode_cid',c)}catch(x){}driveGiris(true);return}
-  if(t.id==='dYedekle'){yedekle();return}
+  if(t.id==='dYedekle'){driveYedekBas();return}
   if(t.id==='dKapat'){DRV.acik=false;try{localStorage.setItem('armode_drive','0')}catch(x){}hesapSayfa();return}
 });
 $('sayfa').addEventListener('change',function(e){
@@ -5091,9 +5092,16 @@ async function driveGeri(){
     yedekYukle({musteriler:m,renkler:ren})}
   catch(x){if(String(x.message)==='401'){DRV.tok=null;toast('Giriş süresi doldu · tekrar basın')}else toast('Drive geri yükleme başarısız: '+x.message)}}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#dDriveGeri'))driveGeri()});
+function driveYedekBas(){
+  if(!DRV.cid){toast('Önce istemci kimliğini yazın');return}
+  DRV.acik=true;try{localStorage.setItem('armode_drive','1')}catch(x){}
+  if(!DRV.tok||Date.now()>DRV.exp){driveGiris(false,function(){yedekle(true)});return}
+  yedekle(true)}
+function yedekSon(){try{return +localStorage.getItem('armode_sonyedek')||0}catch(x){return 0}}
+setTimeout(function(){if(DRV.acik&&DRV.cid&&Date.now()-yedekSon()>864e5)toast('Drive yedeği 1 günden eski · Hesabım → Şimdi yedekle')},9000);
 function yedekPlanla(){
   if(!DRV.acik)return;clearTimeout(DRV.zaman);DRV.zaman=setTimeout(yedekle,15000)}
-async function yedekle(){
+async function yedekle(goster){
   if(!DRV.acik)return;
   if(!DRV.tok||Date.now()>DRV.exp){S.durum='Drive yedeği için giriş gerekli: Hesabım → Yeniden giriş';var sm=document.querySelector('.ust small');if(sm)sm.textContent=S.durum;return}
   var H={Authorization:'Bearer '+DRV.tok};
@@ -5117,7 +5125,8 @@ async function yedekle(){
       else if(!res.ok){if(res.status===401)throw new Error('401');throw new Error('Drive '+res.status)}
       f.kirli=false;f.driveSurum=2;n++}
     depoYaz();
-    S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+    try{localStorage.setItem('armode_sonyedek',String(Date.now()))}catch(x){}
+    S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});if(goster)toast('Drive\'a yedeklendi · '+Object.keys(DB.d).length+' müşteri')}
   catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Hesabım → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
   var sm2=document.querySelector('.ust small');if(sm2)sm2.textContent=S.durum}
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}try{navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__rl)return;var y=document.getElementById('yz');if(y&&y.classList.contains('ac'))return;window.__rl=1;location.reload()})}catch(x){}}
