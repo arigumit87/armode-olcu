@@ -431,7 +431,7 @@ function modul(grup,f,o){
   if(kil&&x.gizli){x.govde='#fafafa';x.arka='#e4e7eb';kil.ic[x.govde]=x.govde;kil.ic[x.arka]=x.arka}
   if(f.kor)f.kor.list.forEach(function(q){if(q.it===it&&!o.kgz)P(q.u0,q.u1,q.e0,q.e1,q.z0,q.z1,x.kapakRenk)});
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,tur=cihazTur(it),n=it.not||'';
-  if(mt==='kal'||/[Kk]alınlaştırma/.test(n)){kalinlastirma(P,it,x);return}
+  if(mt==='kal'||/[Kk]alınlaştırma(?!sız)/.test(n)){kalinlastirma(P,it,x);return}
   if(mt==='firin'&&!it.cihaz){var A=Z>0?Z:Z+120,F0=Math.max(A+100,Tz-600);if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,A,x.bazaRenk);
     P(0,G,0,D,A,F0,x.govde);kapak(P,x,1.5,G-1.5,A,F0-3,[G*0.35,G*0.65,(A+F0)/2-7,(A+F0)/2+7]);
     cihaz(PC,it,{G:G,D:D,Z:F0,Tz:Tz,H:H,govde:x.govde},'firin');ocakUstu(PC,G,D,Tz+(TAMD.tezgah?31:0));return}

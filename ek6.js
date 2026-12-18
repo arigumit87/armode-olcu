@@ -157,7 +157,7 @@ A.korAcik=function(){return oku('armode-kor')!=='0'};
 A.korAyar=function(v){yaz('armode-kor',v?'1':'0');yenile();toast(v?'Köşe kör kapama açık':'Köşe kör kapama kapalı')};
 var T=18;
 function uygun(it){var mt=it.mt||'alt';
-  return it.t==='mobilya'&&it.gen!=null&&!it.ic&&!/^(tzg|tac|bzk|kal|urf|krf|ukrf|ayna|cam|lav|havlu)$/.test(mt)&&!/[Kk]alınlaştırma/.test(it.not||'')&&mobKat(mt)!=='banyo'}
+  return it.t==='mobilya'&&it.gen!=null&&!it.ic&&!/^(tzg|tac|bzk|kal|urf|krf|ukrf|ayna|cam|lav|havlu)$/.test(mt)&&!/[Kk]alınlaştırma(?!sız)/.test(it.not||'')&&mobKat(mt)!=='banyo'}
 A.kor=function(o){
   var bos={list:[],ins:new Map()};
   if(!A.korAcik()||!o||/banyo|wc|tuvalet|duş/i.test(o.ad||''))return bos;
