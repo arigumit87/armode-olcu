@@ -314,7 +314,7 @@ function cihaz(P,it,x,tur){
     P(0,G,D,f,kp,Tz-3,it.mt==='bulasiky'?C:CK);
     P(G*0.36,G*0.64,f,f+3,kp+40,kp+80,CAM);P(G*0.46,G*0.54,f+3,f+5,kp+52,kp+68,'#38bdf8',true);
     [0.12,0.19,0.26,0.74,0.81].forEach(function(q){P(G*q-9,G*q+9,f,f+6,kp+50,kp+68,C)});
-    kulpY(G*0.14,G*0.86,kp-55);return}
+    if(it.mt!=='bulasiky')kulpY(G*0.14,G*0.86,kp-55);return}
   if(tur==='camasir'||tur==='kurutma'){var mh=Tz-Z;P(0,G,0,D,Z,Tz,'#f1f5f9');P(0,G,D,D+6,Z,Tz,makineMat(tur,G,mh));
     P.kapak(G/2,D+6,Z+mh*0.43,Math.min(G*0.37,mh*0.29),tur);return}
   if(tur==='ocak'){
