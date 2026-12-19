@@ -285,9 +285,9 @@ function kalinlastirma0(P,it,x){
   if(kt==='tabla'){P(0,G,0,D+20,Z,Z+T,c);return}
   if(x.baza){if(!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,Z+x.baza,x.bazaRenk);Z+=x.baza}
   if(kt==='duz'){P(0,G,0,D+20,Z,Tz,c);return}
-  if(kt==='kapama'){var sg=x.komsuSag||!x.komsuSol;P(0,G,D,D+T,Z,Tz,c);if(sg)P(G-T,G,D+T-80,D,Z,Tz,c);else P(0,T,D+T-80,D,Z,Tz,c);return}
+  if(kt==='kapama'){var sg=x.gvYon?x.gvYon==='sag':(x.komsuSag||!x.komsuSol);P(0,G,D,D+T,Z,Tz,c);if(sg)P(G-T,G,D+T-80,D,Z,Tz,c);else P(0,T,D+T-80,D,Z,Tz,c);return}
   if(G<T*2){P(0,G,0,D+T,Z,Tz,c);return}
-  var govdeSagda=x.komsuSag||!x.komsuSol;
+  var govdeSagda=x.gvYon?x.gvYon==='sag':(x.komsuSag||!x.komsuSol);
   P(0,G,D,D+T,Z,Tz,c);
   if(govdeSagda){P(G-T,G,D+T-80,D,Z,Tz,c);if(!x.duvarSol)P(0,T,0,D,Z,Tz,c)}
   else{P(0,T,D+T-80,D,Z,Tz,c);if(!x.duvarSag)P(G-T,G,0,D,Z,Tz,c)}
@@ -425,7 +425,7 @@ function modul(grup,f,o){
   if(mt==='bzk'){var bc=gc||TAKIMLAR[TKI][5],be=it.der-40-T;P(0,it.gen,be,it.der-40,0,it.yuk,bc);if(it.dl!=null)P(0,T,it.dl,be,0,it.yuk,bc);if(it.dr!=null)P(it.gen-T,it.gen,it.dr,be,0,it.yuk,bc);return}
   if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=Tt+(it.yuk!=null?it.yuk:H-20-Tt),tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
   var x={H:H,G:it.gen||800,D:it.der||580,Z:it.kot||0,baza:bazEl(it)||0,gizli:!!o.kgz,govde:ARM6.renk(it,'g')||ARM6.takim(it),kapakRenk:ARM6.renk(it,'k')||ARM6.takim(it),gola:!!it.gola,ins:(f.kor&&f.kor.ins.get(it))||[0,0],
-    kulpRenk:'#111111',bazaRenk:(mt==='tac'?gc:gcB)||TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
+    kulpRenk:'#111111',bazaRenk:(mt==='tac'?gc:gcB)||TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,gvYon:f.gvYon,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
   if(mt==='kal'){var kr=ARM6.kalRenk(o,it);if(kr)x.govde=x.kapakRenk=kr}
   x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));x.acik=it.ktip==='acik';
   x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
