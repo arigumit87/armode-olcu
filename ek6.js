@@ -36,7 +36,7 @@ A.boya=function(alan,i,hepsi,ek){
   var o={items:liste()},sec=(window.MP&&MP.secili)?MP.secili():null,MS=(window.MP&&MP.coklu)?MP.coklu():[];if(!sec&&MS.length&&!hepsi)sec=MS[0];
   var L=hepsi?(o.items||[]).filter(function(q){return q.t==='mobilya'}):(MS.length?MS.slice():(sec?[sec]:[]));
   if(/^p[btk]$/.test(alan)){var KK=alan.charAt(1).toUpperCase(),ADK={B:'Baza',T:'Taç',K:'Kalınlaştırma · Tabla'}[KK];
-    (o.items||[]).forEach(function(q){if(q.t!=='mobilya')return;q['prenk'+KK]=i<=0?null:i;if(i===A.RAL&&ek)q['poz'+KK]=ek.hex});
+    (o.items||[]).forEach(function(q){if(q.t!=='mobilya')return;q['prenk'+KK]=i<=0?null:i;if(i===A.RAL&&ek)q['poz'+KK]=ek.hex});vrYaz(alan,i<=0?null:i,ek);
     try{kaydet()}catch(x){}yenile();toast(ADK+' rengi: '+(i<=0?'Ortak / takım rengi':MRENKLER[i][0]));return true}
   if(!L.length){if(!hepsi){toast('Önce bir mobilyaya dokunun');return false}
     if(alan==='h'){vrYaz('k',i<=0?null:i,ek);vrYaz('p',i<=0?null:i,ek)}else vrYaz(alan,i<=0?null:i,ek);
@@ -102,10 +102,11 @@ function ozKart(ek,bitti){
   ek.scrollIntoView({block:'nearest'})}
 A.ozAc=function(){A.palet('k');var b=document.querySelector('#renkSheet [data-oz]');if(b)b.click()};
 /* "tüm modüller"de seçilen renk müşteride kalır: sonradan eklenen modül de o renkte üretilir (gövde ayrı, varsayılan beyaz) */
-function vrYaz(alan,i,ek){var f=window.DB&&DB.d[DB.a];if(!f)return;var v=f.vr||(f.vr={});v[alan]=i;if(i===A.RAL&&ek)v[alan+'h']=[ek.hex,ek.ad]}
+function vrP(){var f=window.DB&&DB.d[DB.a];if(f&&f.vr){delete f.vr.pb;delete f.vr.pt;delete f.vr.pk}}
+function vrYaz(alan,i,ek){if(alan==='p')vrP();var f=window.DB&&DB.d[DB.a];if(!f)return;var v=f.vr||(f.vr={});v[alan]=i;if(i===A.RAL&&ek)v[alan+'h']=[ek.hex,ek.ad]}
 A.vrUygula=function(L){var v=((window.DB&&DB.d[DB.a])||{}).vr;(L||[]).forEach(function(it){if(!it||it.t!=='mobilya'||it.rv)return;it.rv=1;if(!v)return;
   var koy=function(a,alan,hx,ad){if(it[a]!=null||v[alan]==null)return;it[a]=v[alan];var h=v[alan+'h'];if(v[alan]===A.RAL&&h){it[hx]=h[0];if(ad)it[ad]=h[1]}};
-  koy('grenk','g','goz','gozAd');koy('prenk','p','poz');if(it.mt!=='kal')koy('renk','k','oz','ozAd')})};
+  koy('grenk','g','goz','gozAd');koy('prenk','p','poz');koy('prenkB','pb','pozB');koy('prenkT','pt','pozT');koy('prenkK','pk','pozK');if(it.mt!=='kal')koy('renk','k','oz','ozAd')})};
 var PAL={alan:'k',hepsi:false};
 A.palet=function(alan){
   if(alan)PAL.alan=alan;else if(PAL.alan==='t')PAL.alan='k';

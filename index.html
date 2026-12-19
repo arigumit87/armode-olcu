@@ -2704,7 +2704,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 15:20';
+var SURUM='19.12 15:35';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4657,7 +4657,7 @@ async function yedekGonder(){var p=yedekPaket();if(!p)return;var P=window.APK?wi
 /* geri yükleme hiçbir şeyin üstüne yazmaz: farklı olan, "(yedek)" adıyla ayrıca eklenir */
 function yedekIz(f){return JSON.stringify([String(f.ad||'').replace(/( \(yedek\))+$/,''),f.odalar,f.not||'',f.kapilar||[],f.kapiNot||'',f.tel||'',f.konum||null])}
 function yedekYukle(d){var m=d&&d.musteriler;if(!m||typeof m!=='object'){toast('Yedek dosyası okunamadı');return}
-  var rm=ARM6.ozIceAl?ARM6.ozIceAl(d.renkler):{};Object.keys(m).forEach(function(i){var v_=m[i].vr;if(v_)['k','g','p'].forEach(function(k){if(rm[v_[k]]!=null)v_[k]=rm[v_[k]]});(m[i].odalar||[]).forEach(function(o){(o.items||[]).forEach(function(it){['renk','grenk','prenk'].forEach(function(k){if(it[k]!=null&&rm[it[k]]!=null)it[k]=rm[it[k]]})})})});
+  var rm=ARM6.ozIceAl?ARM6.ozIceAl(d.renkler):{};Object.keys(m).forEach(function(i){var v_=m[i].vr;if(v_)['k','g','p','pb','pt','pk'].forEach(function(k){if(rm[v_[k]]!=null)v_[k]=rm[v_[k]]});(m[i].odalar||[]).forEach(function(o){(o.items||[]).forEach(function(it){['renk','grenk','prenk'].forEach(function(k){if(it[k]!=null&&rm[it[k]]!=null)it[k]=rm[it[k]]})})})});
   kaydet();var ek=0,vardi=0,var_={};Object.keys(DB.d).forEach(function(i){var_[yedekIz(DB.d[i])]=1});
   Object.keys(m).forEach(function(i){var f=m[i];if(!f||!Array.isArray(f.odalar))return;f=Object.assign({},f,{kapilar:kapiTemiz(f.kapilar)});
     if(var_[yedekIz(f)]){vardi++;return}var id=/^f\d+$/.test(i)?i:'f'+Date.now();
