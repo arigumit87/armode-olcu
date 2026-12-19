@@ -608,7 +608,7 @@ html body.giris .gNasil+.not{display:none}
 .hesapKart{padding:12px}.hesapUst{display:flex;align-items:center;gap:12px;margin-bottom:8px}.hesapLogo{width:52px;height:52px;border-radius:16px;background:var(--grad,var(--lazer));display:flex;align-items:center;justify-content:center;flex:none}.hesapLogo svg{width:32px;height:32px}.hesapAd{display:flex;flex-direction:column;gap:2px;min-width:0}.hesapAd b{font:700 18px 'IBM Plex Sans',sans-serif}.hesapAd em{align-self:flex-start;font:700 10px/1 'IBM Plex Sans',sans-serif;font-style:normal;color:#fff;background:var(--grad,var(--lazer));border-radius:6px;padding:3px 6px}.hesapOzet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hesapOzet div{border:1px solid var(--cizgi);border-radius:14px;padding:8px;text-align:center}.hesapOzet b{display:block;font:700 20px 'IBM Plex Sans',sans-serif}.hesapOzet small{font-size:11px;color:var(--soluk)}
 html body.giris #app{padding-bottom:84px;gap:0}
 </style>
-<style>.yzTamS #yuMk{right:104px}.yzTamS #yuMk+.konBtn{right:152px}</style></head>
+<style>.yzTamS #yuMk{right:104px}.yzTamS #yuMk+.konBtn{right:152px}</style><style>html body #yuMg svg{display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:var(--lazer)!important;opacity:1!important;visibility:visible!important}html body #yuMg.ana{background:var(--grad,var(--lazer))!important;border-color:transparent!important}html body #yuMg.ana svg{stroke:#fff!important}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gIc" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" style="stop-color:var(--lazer)"/><stop offset="1" style="stop-color:#6d5cf6"/></linearGradient></defs></svg>
 <!-- açılış ekranı -->
@@ -2745,7 +2745,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 21:40';
+var SURUM='19.12 22:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
