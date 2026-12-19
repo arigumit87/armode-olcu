@@ -124,7 +124,8 @@ function koyu(c,k){if(typeof c!=='string'||c.charAt(0)!=='#'||c.length!==7)retur
 function cekSayisi(it){var n=it.not||'',mt=it.mt||'alt';
   return /[Tt]ek çekmeceli/.test(n)?1:/3 çekmeceli/.test(n)?3:/2 çekmeceli/.test(n)?2:/^[emv]?cek[234]$/.test(mt)?+mt.slice(-1):mt==='tv'?Math.max(1,Math.round((it.gen||800)/600)):0}
 function kapakSayisi(it){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800;
-  if(mt==='tek'||mt==='ustt'||mt==='u2tek'||mt==='ukalk'||mt==='u2kalk'||/üst tek kapaklı/.test(n))return 1;
+  if(mt==='tek'||mt==='ustt'||mt==='u2tek'||/üst tek kapaklı/.test(n))return 1;
+  if(mt==='ukalk'||mt==='u2kalk')return G<=450?1:2;
   if(mt==='kap2'||mt==='u2kap'||mt==='ust'||mt==='ustcam'||mt==='havlu'||mt==='kiler')return G<(mt==='kiler'?601:300)?1:2;
   if(/2 kapaklı/.test(n)||{alt:1,evyed:1,dust:1,boy:1,elb:1,ves:1,lav:1,asp:1,valt:1,vust:1,vorta:1,eorta:1,malt:1,must:1,must2:1,malt1:1,eorta1:1,eust1:1,elb1:1,elbk:1,valt1:1,vorta1:1,vust1:1,ves1:1,vesk:1}[mt])return G<=450?1:Math.max(2,Math.round(G/450));
   return 0}
