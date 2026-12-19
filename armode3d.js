@@ -527,6 +527,16 @@ function kose(f){
   return out;
 }
 
+/* sahne önbelleği: aynı modüller/seçeneklerle (döndürme sırasında) geometri baştan kurulmaz, yalnız kamera değişir */
+var SC_K=null,SC_S=null;
+function sahneAt(){if(SC_S){SC_S.traverse(function(m){if(m.geometry)m.geometry.dispose()});SC_S=null;SC_K=null}}
+function sahneAl(moduller,occ,o){
+  var k=null;try{k=JSON.stringify([moduller,occ,o,!!window.__d3cizgi],function(a,v){return typeof v==='function'?undefined:v})}catch(e){k=null}
+  if(k&&k===SC_K&&SC_S)return SC_S;
+  sahneAt();
+  var sc=kur(moduller,occ,o);
+  if(k){SC_K=k;SC_S=sc}else sc.__tek=1;
+  return sc}
 window.ARMODE3D={
   createSolidPanel:createSolidPanel,
   kur:kur,
@@ -537,12 +547,12 @@ window.ARMODE3D={
     moduller.forEach(function(f){kose(f).forEach(function(p){var q=map.pr(p),sx=map.TX(q.x),sy=map.TY(q.y);x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)})});
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
-    var cizgi=!!window.__d3cizgi;
-    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?400:(window.__d3hq?(window.__d3rk||2048):2048))/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var cizgi=!!window.__d3cizgi,ov=hizli&&!cizgi&&window.__d3ov;
+    var px=!cizgi&&!hizli&&window.__d3px,k=ov?Math.min(1280,Math.max(w,h)*ov.k()*(window.devicePixelRatio||1))/Math.max(w,h):px?Math.min(px,3000/Math.max(w,h)):Math.min(window.__d3hq?60:6,(cizgi?900:hizli?400:(window.__d3hq?(window.__d3rk||2048):2048))/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       var lim_=Math.min(8192,renderer.capabilities.maxTextureSize||4096,renderer.capabilities.maxRenderbufferSize||4096);if(Math.max(pw,ph)>lim_){var q_=lim_/Math.max(pw,ph);pw=Math.max(2,Math.floor(pw*q_));ph=Math.max(2,Math.floor(ph*q_))}renderer.setSize(pw,ph,false);
-      var sc=kur(moduller,occ,o),cam=new THREE.Camera(),cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC;
+      var sc=sahneAl(moduller,occ,o),cam=new THREE.Camera(),cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC;
       var V=new THREE.Matrix4().set(cs,-sn,0,0, sn*sp,cs*sp,cp,-(kam.ze||0), -sn*cp,-cs*cp,sp,-DC, 0,0,0,1);
       cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;cam.matrixWorld.copy(V).invert();cam.matrixWorldInverse.copy(V);
       var n=DC*0.05,far=DC*3,s=n/DC;
@@ -551,8 +561,10 @@ window.ARMODE3D={
       if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
       var guc=(hizli||!o.rnd)?0:window.RFXG?(window.RFXG.ao?1:0):0.75; /* döndürürken derinlik efekti yok */
       if(cizgi||!guc)renderer.render(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
-      var url=renderer.domElement.toDataURL(hizli?'image/webp':'image/png',0.8); /* döndürürken hızlı sıkıştırma */
-      sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});
+      if(ov){var cv_=renderer.domElement;ov.pos(cv_,x0,y0,w,h);if(cv_.parentNode!==ov.host)ov.host.appendChild(cv_);return ''}
+      else if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);
+      if(sc.__tek)sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});var url=renderer.domElement.toDataURL(hizli?'image/webp':'image/png',0.8); /* döndürürken hızlı sıkıştırma */
+      
       return '<image data-m3d="1" pointer-events="none" x="'+x0.toFixed(2)+'" y="'+y0.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="none" href="'+url+'"/>';
     }catch(e){if(window.console)console.error(e);return ''}
   },
