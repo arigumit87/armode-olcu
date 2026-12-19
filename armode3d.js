@@ -124,8 +124,8 @@ function koyu(c,k){if(typeof c!=='string'||c.charAt(0)!=='#'||c.length!==7)retur
 function cekSayisi(it){var n=it.not||'',mt=it.mt||'alt';
   return /[Tt]ek çekmeceli/.test(n)?1:/3 çekmeceli/.test(n)?3:/2 çekmeceli/.test(n)?2:/^[emv]?cek[234]$/.test(mt)?+mt.slice(-1):mt==='tv'?Math.max(1,Math.round((it.gen||800)/600)):0}
 function kapakSayisi(it){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800;
-  if(mt==='tek'||mt==='ustt'||/üst tek kapaklı/.test(n))return 1;
-  if(mt==='kap2'||mt==='ust'||mt==='ustcam'||mt==='havlu'||mt==='kiler')return G<(mt==='kiler'?601:300)?1:2;
+  if(mt==='tek'||mt==='ustt'||mt==='u2tek'||mt==='ukalk'||mt==='u2kalk'||/üst tek kapaklı/.test(n))return 1;
+  if(mt==='kap2'||mt==='u2kap'||mt==='ust'||mt==='ustcam'||mt==='havlu'||mt==='kiler')return G<(mt==='kiler'?601:300)?1:2;
   if(/2 kapaklı/.test(n)||{alt:1,evyed:1,dust:1,boy:1,elb:1,ves:1,lav:1,asp:1,valt:1,vust:1,vorta:1,eorta:1,malt:1,must:1,must2:1,malt1:1,eorta1:1,eust1:1,elb1:1,elbk:1,valt1:1,vorta1:1,vust1:1,ves1:1,vesk:1}[mt])return G<=450?1:Math.max(2,Math.round(G/450));
   return 0}
 
@@ -255,11 +255,11 @@ function dolap(P,it,x){
       var zk=zu-Math.min(80,(zu-za)*0.3);
       cekOn(P,x,Math.max(x.kalSol?3:1.5,x.ins[0]),G-Math.max(x.kalSag?3:1.5,x.ins[1]),za,zu,[G*0.35,G*0.65,zk-7,zk+7])}
     return}
-  var nr=it.raf!=null?it.raf:ustRaf(it)?2:(alt?1:Math.max(1,Math.round(H/400)-1));
+  var nr=it.raf!=null?it.raf:/^u2/.test(mt)?0:ustRaf(it)?2:(alt?1:Math.max(1,Math.round(H/400)-1));
   icDonanim(P,it,x,A,Tz-T);
   if(mt!=='evyed'&&mt!=='cam')for(i=1;i<=nr;i++)raf(A+H*i/(nr+1));
   if(mt==='kiler'){var zs=(A+Tz)/2;raf(zs);kapakSirasi(P,it,x,A,zs,kap,'ust');kapakSirasi(P,it,x,zs,Tz,kap,'alt');return}
-  if(mt==='dust'||/Kurutma üstü|Davlumbaz üstü dolap/.test(n)){kapakSirasi(P,it,x,A,Tz,kap,'yatay');return}
+  if(mt==='dust'||mt==='ukalk'||mt==='u2kalk'||/Kurutma üstü|Davlumbaz üstü dolap/.test(n)){kapakSirasi(P,it,x,A,Tz,kap,'yatay');return}
   var orta=H>1400,yer=orta?'bel':/^(eorta|vorta|must|eorta1|vorta1)$/.test(mt)?'orta':(Z>=1000||mt==='havlu')?'alt':'ust';
   kapakSirasi(P,it,x,A,Tz,kap,yer,mt==='ustcam');
 }
@@ -424,7 +424,7 @@ function modul(grup,f,o){
   if(mt==='bzk'){var bc=gc||TAKIMLAR[TKI][5],be=it.der-40-T;P(0,it.gen,be,it.der-40,0,it.yuk,bc);if(it.dl!=null)P(0,T,it.dl,be,0,it.yuk,bc);if(it.dr!=null)P(it.gen-T,it.gen,it.dr,be,0,it.yuk,bc);return}
   if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=Tt+(it.yuk!=null?it.yuk:H-20-Tt),tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
   var x={H:H,G:it.gen||800,D:it.der||580,Z:it.kot||0,baza:bazEl(it)||0,gizli:!!o.kgz,govde:ARM6.renk(it,'g')||ARM6.takim(it),kapakRenk:ARM6.renk(it,'k')||ARM6.takim(it),gola:!!it.gola,ins:(f.kor&&f.kor.ins.get(it))||[0,0],
-    kulpRenk:TAKIMLAR[TKI][4],bazaRenk:(mt==='tac'?gc:gcB)||TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
+    kulpRenk:'#111111',bazaRenk:(mt==='tac'?gc:gcB)||TAKIMLAR[TKI][5],bazaSerit:f.bazaSerit,kalSol:f.kalSol,kalSag:f.kalSag,komsuSol:f.komsuSol,komsuSag:f.komsuSag,duvarSol:f.duvarSol,duvarSag:f.duvarSag};
   if(mt==='kal'){var kr=ARM6.kalRenk(o,it);if(kr)x.govde=x.kapakRenk=kr}
   x.Tz=x.Z+(it.yuk!=null?it.yuk:(H-x.Z));x.acik=it.ktip==='acik';
   x.arka=x.govde;if(x.gizli){x.arka=koyu(x.govde,0.86);x.govde=koyu(x.govde,0.93)}
@@ -449,7 +449,7 @@ function modul(grup,f,o){
   if(mt==='asp'){x.Z=Z+40;dolap(P,it,x);P(0,G,0,D+T,Z,Z+40,'#111111'); /* #111111 çizim modunda da siyah kalır */[.62,.71,.80,.89].forEach(function(k){P(G*k-12,G*k+12,D+T,D+T+4,Z+8,Z+32,'#e5e7eb')});return}
   dolap(P,it,x);
   if(mt==='lav'){var w=G/2;P(25,G-25,20,D-15,Tz,Tz+130,'#ffffff');P(w-190,w+190,D*0.3,D-70,Tz+130,Tz+134,'#bae6fd');batarya(P,w,70,Tz+130)}
-  if(TAMD.led&&Z>=1300&&!/^(dust|urf)$/.test(mt))P(30,G-30,D-60,D-40,Z-12,Z,mat('#fde047'),true);
+  if(TAMD.led&&Z>=1300&&!/^(dust|urf|u2kap|u2tek|u2kalk)$/.test(mt))P(30,G-30,D-60,D-40,Z-12,Z,mat('#fde047'),true);
 }
 
 /* derinlik efekti: çizimin derinliğinden köşe / girinti gölgesi (raf altı, dolap içi, kapak araları, baza girintisi) */
