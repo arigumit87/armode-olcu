@@ -538,10 +538,10 @@ window.ARMODE3D={
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
     var cizgi=!!window.__d3cizgi;
-    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?560:(window.__d3hq?(window.__d3rk||2048):2048))/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?400:(window.__d3hq?(window.__d3rk||2048):2048))/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
-      renderer.setSize(pw,ph,false);
+      var lim_=Math.min(8192,renderer.capabilities.maxTextureSize||4096,renderer.capabilities.maxRenderbufferSize||4096);if(Math.max(pw,ph)>lim_){var q_=lim_/Math.max(pw,ph);pw=Math.max(2,Math.floor(pw*q_));ph=Math.max(2,Math.floor(ph*q_))}renderer.setSize(pw,ph,false);
       var sc=kur(moduller,occ,o),cam=new THREE.Camera(),cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC;
       var V=new THREE.Matrix4().set(cs,-sn,0,0, sn*sp,cs*sp,cp,-(kam.ze||0), -sn*cp,-cs*cp,sp,-DC, 0,0,0,1);
       cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;cam.matrixWorld.copy(V).invert();cam.matrixWorldInverse.copy(V);
