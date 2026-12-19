@@ -2743,7 +2743,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 22:15';
+var SURUM='19.12 22:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4030,7 +4030,7 @@ async function paftaSayfalar(opt){
       y=sayfa(o0,'MOBİLYA CEPHE GÖRÜNÜŞÜ VE 3B SUNUM');
       var dv=[];mob.forEach(function(q){if(dv.indexOf(q.wall)<0)dv.push(q.wall)});dv.sort(function(a,b){return a-b});var gos=dv.slice(0,3),alanH=760,eh=alanH/gos.length;
       var sv_=TAMD;for(var di=0;di<gos.length;di++)cephePafta(o0,gos[di],mob.filter(function(q){return q.wall===gos[di]}),M+20,y+8+di*eh,gw,eh-6);
-      var by=y+alanH+20;cz(M,by,W-M,by,1.5);var h3=null,rl_=(window.ARM6?ARM6.renderlar():[]).slice(0,3);if(rl_.length){var rw_=(gw-10*(rl_.length-1))/rl_.length,rh_=H-M-by-60;for(var ri_=0;ri_<rl_.length;ri_++){var im_=await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=rl_[ri_].jpg});if(!im_)continue;var k_=Math.min(rw_/im_.width,rh_/im_.height),x_=M+20+ri_*(rw_+10)+(rw_-im_.width*k_)/2;g.drawImage(im_,x_,by+10,im_.width*k_,im_.height*k_);yz('Sahne '+rl_[ri_].n,x_+im_.width*k_/2,by+22+im_.height*k_,16,'400','center')}yz('SUNUM GÖRSELLERİ',W/2,H-M-24,22,'700','center')}else try{RNDM=true;window.__d3cizgi=1;h3=cizim3d(Object.assign({},o0,{selw:null,selIt:null,tvc:false,olc:false,kgz:false}))}finally{window.__d3cizgi=0;RNDM=false}
+      var by=y+alanH+20;cz(M,by,W-M,by,1.5);var h3=null,rl_=(window.ARM6?ARM6.renderlar():[]).slice(-3);if(rl_.length){var rw_=(gw-10*(rl_.length-1))/rl_.length,rh_=H-M-by-60;for(var ri_=0;ri_<rl_.length;ri_++){var im_=await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=rl_[ri_].jpg});if(!im_)continue;var k_=Math.min(rw_/im_.width,rh_/im_.height),x_=M+20+ri_*(rw_+10)+(rw_-im_.width*k_)/2;g.drawImage(im_,x_,by+10,im_.width*k_,im_.height*k_);yz('Sahne '+rl_[ri_].n,x_+im_.width*k_/2,by+22+im_.height*k_,16,'400','center')}yz('SUNUM GÖRSELLERİ',W/2,H-M-24,22,'700','center')}else try{RNDM=true;window.__d3cizgi=1;h3=cizim3d(Object.assign({},o0,{selw:null,selIt:null,tvc:false,olc:false,kgz:false}))}finally{window.__d3cizgi=0;RNDM=false}
       if(!rl_.length){yerlestir(await resim(h3,true),M+20,by+10,gw,H-M-by-60);yz('3B PERSPEKTİF GÖRÜNÜŞ (SUNUM)'+(dv.length>3?' · cephe: ilk 3 duvar':''),W/2,H-M-24,22,'700','center')}
       y=sayfa(o0,'MODÜL LİSTESİ VE ATÖLYE NOTLARI');
       var gr={},sira=[];mob.forEach(function(q){if(/^(tzg|tac|bzk)$/.test(q.mt||''))return;var ad=(MT[q.mt]||{}).ad||mobAd(q)||'Modül',ml=q.renk!=null&&MRENKLER[q.renk]?MRENKLER[q.renk][0]:TAKIMLAR[TKI][0],yy=q.yuk!=null?q.yuk:(o0.h||2600)-(q.kot||0),k=[ad,q.gen,yy,q.der,ml].join('|');if(!gr[k]){gr[k]={ad:ad,g:q.gen||800,y:yy,d:q.der||580,m:ml,n:0};sira.push(k)}gr[k].n++});

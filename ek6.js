@@ -279,7 +279,7 @@ A.durdur=function(){if(!mesgul){toast('Süren render yok');return}IPTAL=true;if(
 async function surdur(){var is=null;try{is=JSON.parse(oku('armode-is')||'null')}catch(x){}
   if(!is||!is.id||mesgul)return;if(Date.now()-is.t>60*60000){yaz('armode-is','');return}
   mesgul=true;IPTAL=false;cip();var durum=function(t){var d=document.getElementById('rnDurum');if(d)d.textContent='Sahne '+is.n+' · '+t};durum('bekleyen render…');
-  try{var img=await kucult(await hordeBekle(is.id,durum));var L=A.renderlar(is.key).filter(function(q){return q.n!==is.n});sakla(L.concat([{n:is.n,jpg:img,kaynak:'AI Horde'}]).sort(function(a,b){return a.n-b.n}),is.key);
+  try{var img=await kucult(await hordeBekle(is.id,durum));sakla(A.renderlar(is.key).concat([{n:is.n,jpg:img,kaynak:'AI Horde',t:Date.now()}]),is.key);
     var y=await galeriyeYaz(img,'ARMODE-Sahne'+is.n+'-'+Date.now()+'.jpg');toast('Sahne '+is.n+' render hazır'+(y?' · '+y+'’e kaydedildi':''))}
   catch(x){if(!IPTAL)toast('Bekleyen render alınamadı')}
   yaz('armode-is','');cipSil();mesgul=false}
@@ -316,14 +316,14 @@ A.renderla=async function(nolar,ai){
         yaz('armode-is','')}
       if(IPTAL)break;
       var sonuc={n:k.n,jpg:await kucult(son||k.jpg),kaynak:son?kaynak:'3B kare'};cikti.push(sonuc);
-      sakla(A.renderlar(key).filter(function(q){return q.n!==k.n}).concat([sonuc]).sort(function(a,b){return a.n-b.n}),key);
+      sonuc.t=Date.now();sakla(A.renderlar(key).concat([sonuc]),key);
       yer=await galeriyeYaz(sonuc.jpg,'ARMODE-Sahne'+k.n+'-'+Date.now()+'.jpg')||yer}
     if(!IPTAL){cipSil();
       if(hata)toast('AI render olmadı ('+hata+') · 3B kare kondu');else toast('Render hazır'+(yer?' · '+yer+'’e kaydedildi':' · render galerisinde'))}
   }catch(x){e.remove();cipSil();toast('Render alınamadı')}
   finally{mesgul=false}};
 A.galeri=function(L){
-  L=L||A.renderlar();if(!L.length){toast('Henüz render yok');return}
+  L=(L||A.renderlar()).slice().reverse();if(!L.length){toast('Henüz render yok');return}
   var e=ust('rnGaleri');
   e.innerHTML='<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1">Render galerisi</b><button type="button" class="btn kucuk" id="glX">'+CIs('kapat')+'</button></div>'
     +L.map(function(q,i){return '<div style="margin-bottom:14px"><img src="'+q.jpg+'" style="width:100%;border-radius:10px;display:block"><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1;font-size:13px">Sahne '+q.n+' · '+q.kaynak+'</span><button type="button" class="btn kucuk" data-i="'+i+'">Kaydet</button></div></div>'}).join('')
