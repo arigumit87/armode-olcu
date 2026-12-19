@@ -287,17 +287,30 @@ setTimeout(surdur,2500);
 async function kucult(src){try{var m=await new Promise(function(ok,no){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=no;i.src=src});
   var k=Math.min(1,1000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}catch(x){return src}}
 function ust(id){var e=document.getElementById(id);if(e)e.remove();e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;inset:0;z-index:9100;background:var(--kart);color:var(--yazi);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))';document.body.appendChild(e);return e}
-A.secim=function(){
+A.secim=function(pdf){
   if(!window.RN){toast('Önce Render ekranını açın');return}
   var L=RN.sahneler().slice().sort(function(a,b){return a.n-b.n});if(!L.length){toast('Önce “Sahneyi Kaydet” ile sahne kaydedin');return}
   var e=ust('rnSecim');
-  e.innerHTML='<h3 style="margin:0 0 8px">Seçili sahneleri renderla</h3>'+L.map(function(q){return '<label style="display:flex;gap:8px;align-items:center;padding:8px 0"><input type="checkbox" data-n="'+q.n+'" checked> Sahne '+q.n+(q.iki?' · 2-Nokta':'')+'</label>'}).join('')
-    +'<label style="display:flex;gap:8px;align-items:center;padding:8px 0"><input type="checkbox" id="rnAi" checked> Ücretsiz AI ile gerçekçi yap</label><div style="font-size:12px;color:var(--soluk);margin-bottom:10px">AI açıkken görüntü internete gönderilir: Gemini anahtarınız varsa Google’a, yoksa AI Horde gönüllü bilgisayarlarına (küçük boyut, sıra beklenebilir).</div>'
-    +'<div style="display:flex;gap:8px"><button type="button" class="btn" id="rnVaz">Vazgeç</button><button type="button" class="btn ana" id="rnBasla">Renderla</button></div>';
+  e.innerHTML='<h3 style="margin:0 0 8px">'+(pdf?'Sahneleri tek PDF yap':'Seçili sahneleri renderla')+'</h3>'+L.map(function(q){return '<label style="display:flex;gap:8px;align-items:center;padding:8px 0"><input type="checkbox" data-n="'+q.n+'" checked> Sahne '+q.n+(q.et?' · '+q.et:'')+(q.iki?' · 2-Nokta':'')+'</label>'}).join('')
+    +(pdf?'<input type="checkbox" id="rnAi" style="display:none">':'<label style="display:flex;gap:8px;align-items:center;padding:8px 0"><input type="checkbox" id="rnAi" checked> Ücretsiz AI ile gerçekçi yap</label><div style="font-size:12px;color:var(--soluk);margin-bottom:10px">AI açıkken görüntü internete gönderilir: Gemini anahtarınız varsa Google’a, yoksa AI Horde gönüllü bilgisayarlarına (küçük boyut, sıra beklenebilir).</div>')
+    +'<div style="display:flex;gap:8px"><button type="button" class="btn" id="rnVaz">Vazgeç</button><button type="button" class="btn ana" id="rnBasla">'+(pdf?'PDF yap':'Renderla')+'</button></div>';
   document.getElementById('rnVaz').onclick=function(){e.remove()};
-  document.getElementById('rnBasla').onclick=function(){var s=[].map.call(e.querySelectorAll('input[data-n]:checked'),function(c){return +c.dataset.n}),ai=document.getElementById('rnAi').checked;e.remove();A.renderla(s,ai)};
+  document.getElementById('rnBasla').onclick=function(){var s=[].map.call(e.querySelectorAll('input[data-n]:checked'),function(c){return +c.dataset.n}),ai=document.getElementById('rnAi').checked;e.remove();if(pdf)A.pdf(s);else A.renderla(s,ai)};
 };
 var mesgul=false;
+A.pdf=async function(nolar){
+  if(!window.RN){toast('Önce Render ekranını açın');return}
+  if(mesgul){toast('Render sürüyor');return}
+  var L=RN.sahneler().filter(function(q){return nolar&&nolar.indexOf(q.n)>=0}).sort(function(a,b){return a.n-b.n});
+  if(!L.length){toast('En az bir sahne seçin');return}
+  mesgul=true;var e=ust('rnBekle');e.innerHTML='<div style="margin-top:40vh;text-align:center">PDF hazırlanıyor…</div>';
+  try{var sayf=[],od=(oda()||{}),W=1240,H=1754;
+    for(var i=0;i<L.length;i++){var q=Object.assign({},L[i],{px:2400}),jpg=await RN.kare(q);
+      var im=await new Promise(function(ok,no){var m=new Image();m.onload=function(){ok(m)};m.onerror=no;m.src=jpg}),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='top';g.font='700 34px "IBM Plex Sans",sans-serif';g.fillText('ARMODE · '+(od.ad||'Oda')+' · Sahne '+q.n,70,70);g.font='400 26px "IBM Plex Sans",sans-serif';g.fillStyle='#555';g.fillText(q.et||'',70,118);
+      var iw=W-140,ih=iw*im.height/im.width;if(ih>H-300){ih=H-300;iw=ih*im.width/im.height}g.drawImage(im,(W-iw)/2,170,iw,ih);sayf.push(c.toDataURL('image/jpeg',.92))}
+    RN.geri();e.remove();pdfGoster(sayf,'ARMODE Sahneler')
+  }catch(x){try{RN.geri()}catch(_){}e.remove();toast('PDF hazırlanamadı')}
+  finally{mesgul=false}};
 A.renderla=async function(nolar,ai){
   if(!window.RN){toast('Önce Render ekranını açın');return}
   if(mesgul){toast('Render sürüyor');return}
