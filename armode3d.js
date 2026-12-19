@@ -475,20 +475,32 @@ function modul(grup,f,o){
 var AO=null;
 function derinCiz(sc,cam,pw,ph,n,far,guc){
   if(!AO){var rt=new THREE.WebGLRenderTarget(1,1,{samples:4,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});rt.texture.colorSpace=THREE.SRGBColorSpace;
-    var m=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},px:{value:new THREE.Vector2()},n:{value:1},f:{value:2},pm:{value:1},guc:{value:1}},
-      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:['uniform sampler2D tC,tD;uniform vec2 px;uniform float n,f,pm,guc;varying vec2 v;',
-        'float L(vec2 p){float z=texture2D(tD,p).x;return n*f/(f-z*(f-n));}',
+    var rt2=new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});
+    var vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      ortak='uniform sampler2D tC,tD;uniform vec2 px;uniform float n,f,pm,guc;varying vec2 v;float L(vec2 p){float z=texture2D(tD,p).x;return n*f/(f-z*(f-n));}';
+    /* 1. geçiş: köşe/girinti koyulaşması (4x4 düzenli döndürme; gürültü sonraki geçişte süzülür) */
+    var mA=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},px:{value:new THREE.Vector2()},n:{value:1},f:{value:2},pm:{value:1},guc:{value:1}},vertexShader:vs,
+      fragmentShader:[ortak,
         'void main(){vec4 c=texture2D(tC,v);float d=L(v),o=0.;',
-        'if(c.a>0.&&d<f*.99){for(int r=0;r<3;r++){float R=r==0?14.:(r==1?45.:130.),rp=clamp(R*pm/d,1.5,90.);float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));',
+        'if(c.a>0.&&d<f*.99){vec2 fc=floor(mod(gl_FragCoord.xy,4.));float g=fract((fc.y*4.+fc.x)*.618034+.0625);',
+        'for(int r=0;r<3;r++){float R=r==0?14.:(r==1?45.:130.),rp=clamp(R*pm/d,1.5,90.);',
         'for(int i=0;i<16;i++){float a=(float(i)+g)*.19635;vec2 q=vec2(cos(a),sin(a))*rp*(.35+.65*fract(g+float(i)*.618))*px;',
-        /* karşılıklı iki örnek: düz eğik yüzeyde gölge çıkmaz, yalnız girintide çıkar */
         'float k=d-.5*(L(v+q)+L(v-q));o+=smoothstep(1.5,R*.45,k)*(1.-smoothstep(R*4.,R*9.,k));}}}',
-        'o=clamp(o/48.*2.4,0.,1.);gl_FragColor=vec4(c.rgb*(1.-.42*guc*o),c.a);',
+        'o=clamp(o/48.*2.4,0.,1.);gl_FragColor=vec4(o,0.,0.,1.);}'].join('\n'),depthTest:false,depthWrite:false,blending:THREE.NoBlending});
+    /* 2. geçiş: derinliğe duyarlı 4x4 süzme (kenarlar bulanmaz) + birleştirme */
+    var mB=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},tA:{value:rt2.texture},px:{value:new THREE.Vector2()},n:{value:1},f:{value:2},pm:{value:1},guc:{value:1}},vertexShader:vs,
+      fragmentShader:[ortak,'uniform sampler2D tA;',
+        'void main(){vec4 c=texture2D(tC,v);float d=L(v),s=0.,w=0.;',
+        'if(c.a>0.&&d<f*.99){for(int j=-2;j<2;j++)for(int i=-2;i<2;i++){vec2 p=v+vec2(float(i),float(j))*px;float e=abs(L(p)-d);float k=1.-smoothstep(d*.004,d*.02,e);s+=texture2D(tA,p).x*k;w+=k;}}',
+        'float o=w>0.?s/w:0.;gl_FragColor=vec4(c.rgb*(1.-.42*guc*o),c.a);',
         '#include <colorspace_fragment>','}'].join('\n'),depthTest:false,depthWrite:false,blending:THREE.NoBlending});
-    var s2=new THREE.Scene();s2.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),m));AO={rt:rt,m:m,s:s2,c:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}}
-  AO.rt.setSize(pw,ph);var u=AO.m.uniforms;u.px.value.set(1/pw,1/ph);u.n.value=n;u.f.value=far;u.pm.value=cam.projectionMatrix.elements[5]*ph/2;u.guc.value=guc;
-  renderer.setRenderTarget(AO.rt);renderer.clear();renderer.render(sc,cam);renderer.setRenderTarget(null);renderer.clear();renderer.render(AO.s,AO.c);
+    var q=new THREE.PlaneGeometry(2,2),sA=new THREE.Scene(),sB=new THREE.Scene();sA.add(new THREE.Mesh(q,mA));sB.add(new THREE.Mesh(q,mB));
+    AO={rt:rt,rt2:rt2,mA:mA,mB:mB,sA:sA,sB:sB,c:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}}
+  AO.rt.setSize(pw,ph);AO.rt2.setSize(pw,ph);
+  [AO.mA,AO.mB].forEach(function(m){var u=m.uniforms;u.px.value.set(1/pw,1/ph);u.n.value=n;u.f.value=far;u.pm.value=cam.projectionMatrix.elements[5]*ph/2;u.guc.value=guc});
+  renderer.setRenderTarget(AO.rt);renderer.clear();renderer.render(sc,cam);
+  renderer.setRenderTarget(AO.rt2);renderer.clear();renderer.render(AO.sA,AO.c);
+  renderer.setRenderTarget(null);renderer.clear();renderer.render(AO.sB,AO.c);
 }
 
 /* sahne: moduller = [{it,x,y,ux,uy,nx,ny,...}], kam = {cs,sn,cp,sp,DC}, occ = arkasında kalanları gizleyen görünmez kutular */
@@ -526,7 +538,7 @@ window.ARMODE3D={
     x0-=8;y0-=8;x1+=8;y1+=8;
     var w=x1-x0,h=y1-y0;if(!(w>0&&h>0&&w<1e5&&h<1e5))return '';
     var cizgi=!!window.__d3cizgi;
-    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?420:2000)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
+    var px=!cizgi&&!hizli&&window.__d3px,k=px?Math.min(px,3000/Math.max(w,h)):Math.min(6,(cizgi?900:hizli?560:2600)/Math.max(w,h)),pw=Math.max(2,Math.round(w*k)),ph=Math.max(2,Math.round(h*k));
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       renderer.setSize(pw,ph,false);
