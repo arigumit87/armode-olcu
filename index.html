@@ -1036,7 +1036,7 @@ function mobTemel(it,H){var mt=it.mt||'alt',n=it.not||'',G=it.gen||800,Z=it.kot|
   if(!cek&&!kap)return null;
   r(0,Z,G,T,'#ffffff');
   if(/^Kombi dolabı · tek modül/.test(n)){var zk_=Z+860;if(!Z)yatay(120);yatay(zk_);r(G-52,zk_-45-180,G-38,zk_-45);r(G-52,zk_+45,G-38,zk_+45+180);return L}
-  if(mt==='ukalk'||mt==='u2kalk'){yatay(Z+6);if(G>450){dikey(G/2,Z,T);r(G*.15,Z+40,G*.35,Z+54);r(G*.65,Z+40,G*.85,Z+54)}else r(G*.35,Z+40,G*.65,Z+54);return L}
+  if(mt==='ukalk'||mt==='u2kalk'){var zo_=(Z+T)/2;yatay(zo_);r(G*.35,(Z+zo_)/2-7,G*.65,(Z+zo_)/2+7);r(G*.35,(zo_+T)/2-7,G*.65,(zo_+T)/2+7);return L} /* kalkar: alt + üst yatay kapak, ortalarında yatay kulp */
   if(mt==='dust'||/Kurutma üstü|Davlumbaz üstü dolap/.test(n)){yatay(Z+6);r(G*.35,Z+40,G*.65,Z+54);return L} /* kalkar kapak: altta ortada yatay kulp */
   if((mt==='elb'||mt==='ves'||/^ecek[234]$/.test(mt))&&Z===0&&T>=1900){var eN=/^ecek[234]$/.test(mt)?+mt.slice(-1):2,eA=100,eC=eA+(eN===2?460:eN===3?640:820),eK=1800,eh=function(u0,z0,u1,z1){r(u0,z0,u1,z1)},ik=G<500,ew=ik?G:G/2;yatay(eA);for(var ej=1;ej<=eN;ej++){var ez=eA+(eC-eA)*ej/eN;yatay(ez);eh(G*.35,ez-60-7,G*.65,ez-60+7)}yatay(eK);
     if(!ik){dikey(ew,eC,eK);dikey(ew,eK,T)}
@@ -2730,7 +2730,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 21:00';
+var SURUM='19.12 21:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3803,6 +3803,7 @@ function armodeModul(it,H,komsuKal,ins){
   var gola=!!it.gola,golaN=0;
   var ken=function(n){return (G-bos-ARMODE.SIDE_GAP*(n-1))/n};
   var kapakEk=function(ad,boy,n){if(it.ktip==='acik')return;var ustcam_=mt==='ustcam'||it.ktip==='cam';if(it.yon==='cift')n=2;else if(it.yon==='kalkar')n=1;if(ins[0]||ins[1]){if((G-bos)/n<30)n=1;if(G-bos<10)return}var b=ken(n),a=boy-ARMODE.TOP_GAP-ARMODE.BOT_GAP;
+    if(!ustcam_&&(mt==='ukalk'||mt==='u2kalk')&&it.ktip!=='acik'){if(G-bos<10)return;b=ken(1);a=(a-ARMODE.SIDE_GAP)/2;if(gola){if(Z>=100)a+=1}ek('kapak','Kalkar kapak (alt + üst)',a,b,2,'0.80mm',2*(a+b));return} /* kalkar: alt-üst 2 yatay kapak */
     if(gola){if(Z>=100)a+=2;else if(hb>140){b-=2.8;golaN+=n}else{a-=3;golaN++}}ek('kapak',ustcam_?'Siyah alüminyum çerçeveli cam kapak':ad,a,b,n,ustcam_?'Yok':'0.80mm',ustcam_?0:2*(a+b))};
   var ikn=it.ickal?(it.ickal.sol?1:0)+(it.ickal.sag?1:0):0;if(ikn){ek('govde','Çekmece içi kalınlaştırma yan',hb-2*T,31.4,ikn,'0.40mm',hb-2*T);ek('govde','Çekmece içi kalınlaştırma dönüş',hb-2*T,5,2*ikn,'0.40mm',hb-2*T)}
   var kutuEk=function(n){if(!n)return;var R=calcDrawer(G-5*ikn,DR,(it.ray||KAYAR.ray),(it.kasa||KAYAR.kasa),false);R.parts.forEach(function(p){ek(p.cut==='4mm'?'arkalik':'govde',p.name+' · ray '+R.rayD,p.w,p.h,p.qty*n,p.pvc,p.pvc==='Yok'?0:p.w,p.cut==='4mm'?'Düz':p.cut)})};

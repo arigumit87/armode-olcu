@@ -209,6 +209,13 @@ function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
   if(it.ktip==='cam')cam=true;
   var yon=it.yon;if(yon==='cift'&&x.G>=300)n=2;else if(yon==='kalkar'){n=1;kulpYeri='yatay'}
   var bs=Math.max(x.kalSol?3:1.5,x.ins[0]),bg=Math.max(x.kalSag?3:1.5,x.ins[1]);
+  if(it.mt==='ukalk'||it.mt==='u2kalk'){ /* kalkar: alt ve üst yatay kapak, her birinin ortasında yatay kulp */
+    if(x.G-bs-bg<100)return;
+    var zm=(za+zu)/2,wk=x.G-bs-bg,cx=(bs+x.G-bg)/2,zs=[[za,zm-1.5],[zm+1.5,zu-3]];
+    for(var q=0;q<2;q++){var a0=zs[q][0],a1=zs[q][1],zc=(a0+a1)/2;
+      if(q===0&&x.gola)a0=za-20;
+      if(cam)camKapak(P,x,bs,x.G-bg,a0,a1);else kapak(P,x,bs,x.G-bg,a0,a1,[cx-wk*0.15,cx+wk*0.15,zc-7,zc+7])}
+    return}
   if(x.ins[0]||x.ins[1]){if((x.G-bs-bg)/n<300)n=1;if(x.G-bs-bg<100)return} /* köşede dar kalan açıklığa tek kapak */
   var w=(x.G-bs-bg-3*(n-1))/n;
   for(var i=0;i<n;i++){
