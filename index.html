@@ -2696,7 +2696,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 12:50';
+var SURUM='19.12 13:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3849,7 +3849,7 @@ async function paftaSayfalar(opt){
   var f=DB.d[DB.a],W=1240,H=1754,M=60,say=[],c,g,ri=S.ri,cw=S.cw,R=$('rapor'),
     odalar=opt.imalat?S.odalar.map(function(o,i){return {o:o,i:i}}).filter(function(q){return (!opt.odalar||opt.odalar.indexOf(q.i)>=0)&&q.o.items.some(function(i){return i.t==='mobilya'})}):[],trList=[],no=0;
   S.odalar.forEach(function(o,i){if(opt.odalar&&opt.odalar.indexOf(i)<0)return;TT.forEach(function(k){var tp=PAFTA_TUR[k][1],wl=[];o.items.forEach(function(q){if(q.t!=='mobilya'&&q.wall&&tp.test(q.t)&&wl.indexOf(q.wall)<0)wl.push(q.wall)});if(!wl.length)return;wl.sort(function(a,b){return a-b});trList.push({o:o,i:i,k:k,wl:wl})})});
-  var cList=(opt.cephe||[]).map(function(k){var a=k.split(':'),i=+a[0];return {o:S.odalar[i],i:i,w:+a[1]}}).filter(function(q){return q.o}),top=cList.length+odalar.length*3+trList.reduce(function(t,q){return t+1+(q.wl.length>4?Math.ceil((q.wl.length-4)/6):0)},0);
+  var cList=(opt.cephe||[]).map(function(k){var a=k.split(':'),i=+a[0];return {o:S.odalar[i],i:i,w:+a[1]}}).filter(function(q){return q.o}),tes3=opt.tes3b?S.odalar.map(function(o,i){return {o:o,i:i}}).filter(function(q){return (!opt.odalar||opt.odalar.indexOf(q.i)>=0)&&(q.o.tes3b||[]).length}):[],top=tes3.reduce(function(t,q){return t+q.o.tes3b.length},0)+cList.length+odalar.length*3+trList.reduce(function(t,q){return t+1+(q.wl.length>4?Math.ceil((q.wl.length-4)/6):0)},0);
   var yz=function(t,x,y,px,kal,al,mw){g.font=(kal||'400')+' '+px+'px "IBM Plex Sans",sans-serif';g.fillStyle='#111';g.textAlign=al||'left';g.textBaseline='middle';if(mw)g.fillText(String(t),x,y,mw);else g.fillText(String(t),x,y)};
   var cz=function(a,b,x,y,lw){g.strokeStyle='#111';g.lineWidth=lw||1.5;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()};
   var kt=function(x,y,w,h,lw){g.strokeStyle='#111';g.lineWidth=lw||1.5;g.strokeRect(x,y,w,h)};
@@ -3920,6 +3920,7 @@ async function paftaSayfalar(opt){
       yz('PLAN (KUŞBAKIŞI) · '+TD[3]+' · Tavan: '+cm(o1.h||2600)+' cm',W/2,y+ph+35,22,'700','center',gw);
       var ty=y+ph+65;await duvarlarCiz(wl.slice(0,4),ty,H-M-20-ty,wl.length>1?2:1,its,so0,TD,gw);
       for(var k2=4;k2<wl.length;k2+=6){var y2=sayfa(o1,TD[0]+' (devam)',TD[2])+10;await duvarlarCiz(wl.slice(k2,k2+6),y2,H-M-20-y2,2,its,so0,TD,gw)}}
+    for(var t3=0;t3<tes3.length;t3++){var o3=tes3[t3].o;for(var im3=0;im3<o3.tes3b.length;im3++){var y4=sayfa(o3,'TESİSAT 3B GÖRÜNÜŞ ('+(im3+1)+'/'+o3.tes3b.length+') · ÖLÇÜLÜ','ARMODE MOBİLYA | TESİSAT 3B PAFTASI'),im4=await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=o3.tes3b[im3]});if(!im4)continue;var gw4=W-2*M-40,ah4=H-M-20-y4,k4=Math.min(gw4/im4.width,ah4/im4.height);g.drawImage(im4,M+20+(gw4-im4.width*k4)/2,y4+8,im4.width*k4,im4.height*k4)}}
     for(var ci=0;ci<cList.length;ci++){var C_=cList[ci],o2=C_.o;S.ri=C_.i;ekSenk(o2);S.cw=C_.w;var gw3=W-2*M-40,y3=sayfa(o2,'DUVAR '+C_.w+' CEPHESİ · TESİSAT VE MOBİLYA','ARMODE MOBİLYA | DUVAR CEPHE PAFTASI'),ah=(H-M-20-y3)/2;
       var bs2=Object.assign({},o2,{items:o2.items.filter(function(q){return q.t!=='mobilya'})});
       yerlestir(await resim(cephe(bs2,1)),M+20,y3+4,gw3,ah-40);yz('MOBİLYASIZ · TESİSAT VE ÖLÇÜLER (DUVAR '+C_.w+')',W/2,y3+ah-18,20,'700','center');
@@ -3928,15 +3929,16 @@ async function paftaSayfalar(opt){
   return say.map(function(x){return x.toDataURL('image/jpeg',.9)})}
 var PSEC={tur:null,odalar:null,cephe:[]};
 function paftaUret(tur,odalar,paylas){kaydet();if(!tur.length&&!(PSEC.cephe||[]).length){toast('Seçim yok');return}$('perde').classList.remove('ac');toast('Paftalar hazırlanıyor…');
-  var opt={imalat:tur.indexOf('imalat')>=0,tur:tur.filter(function(k){return k!=='imalat'}),odalar:odalar,cephe:PSEC.cephe||[]};
+  var opt={imalat:tur.indexOf('imalat')>=0,tur:tur.filter(function(k){return k!=='imalat'&&k!=='tes3b'}),odalar:odalar,cephe:PSEC.cephe||[],tes3b:tur.indexOf('tes3b')>=0};
   paftaSayfalar(opt).then(function(p){if(!p.length){toast('Seçilen paftalarda çizilecek bir şey yok');return}pdfGoster(p,'ARMODE pafta '+dosyaAd(DB.d[DB.a]));if(paylas)setTimeout(function(){var b=$('pdfPay');if(b)b.click()},400)}).catch(function(x){console.error(x);toast('Paftalar hazırlanamadı')})}
 function paftaPdf(){
   var mobN=S.odalar.filter(function(o){return o.items.some(function(i){return i.t==='mobilya'})}).length,say=function(re){var n=0;S.odalar.forEach(function(o){if(o.items.some(function(q){return q.t!=='mobilya'&&q.wall&&re.test(q.t)}))n++});return n},
     AD={elk:['Elektrik paftası','Priz, anahtar, LED, diyafon, pano · elektrikçiye'],su:['Su tesisatı paftası','Evye, gider, boru · tesisatçıya'],isi:['Isıtma ve gaz paftası','Kombi, petek, doğalgaz · tesisatçıya'],duv:['Duvar ve inşaat paftası','Pencere, kapı, niş, kolon, kiriş · duvarcıya']},
     T=[['imalat','İmalat paftası','Mobilya cepheleri, 3B ve modül listesi (atölye)',mobN]];
+  T.push(['tes3b','Tesisat 3B görünüşleri','Render ekranında “Tesisat paftasına ekle” ile kaydettiğin ölçülü 3B görüntüler',S.odalar.reduce(function(t,o){return t+(o.tes3b||[]).length},0)]);
   Object.keys(AD).forEach(function(k){T.push([k,AD[k][0],AD[k][1],say(PAFTA_TUR[k][1])])});
   var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')},sat='display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--cizgi,#ccc);border-radius:12px;margin-top:8px;background:var(--kart)';
-  var h='<h3>Paftalar</h3><div class="not">Göndermek istediğin paftaları seç. Her oda için ayrı sayfa çıkar.</div>'+T.map(function(t){var yok=!t[3];return '<label style="'+sat+(yok?';opacity:.45':'')+'"><input type="checkbox" data-pt="'+t[0]+'"'+(yok?' disabled':(!PSEC.tur||PSEC.tur[t[0]]?' checked':''))+'><span style="flex:1"><b>'+q(t[1])+'</b><br><small style="color:var(--soluk)">'+q(t[2])+(yok?' · bu projede yok':' · '+t[3]+' oda')+'</small></span></label>'}).join('')
+  var h='<h3>Paftalar</h3><div class="not">Göndermek istediğin paftaları seç. Her oda için ayrı sayfa çıkar.</div>'+T.map(function(t){var yok=!t[3];return '<label style="'+sat+(yok?';opacity:.45':'')+'"><input type="checkbox" data-pt="'+t[0]+'"'+(yok?' disabled':(!PSEC.tur||PSEC.tur[t[0]]?' checked':''))+'><span style="flex:1"><b>'+q(t[1])+'</b><br><small style="color:var(--soluk)">'+q(t[2])+(yok?' · bu projede yok':' · '+t[3]+(t[0]==='tes3b'?' görüntü':' oda'))+'</small></span></label>'}).join('')
     +'<div class="mBas" style="margin-top:14px">Odalar</div>'+S.odalar.map(function(o,i){return '<label style="'+sat+'"><input type="checkbox" data-po="'+i+'"'+(!PSEC.odalar||PSEC.odalar.indexOf(i)>=0?' checked':'')+'><span style="flex:1"><b>'+q(o.ad||('Oda '+(i+1)))+'</b></span></label>'}).join('')
     +'<div class="mBas" style="margin-top:14px">Duvar cepheleri (büyük · mobilyasız + mobilyalı)</div>'+S.odalar.map(function(o,i){var n=duvarSayisi(o),r='';for(var w=1;w<=n;w++)r+='<label style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--cizgi,#ccc);border-radius:12px;background:var(--kart)"><input type="checkbox" data-pc="'+i+':'+w+'"'+(PSEC.cephe.indexOf(i+':'+w)>=0?' checked':'')+'>Duvar '+w+'</label>';return n?'<div style="margin-top:8px"><b>'+q(o.ad||('Oda '+(i+1)))+'</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">'+r+'</div></div>':''}).join('')
     +'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ana" id="pfPdf" style="flex:1">PDF</button><button class="btn" id="pfGon" style="flex:1">Gönder</button></div>';
@@ -4957,6 +4959,8 @@ document.getElementById('rnD').onclick=function(){rot=!rot;this.classList.toggle
   var bI=document.createElement('button'),bR=document.createElement('button'),bG=document.createElement('button');bI.className=bR.className=bG.className='btn kucuk';bI.id='rnIki';bI.textContent='2-Nokta';bR.textContent='Seçili Sahneleri Renderla';bG.textContent='Galeri';
   if(ARM6.iki())bI.classList.add('ana');
   bI.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg>';bI.title='2 nokta perspektif';bI.setAttribute('aria-label','2 nokta perspektif');document.getElementById('rnRay').appendChild(bI);bR.textContent='Sahneleri Renderla';document.getElementById('rnDis').appendChild(bR);document.getElementById('rnDis').appendChild(bG);
+  var bT3=document.createElement('button');bT3.className='btn kucuk';bT3.id='rnT3';bT3.textContent='Tesisat paftasına ekle';document.getElementById('rnDis').appendChild(bT3);
+  bT3.onclick=async function(){var d3m0=D3M,d3f0=D3F;try{D3M=true;D3F=true;yeniden();var o=await yap(),im=await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=o.jpg});if(!im)throw 0;var k=Math.min(1,1500/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var od=oda();od.tes3b=(od.tes3b||[]).concat([cv.toDataURL('image/jpeg',.82)]).slice(-6);try{kaydet()}catch(x){}toast('Tesisat paftasına eklendi ('+od.tes3b.length+') · Pafta ekranında seç')}catch(x){toast('Eklenemedi')}finally{D3M=d3m0;D3F=d3f0;yeniden()}};
   bI.onclick=function(){ARM6.ikiAyar(!ARM6.iki(),true);bI.classList.toggle('ana',ARM6.iki());yeniden();document.getElementById('rnH').click();toast(ARM6.iki()?'2-Nokta: dikey çizgiler düz':'Normal perspektif')};
   var zs_=document.getElementById('rnZm');
   function zmCiz(){zs_.innerHTML=[['','Düz'],['mese','Meşe'],['ceviz','Ceviz'],['mermer','Mermer'],['antrasit','Antrasit']].map(function(q){return '<button class="btn kucuk'+(zeminAl()===q[0]?' ana':'')+'" data-rz="'+q[0]+'">'+q[1]+'</button>'}).join('')}
