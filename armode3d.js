@@ -3,7 +3,7 @@
    Ölçüler mm. u: modül soldan sağa, e: duvardan odaya, z: yerden yukarı. */
 (function(){
 'use strict';
-var T=18,ARK=4,renderer=null,MAT={},TEX=null,IMG=null,EDGE=null,LIGHTS=null;
+var T=18,ARK=4,HAM='#c9a46e',renderer=null,MAT={},TEX=null,IMG=null,EDGE=null,LIGHTS=null;
 if(!window.THREE)return;
 
 function createSolidPanel(w,h,d,material){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material)}
@@ -140,17 +140,19 @@ function cekmeceKutusu(P,it,G,D,z0,z1,renk){
   P(u0+T,u1-T,e0,e0+T,za+ARK,za+hon,renk);P(u0+T,u1-T,e1-T,e1,za+ARK,za+hon,renk);
 }
 
+/* arkalık: gövdenin arkasına biner (yan, tabla, raf kenarlarıyla iç içe girmez); arka yüzü ham MDFLam renginde */
+function arkalik(P,u0,u1,z0,z1,renk){P(u0,u1,0,0.8,z0,z1,HAM,true);P(u0,u1,0.8,ARK,z0,z1,renk)}
 function govde(P,it,x){
-  var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,I0=Z+x.baza,c=x.govde,alt=Z===0&&Tz<=1000,hb=Tz-I0;
+  var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,I0=Z+x.baza,c=x.govde,alt=Z===0&&Tz<=1000,hb=Tz-I0,ark=it.mt!=='evyed'&&it.mt!=='cam'&&!it.arkasiz,a0=ark?ARK:0;
   if(alt){ /* yan dikmeler alt tablanın üstüne biner; üstte 8 cm iki kayıt */
-    P(0,G,0,D,I0,I0+T,c);P(0,T,0,D,I0+T,Tz,c);P(G-T,G,0,D,I0+T,Tz,c);
-    P(T,G-T,D-80,D,Tz-T,Tz,c);P(T,G-T,ARK,ARK+T,Tz-80,Tz,c);
+    P(0,G,a0,D,I0,I0+T,c);P(0,T,a0,D,I0+T,Tz,c);P(G-T,G,a0,D,I0+T,Tz,c);
+    P(T,G-T,D-80,D,Tz-T,Tz,c);P(T,G-T,a0,a0+T,Tz-80,Tz,c);
   }else{
-    P(0,T,0,D,I0,Tz,c);P(G-T,G,0,D,I0,Tz,c);P(T,G-T,0,D,Tz-T,Tz,c);P(T,G-T,0,D,I0,I0+T,c);
+    P(0,T,a0,D,I0,Tz,c);P(G-T,G,a0,D,I0,Tz,c);P(T,G-T,a0,D,Tz-T,Tz,c);P(T,G-T,a0,D,I0,I0+T,c);
   }
-  if(it.mt!=='evyed'&&it.mt!=='cam'&&!it.arkasiz){
-    if(alt)P(9,G-9,0,ARK,I0+T,I0+T+Math.min(ARMODE.BACK_H*10,hb-50),x.arka);
-    else P(9,G-9,0,ARK,I0+9,Tz-9,x.arka);
+  if(ark){
+    if(alt)arkalik(P,10,G-10,I0,I0+Math.min(ARMODE.BACK_H*10,hb-50),x.arka);
+    else arkalik(P,10,G-10,I0+10,Tz-10,x.arka);
   }
   if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
   var ik=it.ickal;if(ik){[[ik.sol,T,T+50],[ik.sag,G-T-50,G-T]].forEach(function(q){if(q[0])P(q[1],q[2],D-430,D-80,I0+T,Tz-T,x.govde)})}
@@ -238,7 +240,6 @@ function kombiTek(P,it,x){
   if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,I0,x.bazaRenk);
   P(0,G,0,D,I0,I0+T,c);P(0,T,0,D,I0+T,Tz,c);P(G-T,G,0,D,I0+T,Tz,c);P(T,G-T,0,D,Tz-T,Tz,c);
   P(T,G-T,D-120,D,zA-T,zA,c);
-  if(!it.arkasiz)P(9,G-9,0,ARK,I0+T,zA-T,x.arka);
   kapakSirasi(P,it,x,I0,zA,1,'ust');kapakSirasi(P,it,x,zA,Tz,1,'alt');
 }
 function dolap(P,it,x){
@@ -276,7 +277,7 @@ function dolap(P,it,x){
 
 function acikKutu(P,it,x){
   var G=x.G,D=x.D,Z=x.Z,Tz=x.Tz,k=rafKt(it),a=it.grenk==null?ahsCol(it):null,c=a||x.govde,ic=a?ahsCol(it,1):c,n=rafN(it),i;
-  P(0,k,0,D,Z,Tz,c);P(G-k,G,0,D,Z,Tz,c);P(k,G-k,0,D,Tz-k,Tz,c);P(k,G-k,0,D,Z,Z+k,c);if(!it.arkasiz)P(k,G-k,0,ARK,Z+k,Tz-k,ic);
+  var a0=it.arkasiz?0:ARK;P(0,k,a0,D,Z,Tz,c);P(G-k,G,a0,D,Z,Tz,c);P(k,G-k,a0,D,Tz-k,Tz,c);P(k,G-k,a0,D,Z,Z+k,c);if(!it.arkasiz)arkalik(P,10,G-10,Z+10,Tz-10,ic);
   for(i=1;i<=n;i++){var z=Z+k+(Tz-Z-2*k)*i/(n+1)-k/2;P(k,G-k,ARK,D,z,z+k,c)}
 }
 
@@ -429,7 +430,7 @@ function modul(grup,f,o){
   if(f.it.mt==='dgr'){dograma(grup,f);return}
   var mt0=f.it.mt||'alt';DY=mt0==='bzk'||mt0==='tac'||(mt0!=='kal'&&f.it.dyon==='yatay'); /* baza, taç hep yatay · kapama, kalınlaştırma, 18 mm düz hep dikey */
   var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o,mt==='bzk'?'b':mt==='tac'?'t':'k'),gcB=ARM6.grupCol(o,'b'),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
-  if(kil&&gc)kil.ic[gc]=gc; if(kil&&gcB)kil.ic[gcB]=gcB; /* boyanan baza/taç rengi beyaz görünümde de kalsın */
+  if(kil)kil.ic[HAM]=HAM; if(kil&&gc)kil.ic[gc]=gc; if(kil&&gcB)kil.ic[gcB]=gcB; /* boyanan baza/taç rengi beyaz görünümde de kalsın */
   if(mt==='tzg'){tezgah(P,it);return}
   if(mt==='bzk'){var bc=gc||TAKIMLAR[TKI][5],be=it.der-40-T;P(0,it.gen,be,it.der-40,0,it.yuk,bc);if(it.dl!=null)P(0,T,it.dl,be,0,it.yuk,bc);if(it.dr!=null)P(it.gen-T,it.gen,it.dr,be,0,it.yuk,bc);return}
   if(mt==='tac'){var Tt=it.kot,D0=it.der,ust=Tt+(it.yuk!=null?it.yuk:H-20-Tt),tr=ARM6.tacRenk(o,it)||TAKIMLAR[TKI][7];P(0,it.gen,D0+T-80,D0+T,Tt,Tt+T,tr);P(0,it.gen,D0,D0+T,Tt+T,ust,tr);return}
