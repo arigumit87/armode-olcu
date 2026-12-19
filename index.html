@@ -2743,7 +2743,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='19.12 22:40';
+var SURUM='19.12 22:55';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -5123,6 +5123,7 @@ document.getElementById('rnD').onclick=function(){rot=!rot;this.classList.toggle
   function gmGez(sd){var n=window.D3ND||0;if(!n)return;var c=window.RNW||(D3A%1000)||1;window.RNW=((c-1+sd+n)%n)+1;yeniden()}
   gmB.onclick=function(){gmAyar(!gmB.classList.contains('ana'))};gmP.onclick=function(){gmGez(-1)};gmN.onclick=function(){gmGez(1)};
   (function(){var gp=document.getElementById('rnGr');[gmB,gmO,gmL,gmP,gmN].forEach(function(b){gp.appendChild(b)})})();
+  (function(){var gp=document.getElementById('rnGr'),u=document.createElement('button'),on=null;u.className='btn kucuk';u.id='rnUst';u.title='Üst görünüş';u.setAttribute('aria-label','Üst görünüş');u.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 12h8V4"/></svg>';u.onclick=function(){if(on){YK.yaw=on.yaw;YK.pitch=on.pitch;on=null;u.classList.remove('ana')}else{on={yaw:YK.yaw,pitch:YK.pitch};YK.pitch=1.5;u.classList.add('ana')}yeniden()};gp.insertBefore(u,gp.firstChild)})();
   window.RNGM={ac:function(v){if(v!==gmB.classList.contains('ana'))gmB.click()},l:function(v){gmB.classList.contains('ana')||gmB.click();if(!!v!==!!window.RNL)gmL.click()},gez:gmGez};
   var rkg=!!(ob0&&ob0.kgz),kpB=document.getElementById('rnKp');
   function kpAyar(v){rkg=!!v;ob0=Object.assign({},ob0,{kgz:rkg});kpB.classList.toggle('ana',rkg);kpB.title=rkg?'Kapakları göster':'Kapakları gizle';kpB.setAttribute('aria-label',kpB.title)}
