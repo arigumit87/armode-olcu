@@ -343,6 +343,7 @@ A.galeri=function(L){
     +'<div style="font-size:12px;color:var(--soluk)">Bu görüntüler imalat paftasının 2. sayfasına konur.</div>';
   e.onclick=async function(ev){var b=ev.target.closest('button');if(!b)return;if(b.id==='glX'){e.remove();return}
     var q=L[+b.dataset.i],ad='ARMODE-Sahne'+q.n+'-'+Date.now()+'.jpg',Pl=window.APK?window.Capacitor.Plugins:null;
+    var nm=await new Promise(function(ok){adSor(oneriAd('Sahne '+q.n,true),'jpg',ok,function(){ok(null)})});if(nm==null)return;ad=nm+'.jpg';
     try{if(Pl&&Pl.Filesystem){var y=await galeriyeYaz(q.jpg,ad);toast(y?y+'’e kaydedildi':'Kaydedilemedi')}
       else{var a=document.createElement('a');a.href=q.jpg;a.download=ad;document.body.appendChild(a);a.click();a.remove();toast('İndirildi')}}catch(x){toast('Kaydedilemedi')}};
 };
