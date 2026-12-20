@@ -90,7 +90,7 @@ function tezgahMat(){
 function yerlestirici(grup,f,kil){
   var U=new THREE.Vector3(f.ux,-f.uy,0),N=new THREE.Vector3(f.nx,-f.ny,0),Z=new THREE.Vector3(0,0,1),
       rot=new THREE.Matrix4().makeBasis(U,Z,new THREE.Vector3().crossVectors(U,Z));
-  var yer=function(u0,u1,e0,e1,z0,z1,m,kenarsiz,tepe){
+  var yer=function(u0,u1,e0,e1,z0,z1,m,kenarsiz,tepe,gon){
     var w=u1-u0,h=z1-z0,d=e1-e0;if(!(w>0.5&&h>0.5&&d>0.5))return;
     if(kil){if(typeof m==='string'){if(m!=='#111111'&&m.charAt(0)!=='u')m=m===kil.kulp?'#64748b':(kil.ic[m]||'#ffffff');if(m==='#ffffff')m=beyaz()}else if(!m.map&&!m.transparent&&!kenarsiz)m=beyaz()}
     if(KIL&&m==='#ffffff')m=beyaz();
@@ -100,6 +100,12 @@ function yerlestirici(grup,f,kil){
       var s=Math.sign(new THREE.Vector3().crossVectors(U,Z).dot(N))||1,v=p.geometry.attributes.position;
       for(var i=0;i<v.count;i++)if(v.getY(i)>0){v.setX(i,v.getX(i)*(w-2*tepe[0])/w);if(v.getZ(i)*s>0)v.setZ(i,v.getZ(i)-tepe[1]*s)}
       v.needsUpdate=true;p.geometry.computeBoundingSphere()}
+    if(gon){ /* 45° gönye: 'L' sol dikme, 'R' sağ dikme (üst uç içe kesik), 'U' üst tabla (alt yüz iki uçtan kısa) */
+      var gv=p.geometry.attributes.position,hw=w/2,hh=h/2;
+      for(var gi=0;gi<gv.count;gi++){var gx=gv.getX(gi),gy=gv.getY(gi);
+        if(gon==='L'&&gy>0&&gx>0)gv.setY(gi,gy-w);else if(gon==='R'&&gy>0&&gx<0)gv.setY(gi,gy-w);
+        else if(gon==='U'&&gy<0){gv.setX(gi,gx<0?gx+h:gx-h)}}
+      gv.needsUpdate=true;p.geometry.computeBoundingSphere()}
     p.quaternion.setFromRotationMatrix(rot);
     p.position.set(f.x+U.x*um+N.x*em,f.y+U.y*um+N.y*em,(z0+z1)/2);
     if(!kenarsiz){var l=new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry),EDGE);p.add(l)}
@@ -464,7 +470,10 @@ function modul(grup,f,o){
   if(mt==='krf'||mt==='ukrf'){acikKutu(P,it,x);if(kutuKapakli(it))kapakSirasi(P,it,x,Z,Tz+3,G<=450?1:2,Z>=1000?'alt':'orta');return}
   if(/^(kose|uko|vko|vkou|eko|ekou)$/.test(mt)){if(it.ters){var P0=P;P=function(a,b){P0.apply(null,[G-b,G-a].concat([].slice.call(arguments,2)))}}govde(P,it,x);var A2=Z+x.baza,kp=Math.min(G-300,500,Math.max(300,G-(it.der||580)));P(T,G-T,ARK,D-20,(A2+Tz)/2-9,(A2+Tz)/2+9,x.govde);P(kp+1.5,G,D,D+T,A2,Tz-3,x.kapakRenk);
     var h0=Z>=1000?A2+45:Tz-225;kapak(P,x,1.5,kp-1.5,A2,Tz-3,[38,52,h0,h0+180]);return}
-  if(mt==='cam'){P(0,T,0,D,Z,Tz,x.govde);P(G-T,G,0,D,Z,Tz,x.govde);P(T,G-T,0,D,Tz-T,Tz,x.govde);cihaz(PC,it,{G:G-2*T,D:D-20,Z:Z,Tz:Tz-T,H:H,govde:x.govde},'camasir');return}
+  if(mt==='cam'){ /* dikmeler 18, üst tabla 18: üçü 45° gönyeli; makine 60 cm geniş, 85 cm yüksek, dikmelere 0,7 cm boşluk */
+    P(0,T,0,D,Z,Tz,x.govde,false,null,'L');P(G-T,G,0,D,Z,Tz,x.govde,false,null,'R');P(0,G,0,D,Tz-T,Tz,x.govde,false,null,'U');
+    var mo=T+7,mw=G-2*mo,PM=function(a,b){return PC.apply(null,[a+mo,b+mo].concat([].slice.call(arguments,2)))};PM.kapak=function(um){return PC.kapak.apply(null,[um+mo].concat([].slice.call(arguments,1)))};
+    cihaz(PM,it,{G:mw,D:D-20,Z:Z,Tz:Math.min(Z+850,Tz-T),H:H,govde:x.govde},'camasir');return}
   if(mt==='ayna'){govde(P,it,x);if(!x.gizli)[0,1].forEach(function(i){var a=G*i/2+1.5,b=G*(i+1)/2-1.5;P(a,b,D,D+T,Z,Tz-3,x.kapakRenk);P(a+20,b-20,D+T,D+T+4,Z+20,Tz-23,'#a9d3ea')});return}
   if(mt==='asp'){x.Z=Z+40;dolap(P,it,x);P(0,G,0,D+T,Z,Z+40,'#111111'); /* #111111 çizim modunda da siyah kalır */[.62,.71,.80,.89].forEach(function(k){P(G*k-12,G*k+12,D+T,D+T+4,Z+8,Z+32,'#e5e7eb')});return}
   dolap(P,it,x);
