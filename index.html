@@ -2408,7 +2408,7 @@ function renkAc(alan){ARM6.palet(alan)}
       return !IT.some(function(m){if(m.t!=='mobilya'||m.wall!==c.wall||m.gen==null||/^(kal|tzg|tac|bzk)$/.test(m.mt||''))return false;var u=m.off||0,v=u+m.gen,k=m.kot||0;return (Math.abs(u-b)<6||Math.abs(v-a)<6)&&k<z1&&k+(m.yuk||0)>z0})});
     if(!sil.length||sil.indexOf(sec)>=0)return;sil.forEach(function(c){IT.splice(IT.indexOf(c),1)});if(sec)M.edit=IT.indexOf(sec)}
   var MDG=null; /* "Değiştir" açık olan modül */
-  function mobDegistir(k){var s0=mobSec();if(!s0||!MT[k]||k==='ser'||KENM[k])return false;var it=s0.it,w=it.wall,H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,L=duvL(w);
+  window.mobDegistir=mobDegistir;function mobDegistir(k){var s0=mobSec();if(!s0||!MT[k]||k==='ser'||KENM[k])return false;var it=s0.it,w=it.wall,H=Math.round(parseFloat(String($('yuH').value).replace(',','.'))*10)||2600,L=duvL(w);
     var G_=it.gr?IT.filter(function(q){return q.gr===it.gr&&q.wall===w}):[it],a=Math.min.apply(null,G_.map(function(q){return q.off||0})),b=Math.max.apply(null,G_.map(function(q){return (q.off||0)+(q.gen||0)}));
     var yedek=IT.slice();G_.forEach(function(q){IT.splice(IT.indexOf(q),1)});
     var q=mobParca(k,H,b-a),P=q.tek?[{off:0,gen:q.gen,der:q.der,kot:q.z0,yuk:q.z1-q.z0}]:q.p,en=Math.max.apply(null,P.map(function(c){return c.off+c.gen})),off=Math.max(0,Math.min(a,L-en));
