@@ -445,6 +445,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 /* çizim araç çubukları: sade köşeli düğme + ince çizgi ikon */
 .yz .yzust svg,.yz .yz3t svg,.yz #yuGz svg,.yz #yuCz svg,.yz #yuKes2 svg,.yz .yzTamS svg{box-sizing:border-box!important;width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit!important;stroke:currentColor!important;stroke-width:1.8!important}
 .yz .yzust svg[viewBox="0 0 16 34"]{width:14px!important;height:30px!important}
+/* dar ekran / büyük yazı: Plan-3B düğmesi asla ezilmez, sığmayan düğmeler alt satıra iner */.yz .yzust,.ciz .cizust{flex-wrap:wrap}.yz .yzust .yzseg{flex:1 0 auto}.yz .yzust .yzseg button{flex:1 0 auto;white-space:nowrap}.yz .yzust b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.yz .yzust label,.yz .yzust .btn{flex:none}.ciz .cizust input{flex:1 1 90px}.yz .yzust #yuKapat{margin-left:auto}@media (max-width:389px){.yz .yzust b{display:none}.yz .yzust .yzseg button{padding-left:10px;padding-right:10px}}
 .yz .yzust .btn.ic,.yz .yzust #yuBle,.yz .yz3t .btn.ic,.yz #yuGz,.yz #yuCz,.yz #yuKes2,.yz .yzTamS .btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:10px!important;background:var(--kart)!important;border:1px solid var(--cizgi)!important;color:var(--lazer)!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;text-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 .yz .yz3t .btn.ic.on,.yz .yz3t .btn.ic.ana,.yz .yz3t.acik #yuMo,.yz #yuGz.on,.yz #yuCz.on{background:var(--grad,var(--lazer))!important;border-color:transparent!important;color:#fff!important}
 .yz #yuCz:not(.on)::after{left:8px;right:8px;top:17px;height:1.8px}
@@ -679,7 +680,7 @@ html body.giris #app{padding-bottom:84px;gap:0}
 </div>
 
 <script src="three.min.js"></script>
-<script src="armode3d.js?v=1912-1550"></script>
+<script src="armode3d.js?v=2312-2010"></script>
 <script src="ek6.js?v=1912-1110"></script>
 <script src="foto.js?v=1912-1620"></script>
 <script>
@@ -2746,7 +2747,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='20.12 16:20';
+var SURUM='23.12 20:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
