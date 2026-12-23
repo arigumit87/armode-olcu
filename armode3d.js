@@ -547,12 +547,59 @@ function sahneAl(moduller,occ,o){
   var sc=kur(moduller,occ,o);
   if(k){SC_K=k;SC_S=sc}else sc.__tek=1;
   return sc}
+/* ---- CANLI ÇİZİM (3B ekranı): sahne bir kez kurulur, aynı malzemeli parçalar birleştirilir, her karede yalnız kamera değişir; resim sıkıştırma yok ---- */
+var CS=null;
+function birlestir(g){
+  g.updateMatrixWorld(true);var K={},sil=[],V=new THREE.Vector3();
+  g.traverse(function(m){
+    if(!(m.isMesh||m.isLineSegments)||Array.isArray(m.material)||m.material.transparent||!m.geometry||!m.geometry.attributes.position)return;
+    var cz=!!m.isLineSegments,k=(cz?'c':'m')+m.material.uuid+'|'+m.renderOrder,q=K[k]||(K[k]={cz:cz,mat:m.material,ro:m.renderOrder,p:[],n:[],u:[]}),G=m.geometry,P=G.attributes.position,N=G.attributes.normal,U=G.attributes.uv,I=G.index,W=m.matrixWorld,nm=new THREE.Matrix3().getNormalMatrix(W),c=I?I.count:P.count;
+    for(var i=0;i<c;i++){var j=I?I.getX(i):i;V.fromBufferAttribute(P,j).applyMatrix4(W);q.p.push(V.x,V.y,V.z);if(!cz){if(N){V.fromBufferAttribute(N,j).applyMatrix3(nm).normalize();q.n.push(V.x,V.y,V.z)}else q.n.push(0,0,1);if(U)q.u.push(U.getX(j),U.getY(j));else q.u.push(0,0)}}
+    sil.push(m)});
+  var R=new THREE.Group();
+  /* saydam parçalar (cam) ayrı kalır, konumları korunur */
+  g.traverse(function(m){if((m.isMesh||m.isLine||m.isSprite||m.isPoints)&&sil.indexOf(m)<0){var y=m.clone(false);y.matrixAutoUpdate=false;y.matrix.copy(m.matrixWorld);R.add(y)}});
+  Object.keys(K).forEach(function(k){var q=K[k],G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));if(!q.cz){G.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2))}
+    var y=q.cz?new THREE.LineSegments(G,q.mat):new THREE.Mesh(G,q.mat);y.renderOrder=q.ro;y.matrixAutoUpdate=false;R.add(y)});
+  sil.forEach(function(m){m.geometry.dispose()});return R}
+/* her modül ayrı saklanır: bir modül taşınınca yalnız o modül yeniden kurulur */
+function canliSahne(c){
+  if(CS&&CS.ot!=null&&CS.ot===c.ot&&CS.n===c.moduller.length)return CS;
+  if(!EDGE)EDGE=new THREE.LineBasicMaterial({color:0x334155});
+  if(!CS){CS={sc:new THREE.Scene(),G:[],M:{},cam:new THREE.Camera(),ot:null};CS.sc.add(new THREE.AmbientLight(0xffffff,0.90*Math.PI));
+    [[1,-1],[-1,-1],[1,1],[-1,1]].forEach(function(q){var d=new THREE.DirectionalLight(0xffffff,0.045*Math.PI);d.position.set(q[0]*0.6,q[1]*0.45,0.66);CS.sc.add(d)})}
+  if(CS.k===null){Object.keys(CS.M).forEach(canliAt);CS.k=1}
+  KIL=!!c.o.clay;KRN=!!c.o.rnd;var K=ARM6.kor(c.o),ek=JSON.stringify([c.o.clay,c.o.h,c.o.kgz,c.o.rnd,window.DKO,TAKIMLAR[TKI],TAMD,ARM6.grupCol(c.o,'k'),ARM6.grupCol(c.o,'b'),ARM6.grupCol(c.o,'t')]),V={},yeni=[];
+  function al(k,yap){var a=k,i=1;while(V[a])a=k+'#'+i++;V[a]=1;if(!CS.M[a]){var g=new THREE.Group();yap(g);CS.M[a]=birlestir(g);CS.sc.add(CS.M[a])}yeni.push(CS.M[a]);return CS.M[a]}
+  c.moduller.forEach(function(f){f.kor=null;var it=f.it,ks=K.list.filter(function(q){return q.it===it}).map(function(q){return [q.u0,q.u1,q.e0,q.e1,q.z0,q.z1]}),k=ek+JSON.stringify([f,it.mt==='dgr'?0:[K.ins.get(it),ks,ARM6.renk(it,'g'),ARM6.renk(it,'k'),ARM6.takim(it),it.mt==='kal'?ARM6.kalRenk(c.o,it):0]],function(a,v){return a==='gz'||a==='ii'||typeof v==='function'?undefined:v});f.kor=K;al(k,function(g){modul(g,f,c.o)})});
+  CS.G=yeni;
+  if(c.occ.length){if(!MAT.occ)MAT.occ=new THREE.MeshStandardMaterial({colorWrite:false,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true});
+    al('occ'+JSON.stringify(c.occ),function(g){c.occ.forEach(function(f){var n0=g.children.length;yerlestirici(g,f)(0,f.G,0,f.D,f.z0,f.z1,MAT.occ,true);for(var i=n0;i<g.children.length;i++)g.children[i].renderOrder=-1})})}
+  Object.keys(CS.M).forEach(function(k){if(!V[k])canliAt(k)});
+  CS.ot=c.ot;CS.n=c.moduller.length;return CS}
+function canliAt(k){var g=CS.M[k];CS.sc.remove(g);g.traverse(function(m){if(m.geometry)m.geometry.dispose()});delete CS.M[k]}
 window.ARMODE3D={
+  /* c: ciz()'in sakladığı kare, (ux0,uy0,uw,uh): görünen alan (svg birimi), pw/ph: piksel. Tuvali döndürür */
+  canli:function(c,ux0,uy0,uw,uh,pw,ph){
+    if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
+    if(renderer.getContext().isContextLost())throw new Error('webgl');
+    var S=canliSahne(c),cam=S.cam,kam=c.kam,cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC,cv=renderer.domElement;if(cv.width!==pw||cv.height!==ph)renderer.setSize(pw,ph,false);
+    c.moduller.forEach(function(f,i){S.G[i].visible=!f.gz});
+    var V=new THREE.Matrix4().set(cs,-sn,0,0, sn*sp,cs*sp,cp,-(kam.ze||0), -sn*cp,-cs*cp,sp,-DC, 0,0,0,1);
+    cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;cam.matrixWorld.copy(V).invert();cam.matrixWorldInverse.copy(V);
+    var n=DC*0.05,far=DC*3,s=n/DC,m=c.map;
+    cam.projectionMatrix.makePerspective(m.geriX(ux0)*s,m.geriX(ux0+uw)*s,-m.geriY(uy0)*s,-m.geriY(uy0+uh)*s,n,far);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    if(EDGE)EDGE.color.set(0x1f2937);if(cv.parentNode)cv.parentNode.removeChild(cv);
+    renderer.render(S.sc,cam);return cv},
+  canliSil:function(){if(CS){CS.k=null;CS.ot=null}},
+  canliBilgi:function(){return renderer?{cagri:renderer.info.render.calls,ucgen:renderer.info.render.triangles}:null},
   createSolidPanel:createSolidPanel,
   kur:kur,
   /* SVG içine <image> olarak döner. map: {pr, TX, TY, geriX, geriY} */
   ciz:function(moduller,occ,o,kam,map,hizli){
     if(!moduller.length)return '';
+    if(window.__d3tuv){window.__d3tuv.m3={moduller:moduller,occ:occ,o:o,kam:kam,map:map,ot:window.__d3tuv.ot};return '<image data-m3d="1"/>'}
     var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     moduller.forEach(function(f){kose(f).forEach(function(p){var q=map.pr(p),sx=map.TX(q.x),sy=map.TY(q.y);x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)})});
     x0-=8;y0-=8;x1+=8;y1+=8;
@@ -578,7 +625,7 @@ window.ARMODE3D={
       return '<image data-m3d="1" pointer-events="none" x="'+x0.toFixed(2)+'" y="'+y0.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="none" href="'+url+'"/>';
     }catch(e){if(window.console)console.error(e);return ''}
   },
-  dokuHazirla:function(k,src,sonra){if(!src)return;var i=new Image();i.onload=function(){DOKU[k]=i;if(MAT[k]){MAT[k].map.dispose();delete MAT[k]}if(sonra)sonra()};i.src=src},
-  hazirla:function(src){if(!IMG){IMG=new Image();IMG.onload=function(){TEX=null;if(MAT.tzg)delete MAT.tzg};IMG.src=src}}
+  dokuHazirla:function(k,src,sonra){if(!src)return;var i=new Image();i.onload=function(){DOKU[k]=i;if(CS)CS.k=CS.ot=null;if(MAT[k]){MAT[k].map.dispose();delete MAT[k]}if(sonra)sonra()};i.src=src},
+  hazirla:function(src){if(!IMG){IMG=new Image();IMG.onload=function(){TEX=null;if(CS)CS.k=CS.ot=null;if(MAT.tzg)delete MAT.tzg};IMG.src=src}}
 };
 })();
