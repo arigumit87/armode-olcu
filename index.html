@@ -2747,7 +2747,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='23.12 20:40';
+var SURUM='23.12 22:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -5474,7 +5474,7 @@ async function yedekle(goster){
     S.durum='Drive yedeği '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});if(goster)toast('Drive\'a yedeklendi · '+Object.keys(DB.d).length+' müşteri')}
   catch(x){if(String(x.message)==='401'){DRV.tok=null;S.durum='Drive girişi süresi doldu: Hesabım → Yeniden giriş'}else S.durum='Drive yedeği başarısız: '+x.message}
   var sm2=document.querySelector('.ust:not(.gUst2) small');if(sm2)sm2.textContent=S.durum}
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}try{navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__rl)return;var y=document.getElementById('yz');if(y&&y.classList.contains('ac'))return;window.__rl=1;location.reload()})}catch(x){}}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(x){}}
 yukle();idbYukle();
 
 function pTemp(){return {ad:P.ad,dirs:P.segs.map(function(q){return q.dir}),len:P.segs.map(function(q){return q.mm}),px:P.segs.map(function(q){return Math.hypot(q.dx,q.dy)}),h:P.h,items:P.items||[]}}
@@ -6526,8 +6526,7 @@ document.addEventListener('click',async function(e){var g=e.target.closest&&e.ta
     var m=t.match(/var SURUM='([^']+)'/),yeni=m&&m[1];
     if(yeni&&yeni===SURUM){toast('Güncel · sürüm '+SURUM);return}
     toast('Yeni sürüm '+(yeni||'')+' yükleniyor…');
-    var is=[];if(window.caches)is.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
-    if(navigator.serviceWorker)is.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
+    var is=[];if(navigator.serviceWorker)is.push(navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()}));
     Promise.all(is).catch(function(){}).then(function(){try{kaydet();depoBosalt()}catch(x){}setTimeout(function(){location.reload()},500)})
   }).catch(function(){toast('Güncelleme için internet gerekir')})});
 /* Android uygulaması (Capacitor) köprüsü: yalnız APK içinde çalışır */
