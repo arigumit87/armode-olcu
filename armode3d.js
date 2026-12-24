@@ -573,8 +573,10 @@ function canliSahne(c){
   function al(k,yap){var a=k,i=1;while(V[a])a=k+'#'+i++;V[a]=1;if(!CS.M[a]){var g=new THREE.Group();yap(g);CS.M[a]=birlestir(g);CS.sc.add(CS.M[a])}yeni.push(CS.M[a]);return CS.M[a]}
   c.moduller.forEach(function(f){f.kor=null;var it=f.it,ks=K.list.filter(function(q){return q.it===it}).map(function(q){return [q.u0,q.u1,q.e0,q.e1,q.z0,q.z1]}),k=ek+JSON.stringify([f,it.mt==='dgr'?0:[K.ins.get(it),ks,ARM6.renk(it,'g'),ARM6.renk(it,'k'),ARM6.takim(it),it.mt==='kal'?ARM6.kalRenk(c.o,it):0]],function(a,v){return a==='gz'||a==='ii'||typeof v==='function'?undefined:v});f.kor=K;al(k,function(g){modul(g,f,c.o)})});
   CS.G=yeni;
+  /* duvar örtücüleri: her duvar ayrı küme, gizlenen duvarınki kameraya göre açılıp kapanır */
   if(c.occ.length){if(!MAT.occ)MAT.occ=new THREE.MeshStandardMaterial({colorWrite:false,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true});
-    al('occ'+JSON.stringify(c.occ),function(g){c.occ.forEach(function(f){var n0=g.children.length;yerlestirici(g,f)(0,f.G,0,f.D,f.z0,f.z1,MAT.occ,true);for(var i=n0;i<g.children.length;i++)g.children[i].renderOrder=-1})})}
+    var OB={};c.occ.forEach(function(f){var k=f.w||0;(OB[k]||(OB[k]=[])).push(f)});CS.OW=[];
+    Object.keys(OB).forEach(function(k){var L=OB[k],gr=al('occ'+JSON.stringify(L,function(a,v){return a==='gz'?undefined:v}),function(g){L.forEach(function(f){var n0=g.children.length;yerlestirici(g,f)(0,f.G,0,f.D,f.z0,f.z1,MAT.occ,true);for(var i=n0;i<g.children.length;i++)g.children[i].renderOrder=-1})});CS.OW.push([+k,gr])})}else CS.OW=[];
   Object.keys(CS.M).forEach(function(k){if(!V[k])canliAt(k)});
   CS.ot=c.ot;CS.n=c.moduller.length;return CS}
 function canliAt(k){var g=CS.M[k];CS.sc.remove(g);g.traverse(function(m){if(m.geometry)m.geometry.dispose()});delete CS.M[k]}
@@ -589,6 +591,7 @@ window.ARMODE3D={
     if(renderer.getContext().isContextLost())throw new Error('webgl');
     var S=canliSahne(c),cam=S.cam,kam=c.kam,cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC,cv=renderer.domElement;if(cv.width!==pw||cv.height!==ph)renderer.setSize(pw,ph,false);
     c.moduller.forEach(function(f,i){S.G[i].visible=!f.gz});
+    if(S.OW){var GZ={};c.occ.forEach(function(f){if(f.gz)GZ[f.w]=1});S.OW.forEach(function(q){q[1].visible=!GZ[q[0]]})}
     var V=new THREE.Matrix4().set(cs,-sn,0,0, sn*sp,cs*sp,cp,-(kam.ze||0), -sn*cp,-cs*cp,sp,-DC, 0,0,0,1);
     cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;cam.matrixWorld.copy(V).invert();cam.matrixWorldInverse.copy(V);
     var n=DC*0.05,far=DC*3,s=n/DC,m=c.map;
@@ -613,7 +616,7 @@ window.ARMODE3D={
     try{
       if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0)}
       var lim_=Math.min(8192,renderer.capabilities.maxTextureSize||4096,renderer.capabilities.maxRenderbufferSize||4096);if(Math.max(pw,ph)>lim_){var q_=lim_/Math.max(pw,ph);pw=Math.max(2,Math.floor(pw*q_));ph=Math.max(2,Math.floor(ph*q_))}renderer.setSize(pw,ph,false);
-      var sc=sahneAl(moduller,occ,o),cam=new THREE.Camera(),cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC;
+      var sc=sahneAl(moduller,occ.filter(function(f){return !f.gz}),o),cam=new THREE.Camera(),cs=kam.cs,sn=kam.sn,cp=kam.cp,sp=kam.sp,DC=kam.DC;
       var V=new THREE.Matrix4().set(cs,-sn,0,0, sn*sp,cs*sp,cp,-(kam.ze||0), -sn*cp,-cs*cp,sp,-DC, 0,0,0,1);
       cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;cam.matrixWorld.copy(V).invert();cam.matrixWorldInverse.copy(V);
       var n=DC*0.05,far=DC*3,s=n/DC;
