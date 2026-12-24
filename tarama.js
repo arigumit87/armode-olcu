@@ -37,7 +37,7 @@ var SISTEM=['Sen şantiye rölövesi çıkaran bir görüntü analiz motorusun. 
 'KOORDİNAT: Tüm değerler 0-1000 arası tam sayıdır; fotoğrafın sol üstü (0,0), sağ altı (1000,1000). Çokgenler düz dizi olarak y,x,y,x… sırasındadır. Dörtgenlerde köşe sırası: sol üst, sağ üst, sağ alt, sol alt. Perspektifi aynen izle, düz kutu çizme.',
 'walls: görünen her düz duvar yüzeyi ayrı. main=true yalnız BİR duvarda: kameranın karşısındaki, iki köşesi en iyi görünen duvar. polygon: duvarın iki köşe çizgisi ile zemin ve üst sınırı; pencere, priz ya da eşya duvarı bölmez. turn: ana duvar "flat"; ana duvarın solunda içe dönen yan duvar "inner_left"; sağında içe dönen yan duvar "inner_right"; odaya doğru dışarı çıkan köşeyle dönen yüzey "outer_protrusion".',
 'main_width_cm: ana duvarın tahmini genişliği. Referans: oda kapısı 90x210 cm, karo 60x60 ya da 60x120, priz yerden 30-40 cm, tavan 260-300 cm.',
-'beams: tavan altındaki yatay kiriş ve sarkmalar. polygon yalnız öne bakan yüz. columns: duvardan öne çıkan düşey kolon ve dişler. faces: görünen her yüz ayrı dörtgen, İLK yüz öne bakan yüz; her basamak ayrı kolon. openings: pencere ve kapı boşlukları, çerçevenin dış sınırı. obstacles: priz, anahtar, kombi, petek, pano, su ucu, gider, boru, kablo ucu, diyafon; box = [ymin,xmin,ymax,xmax].',
+'beams: tavan altındaki yatay kiriş ve sarkmalar. polygon yalnız öne bakan yüz. columns: duvardan öne çıkan düşey kolon ve dişler. faces: görünen her yüz ayrı dörtgen, İLK yüz öne bakan yüz; her basamak ayrı kolon. Duvarların birleştiği köşe, yan duvarın başlangıcı, kapı pervazı ve dolap kolon DEĞİLDİR; öne çıkan yüzü açıkça görünmüyorsa kolon yazma. openings: görünen BÜTÜN pencere ve kapılar, hem ana hem yan duvarlarda; box = çerçevenin dış sınırı [ymin,xmin,ymax,xmax]. Kapı açık ya da aralık olsa, içinden başka oda ya da dışarısı görünse, önünde eşya dursa da yaz. Yan yana kanatlı ve sürgülü pencere tek pencere sayılır. Dolap kapağı kapı değildir. obstacles: priz, anahtar, kombi, petek, pano, su ucu, gider, boru, kablo ucu, diyafon; box = [ymin,xmin,ymax,xmax].',
 'wall: elemanın fiziksel olarak bağlı olduğu duvarın walls dizisindeki sırası (0dan başlar). Derinliğe uzanan yan kiriş ana duvarın değil yan duvarındır. Köşedeki kolon ana duvara değiyorsa ana duvarındır.',
 'corners: zemin ile duvarların birleştiği köşe noktaları. type: "inner" (içe 90°) ya da "outer" (dışa 90°).',
 'Eşya, insan, süpürgelik, gölge, duvardaki kalem çizimi ve yansımaları yazma. Emin olmadığını yazma, ölçü ya da eleman uydurma.'].join('\n');
@@ -45,12 +45,15 @@ var _I={type:'INTEGER'},_P={type:'ARRAY',items:_I},_S=function(a){return {type:'
 var SEMA=_O({
   walls:_A(_O({turn:_S(['flat','inner_left','inner_right','outer_protrusion']),main:{type:'BOOLEAN'},polygon:_P})),
   main_width_cm:_I,
+  openings:_A(_O({kind:_S(['window','door']),wall:_I,box:_P})),
   beams:_A(_O({wall:_I,polygon:_P})),
   columns:_A(_O({wall:_I,faces:_A(_P)})),
-  openings:_A(_O({kind:_S(['window','door']),wall:_I,polygon:_P})),
   obstacles:_A(_O({kind:_S(['socket','switch','boiler','radiator','panel','water','drain','pipe','cable','intercom']),wall:_I,box:_P})),
   corners:_A(_O({point:_P,type:_S(['inner','outer'])}))});
 var ENGEL={socket:'priz',switch:'anahtar',boiler:'kombi',radiator:'radyator',panel:'pano',water:'evye',drain:'gider',pipe:'boru',cable:'led',intercom:'ahize'};
+/* ikinci, yalnız kapı / pencere / tesisat arayan istek: aynı anda gider, ilk cevabın atladığını tamamlar */
+var SISTEM2='Oda fotoğrafında nesne bul. Görünen BÜTÜN pencereleri (window), kapıları (door; açık, aralık ya da kapalı, balkon kapısı dahil), prizleri (socket), anahtarları (switch), kombi (boiler), petek (radiator) ve sigorta panosunu (panel) listele. box_2d = [ymin,xmin,ymax,xmax], 0-1000 arası, çerçevenin dış sınırı; açık kapıda kapı boşluğunun kasası. Yan yana kanatlı pencere tek kutudur; kadrajın kenarında kesilenleri de yaz. Yan yana iki priz iki ayrı kutudur. Dolap kapağı, ayna, tablo, televizyon, klima ve lamba yazma.';
+var SEMA2=_O({items:_A(_O({kind:_S(['window','door','socket','switch','boiler','radiator','panel']),box_2d:_P}))});
 /* cevap akarken yarım JSON'u son tamamlanan parçaya kadar kapatır: duvarlar cevap bitmeden ekrana gelir */
 function yarim(t){var y=[],s=false,k=false,son=-1,sy=null;for(var i=0;i<t.length;i++){var c=t[i];if(s){if(k)k=false;else if(c==='\\')k=true;else if(c==='"')s=false;continue}
     if(c==='"')s=true;else if(c==='{'||c==='[')y.push(c);else if(c==='}'||c===']'){y.pop();if(c==='}'||y.length<=2){son=i;sy=y.slice()}}}
@@ -61,9 +64,9 @@ async function sor(b64,ops){ops=ops||{};var key=GEM.al('armode_gem_key');if(!key
   for(var i=0;i<L.length;i++){var m=L[i];
     for(var d=0;d<2;d++){ /* ikinci deneme: model düşünme ayarını tanımıyorsa ayarsız */
       var ac=new AbortController(),ilk=setTimeout(function(){ac.abort()},15000),hep=setTimeout(function(){ac.abort()},40000);if(ops.iptal)ops.iptal(function(){ac.abort()});
-      try{var ge={temperature:0,maxOutputTokens:8192,responseMimeType:'application/json',responseSchema:SEMA};if(!d)ge.thinkingConfig=/2\.5/.test(m)?{thinkingBudget:0}:{thinkingLevel:'minimal'};
+      try{var ge={temperature:0,maxOutputTokens:8192,responseMimeType:'application/json',responseSchema:ops.sema||SEMA};if(!d)ge.thinkingConfig=/2\.5/.test(m)?{thinkingBudget:0}:{thinkingLevel:'minimal'};
         var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-          body:JSON.stringify({systemInstruction:{parts:[{text:SISTEM}]},contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'Bu fotoğrafı analiz et.'}]}],generationConfig:ge})});
+          body:JSON.stringify({systemInstruction:{parts:[{text:ops.sis||SISTEM}]},contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'Bu fotoğrafı analiz et.'}]}],generationConfig:ge})});
         if(!r.ok){var eb='';try{eb=(await r.json()).error.message||''}catch(x){}
           if(r.status===404){yok[m]=Date.now()+6048e5;GEM.yaz('armode_tara_yok',JSON.stringify(yok))}
           if(/api.?key/i.test(eb)||r.status===401)throw Object.assign(new Error('anahtar geçersiz'),{dur:1});
@@ -75,7 +78,7 @@ async function sor(b64,ops){ops=ops||{};var key=GEM.al('armode_gem_key');if(!key
           if(ops.ara&&met.length-sonP>120){sonP=met.length;var y=yarim(met);if(y&&y.walls)ops.ara(y)}}
         if(tam.trim())satir(tam);
         var j=null;try{j=JSON.parse(met.replace(/^```(json)?|```$/g,'').trim())}catch(x){j=yarim(met)}
-        if(j&&Array.isArray(j.walls)&&j.walls.length)return {j:j,model:m,ms:Math.round(performance.now()-t0)};
+        if(j&&(ops.sema?Array.isArray(j.items):Array.isArray(j.walls)&&j.walls.length))return {j:j,model:m,ms:Math.round(performance.now()-t0)};
         hata=j?'fotoğrafta duvar bulunamadı':'cevap okunamadı';break}
       catch(x){if(x.dur)throw x;if(ops.durdu&&ops.durdu())throw new Error('durduruldu');hata=navigator.onLine===false?'internet yok':x.name==='AbortError'?'Google süresinde cevap vermedi':'cevap alınamadı';break}
       finally{clearTimeout(ilk);clearTimeout(hep)}}}
@@ -96,13 +99,23 @@ function sirala(P){if(P.length!==4)return P;var X=P.slice().sort(function(a,b){r
 function kutuP(b){return [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]]}
 function cok(d){if(!Array.isArray(d))return null;if(Array.isArray(d[0]))d=[].concat.apply([],d);var P=[];for(var i=0;i+1<d.length;i+=2){var y=+d[i],x=+d[i+1];if(isNaN(x)||isNaN(y))return null;P.push([Math.max(0,Math.min(1000,x)),Math.max(0,Math.min(1000,y))])}
   if(P.length<3||alan(P)<4)return null;return P.length===4?sirala(P):P}
+/* [ymin,xmin,ymax,xmax] kutusu; 4 sayıdan başka bir şeyse null */
+function kutu4(b){if(!Array.isArray(b)||b.length!==4||Array.isArray(b[0]))return null;var k=b.map(Number);if(k.some(isNaN))return null;k=k.map(function(v){return Math.max(0,Math.min(1000,v))});var q={x0:Math.min(k[1],k[3]),x1:Math.max(k[1],k[3]),y0:Math.min(k[0],k[2]),y1:Math.max(k[0],k[2])};return q.x1-q.x0<2||q.y1-q.y0<2?null:q}
+function duvBul(duv,ana,k){var x=(k.x0+k.x1)/2,y=(k.y0+k.y1)/2,b=ana;if(duv[ana]&&icinde(duv[ana].P,x,y))return ana;duv.some(function(q,i){if(icinde(q.P,x,y)){b=i;return true}});return b}
+/* düz kutuyu duvarın perspektifine oturtur: üst ve alt kenar duvarla birlikte eğilir */
+function duvaraOturt(P,k){try{var H=izd(P),a=H.geri(k.x0,k.y0),b=H.geri(k.x1,k.y0),c=H.geri(k.x0,k.y1),d=H.geri(k.x1,k.y1),v0=Math.max(a[1],b[1]),v1=Math.min(c[1],d[1]),R=[H.ileri(a[0],v0),H.ileri(b[0],v0),H.ileri(d[0],v1),H.ileri(c[0],v1)],s=sinir(R);
+    if(v1-v0>.02&&R.every(function(q){return isFinite(q[0])&&isFinite(q[1])})&&Math.abs(s.x0-k.x0)<60&&Math.abs(s.x1-k.x1)<60&&Math.abs(s.y0-k.y0)<60&&Math.abs(s.y1-k.y1)<60)return R}catch(x){}return kutuP(k)}
+/* ikinci isteğin bulduklarını ekler; ilk cevapta zaten olanı ikinci kez koymaz */
+function tamamlaEl(c,j){((j&&j.items)||[]).forEach(function(b){var k=kutu4(b&&b.box_2d),tur=b&&(b.kind==='door'?'kapi':b.kind==='window'?'pencere':ENGEL[b.kind]);if(!k||!tur||!c.duv.length)return;var ac=tur==='kapi'||tur==='pencere',al=(k.x1-k.x0)*(k.y1-k.y0);
+    var var_=c.el.some(function(e){var ea=e.tur==='kapi'||e.tur==='pencere';if(ac?!ea:e.tur!==tur)return false;var s=sinir(e.yuz[0]),w=Math.min(s.x1,k.x1)-Math.max(s.x0,k.x0),h=Math.min(s.y1,k.y1)-Math.max(s.y0,k.y0);return w>0&&h>0&&w*h>.5*Math.min(al,(s.x1-s.x0)*(s.y1-s.y0))});if(var_)return;
+    var d=duvBul(c.duv,c.ana,k);c.el.push({tur:tur,yuz:[ac?duvaraOturt(c.duv[d].P,k):kutuP(k)],duv:d,olc:{}})});return c}
 /* Gemini cevabını iç yapıya çevirir: {duv:[{P,donus}],ana,el:[{tur,yuz,duv,olc}],kose:[{x,y,tip}],en} */
 function cevir(j){var duv=[],esle={},ana=-1;(j.walls||[]).forEach(function(w,i){var P=cok(w&&w.polygon);if(!P)return;if(P.length!==4)P=sirala(kutuP(sinir(P)));esle[i]=duv.length;if(w.main&&ana<0)ana=duv.length;duv.push({P:P,donus:w.turn||'flat'})});
   if(!duv.length)return null;if(ana<0){var en=0;duv.forEach(function(d,i){var a=alan(d.P)*(d.donus==='flat'?2:1);if(a>en){en=a;ana=i}})}
   var el=[],ek=function(tur,yuz,w){yuz=yuz.filter(Boolean);if(!yuz.length)return;var d=esle[w];if(d==null){var m=orta(yuz[0]);d=ana;duv.some(function(q,i){if(icinde(q.P,m[0],m[1])){d=i;return true}})}el.push({tur:tur,yuz:yuz,duv:d,olc:{}})};
   (j.beams||[]).forEach(function(b){b&&ek('kiris',[cok(b.polygon)],b.wall)});
   (j.columns||[]).forEach(function(b){b&&ek('kolon',(b.faces||[]).map(cok),b.wall)});
-  (j.openings||[]).forEach(function(b){b&&ek(b.kind==='door'?'kapi':'pencere',[cok(b.polygon)],b.wall)});
+  (j.openings||[]).forEach(function(b){if(!b)return;var tur=b.kind==='door'?'kapi':'pencere',k=kutu4(b.box||b.box_2d||b.polygon);if(!k){ek(tur,[cok(b.polygon)],b.wall);return}var d=esle[b.wall];if(d==null)d=duvBul(duv,ana,k);ek(tur,[duvaraOturt(duv[d].P,k)],null);if(el.length)el[el.length-1].duv=d});
   (j.obstacles||[]).forEach(function(b){if(!b||!ENGEL[b.kind]||!Array.isArray(b.box)||b.box.length!==4)return;var k=b.box.map(Number);ek(ENGEL[b.kind],[cok([k[0],k[1],k[0],k[3],k[2],k[3],k[2],k[1]])],b.wall)});
   var kose=(j.corners||[]).map(function(c){var p=c&&c.point;return p&&p.length>1&&!isNaN(p[0])?{x:+p[1],y:+p[0],tip:c.type==='outer'?'dis':'ic'}:null}).filter(Boolean);
   return {duv:duv,ana:ana,el:el,kose:kose,en:+j.main_width_cm>40&&+j.main_width_cm<2000?+j.main_width_cm:null}}
@@ -306,8 +319,9 @@ function varsay(){if(!T.duv.length){T.duv=[{P:[[120,180],[880,180],[880,820],[12
 async function devam(id){try{var k=await ARS.al(id),g=await ARS.dosya(id+':gor')||await ARS.dosya(id+':ham');if(!k||!g)throw 0;var r=await hazirla(g);T=Object.assign({id:id,t:k.t,mid:DB.a,ri:S.ri,o:CFG.yeni?null:S.odalar[S.ri],sec:null,tar:0,sil:[],im:r.im,w:r.w,h:r.h,api:r.api},k.is);varsay();tarSayfa();boyut()}catch(x){de('Yarım tarama açılamadı')}}
 async function tara(){var t=T;if(!t||!t.api)return;if(!GEM.hazir()){t.tar=0;durum('Gemini kapalı: duvarın köşelerini sürükleyin, elemanları “Ekle” ile koyun.');t.sec={d:t.ana};alt();ist();return}
   t.tar=1;t.sec=null;t.dur=null;var iptal=false;cizgi(true);alt();durum('Taranıyor…');
-  var isle=function(j){var c=cevir(j);if(!c)return;var esk=t.olc;Object.assign(t,c);t.olc=esk;ist()};
-  try{var r=await sor(t.api,{ara:function(j){if(T===t){isle(j);durum('Taranıyor… '+t.duv.length+' yüzey, '+t.el.length+' eleman')}},iptal:function(f){t.dur=function(){iptal=true;f()}},durdu:function(){return iptal}});if(T!==t)return;isle(r.j);t.model=r.model;t.tar=0;
+  var ek2=null,isle=function(j){var c=cevir(j);if(!c)return;tamamlaEl(c,ek2);var esk=t.olc;Object.assign(t,c);t.olc=esk;ist()};
+  var ikinci=sor(t.api,{sis:SISTEM2,sema:SEMA2,durdu:function(){return iptal}}).then(function(q){ek2=q.j},function(){});
+  try{var r=await sor(t.api,{ara:function(j){if(T===t){isle(j);durum('Taranıyor… '+t.duv.length+' yüzey, '+t.el.length+' eleman')}},iptal:function(f){t.dur=function(){iptal=true;f()}},durdu:function(){return iptal}});if(T!==t)return;await Promise.race([ikinci,new Promise(function(o){setTimeout(o,8000)})]);if(T!==t)return;isle(r.j);t.model=r.model;t.tar=0;
     durum('<b>'+t.el.length+' eleman</b> · '+(r.ms/1000).toFixed(1).replace('.',',')+' sn. Kutuya dokunup ölçüyü yazın ya da lazerle gönderin.');t.sec={d:t.ana,f:'en'};t.f='en';t.sayi=''}
   catch(x){if(T!==t)return;t.tar=0;durum('<b>Taranamadı:</b> '+kac(x.message||x)+'. Fotoğraf duruyor; tekrar deneyin ya da elle işaretleyin.');t.sec={d:t.ana}}
   t.dur=null;cizgi(false);alt();ist();taslak()}
