@@ -240,7 +240,9 @@ function boyut(){if(!cv)return;var r=cv.parentNode.getBoundingClientRect(),d=Mat
 function temel(){var k=Math.min(CW/T.w,CH/T.h);return {k:k,x:(CW-T.w*k)/2,y:(CH-T.h*k)/2}}
 function harita(){var b=temel(),k=b.k*G.k;return {k:k,x:b.x*G.k+G.x,y:b.y*G.k+G.y,M:function(x,y){return [x/1000*T.w*k+b.x*G.k+G.x,y/1000*T.h*k+b.y*G.k+G.y]},ters:function(X,Y){return [(X-b.x*G.k-G.x)/k/T.w*1000,(Y-b.y*G.k-G.y)/k/T.h*1000]}}}
 function ist(){if(!RAF)RAF=requestAnimationFrame(function(){RAF=0;ciz()})}
-function ciz(){if(!T||!cx||!T.im)return;var h=harita();VUR=[];cx.clearRect(0,0,CW,CH);cx.drawImage(T.im,h.x,h.y,T.w*h.k,T.h*h.k);cx.__w=CW;cx.__h=CH;katman(cx,h.M,CW<500?10.5:13,VUR,T.sec);
+function ciz(){if(!T||!cx||!T.im)return;var h=harita();VUR=[];cx.clearRect(0,0,CW,CH);cx.drawImage(T.im,h.x,h.y,T.w*h.k,T.h*h.k);cx.__w=CW;cx.__h=CH;/* yazılan ölçü onaylanmadan çizimde görünür */
+  var co=T.f&&T.sayi&&T.sec&&!T.sec.as?(T.sec.e?T.sec.e.olc:T.olc):null,cf=T.f,ce=co&&co[cf],cv_=co&&Math.round(parseFloat(T.sayi.replace(',','.'))*10);if(co&&!(cv_>=(cf==='boy'?1500:cf==='en'?500:cf==='off'||cf==='kot'||cf==='alt'?0:10)))co=null;if(co)co[cf]=cv_;
+  try{katman(cx,h.M,CW<500?10.5:13,VUR,T.sec)}finally{if(co){if(ce==null)delete co[cf];else co[cf]=ce;hesapla()}}
   var P=tutP();if(P)P.forEach(function(q){var p=h.M(q[0],q[1]);cx.beginPath();cx.arc(p[0],p[1],9,0,7);cx.fillStyle='rgba(255,255,255,.35)';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()})}
 function tutP(){if(!T||!T.sec||T.tar)return null;return T.sec.e?T.sec.e.yuz[0]:T.sec.d!=null&&!T.sec.f?T.duv[T.sec.d].P:null}
 /* renk katmanı ve ölçüler basılmış kayıt fotoğrafı */
