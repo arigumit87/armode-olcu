@@ -433,6 +433,9 @@ function dograma(grup,f){
   cerceve(0,G,z0,H,fw,E0,E1,c);
   if(pencere){
     P(-20,G+20,T0-30,30,z0-25,z0,c); /* denizlik */
+    if(q.km==='surgu'){ /* sürgülü: iki kanat ayrı rayda, ortada birbirine biner */
+      var om=G/2;[[fw-8,om+28,E0+4,E0+30],[om-28,G-fw+8,E1-26,E1]].forEach(function(k){cerceve(k[0],k[1],z0+fw-8,H-fw+8,56,k[2],k[3],c);cam(k[0]+56,k[1]-56,z0+fw+48,H-fw-48,(k[2]+k[3])/2)});
+      P(fw,G-fw,(E0+E1)/2-3,(E0+E1)/2+3,z0+fw-8,z0+fw+4,cz);var sk=(z0+H)/2;P(G-fw-30,G-fw-14,E1,E1+9,sk-75,sk+75,kol);P(fw+14,fw+30,E0+30,E0+37,sk-75,sk+75,kol);return}
     var od=G/2;
     [[fw-8,od,false],[od,G-fw+8,true]].forEach(function(k){
       var a=k[0],b=k[1],za=z0+fw-8,zb=H-fw+8,w=62;
