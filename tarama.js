@@ -66,7 +66,7 @@ async function sor(b64,ops){ops=ops||{};var key=GEM.al('armode_gem_key');if(!key
       var ac=new AbortController(),ilk=setTimeout(function(){ac.abort()},15000),hep=setTimeout(function(){ac.abort()},40000);if(ops.iptal)ops.iptal(function(){ac.abort()});
       try{var ge={temperature:0,maxOutputTokens:8192,responseMimeType:'application/json',responseSchema:ops.sema||SEMA};if(!d)ge.thinkingConfig=/2\.5/.test(m)?{thinkingBudget:0}:{thinkingLevel:'minimal'};
         var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-          body:JSON.stringify({systemInstruction:{parts:[{text:ops.sis||SISTEM}]},contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'Bu fotoğrafı analiz et.'}]}],generationConfig:ge})});
+          body:JSON.stringify({systemInstruction:{parts:[{text:ops.sis||SISTEM}]},contents:[{role:'user',parts:(ops.ek||[]).concat([{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'Bu fotoğrafı analiz et.'}])}],generationConfig:ge})});
         if(!r.ok){var eb='';try{eb=(await r.json()).error.message||''}catch(x){}
           if(r.status===404){yok[m]=Date.now()+6048e5;GEM.yaz('armode_tara_yok',JSON.stringify(yok))}
           if(/api.?key/i.test(eb)||r.status===401)throw Object.assign(new Error('anahtar geçersiz'),{dur:1});
@@ -78,7 +78,7 @@ async function sor(b64,ops){ops=ops||{};var key=GEM.al('armode_gem_key');if(!key
           if(ops.ara&&met.length-sonP>120){sonP=met.length;var y=yarim(met);if(y&&y.walls)ops.ara(y)}}
         if(tam.trim())satir(tam);
         var j=null;try{j=JSON.parse(met.replace(/^```(json)?|```$/g,'').trim())}catch(x){j=yarim(met)}
-        if(j&&(ops.sema?Array.isArray(j.items):Array.isArray(j.walls)&&j.walls.length))return {j:j,model:m,ms:Math.round(performance.now()-t0)};
+        if(j&&(ops.gecerli?ops.gecerli(j):ops.sema?Array.isArray(j.items):Array.isArray(j.walls)&&j.walls.length))return {j:j,model:m,ms:Math.round(performance.now()-t0)};
         hata=j?'fotoğrafta duvar bulunamadı':'cevap okunamadı';break}
       catch(x){if(x.dur)throw x;if(ops.durdu&&ops.durdu())throw new Error('durduruldu');hata=navigator.onLine===false?'internet yok':x.name==='AbortError'?'Google süresinde cevap vermedi':'cevap alınamadı';break}
       finally{clearTimeout(ilk);clearTimeout(hep)}}}
@@ -453,5 +453,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 window.ARTARA={ac:ac,kapat:kapa,acik:acik,geri:geri,ses:ses,lazer:lazer,arsiv:arsiv,ARS:ARS,
   /* açık odada "duvar tara" düğmesi yalnız işe yarayacaksa görünür */
   dugme:function(o){if(!o||!o.dirs||o.serbest)return '';var n=o.dirs.length,bos=o.dirs.some(function(d,i){return !taranmis(o,i+1)}),v=o.dirs.some(function(d,i){return taranmis(o,i+1)});if(!GEM.acik()&&!v)return '';if(!o.acik&&!(bos&&v))return '';return '<button class="btn ana" data-tara="bagla" style="width:100%;margin-bottom:8px">'+CI('foto')+'Duvar tara ve bağla</button>'},
-  _:{SEMA:SEMA,SISTEM:SISTEM,yarim:yarim,cevir:cevir,izd:izd,hedef:hedef,bagla:bagla,kapat:kapat,kapanir:kapanir,koseBirlestir:koseBirlestir,durum:function(){return T},hazirla:hazirla}};
+  _:{sor:sor,SEMA:SEMA,SISTEM:SISTEM,yarim:yarim,cevir:cevir,izd:izd,hedef:hedef,bagla:bagla,kapat:kapat,kapanir:kapanir,koseBirlestir:koseBirlestir,durum:function(){return T},hazirla:hazirla}};
 })();
