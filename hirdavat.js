@@ -191,8 +191,10 @@ function yeni(){tusKapat();var o=document.createElement('div'),b='adet';o.classN
 /* ilave varsa ne basılacağını sorar: hepsi bölüm bölüm ya da yalnız biri */
 function pdf(){var h=Y();if(!h){ac();return}tusKapat();var l=bol(h).map(function(p,i){return i}).filter(function(i){return sayB(bol(h)[i])});if(!l.length){toast('Önce adet ya da metre girin');return}
   if(bol(h).length<2||l.length===1&&!l[0]){pdfYap(l);return}
-  var M=l.length>1?[['Hepsi · ilaveler ayrı',function(){pdfYap(l)}]]:[];l.slice().reverse().forEach(function(i){M.push(['Yalnız '+(i?bolAd(i)+' · '+gun(bol(h)[i].t):'ilk liste'),function(){pdfYap([i])}])});sozKaydetMenu(M,'PDF al')}
-async function pdfYap(sec){var h=Y(),B=bol(h),L=[],bas1=B.length>1,tek=sec.length===1&&sec[0]?bolAd(sec[0]):'';sec.forEach(function(i){liste(B[i]).forEach(function(id,k){L.push({id:id,p:B[i],bas:bas1&&!tek&&!k?i:-1})})});
+  var M=l.length>1?[['Hepsi · tek liste',function(){pdfYap(l,1)}],['Hepsi · ilaveler ayrı',function(){pdfYap(l)}]]:[];l.slice().reverse().forEach(function(i){M.push(['Yalnız '+(i?bolAd(i)+' · '+gun(bol(h)[i].t):'ilk liste'),function(){pdfYap([i])}])});sozKaydetMenu(M,'PDF al')}
+/* bölümleri tek listede toplar: aynı kalem ve aynı birim tek satır olur; birimi farklıysa ayrı satır kalır */
+function topla(B){var R=[],v={};SIRA.concat(oz().map(function(o){return o.id})).concat([].concat.apply([],B.map(function(p){return Object.keys(p.q||{})}))).filter(function(i,n,a){return a.indexOf(i)===n}).forEach(function(id){B.forEach(function(p){var n=p.q&&p.q[id];if(!(n>0)||!bil(id))return;var b=birim(id,p),k=id+'|'+b;if(!v[k]){v[k]={id:id,p:{q:{},b:{}},bas:-1};v[k].p.q[id]=0;v[k].p.b[id]=b;R.push(v[k])}v[k].p.q[id]=Math.round((v[k].p.q[id]+n)*100)/100})});return R}
+async function pdfYap(sec,birles){var h=Y(),B=bol(h),L=[],bas1=B.length>1,tek=sec.length===1&&sec[0]?bolAd(sec[0]):'';sec.forEach(function(i){liste(B[i]).forEach(function(id,k){L.push({id:id,p:B[i],bas:bas1&&!tek&&!k?i:-1})})});if(birles)L=topla(sec.map(function(i){return B[i]}));
   await logoHazir();try{await document.fonts.load('400 24px "IBM Plex Sans"');await document.fonts.load('700 24px "IBM Plex Sans"')}catch(x){}
   var W=1240,H=1754,M=80,G=W-2*M,F='"IBM Plex Sans",sans-serif',say=[],c,g,y,is=adi(h),KO=[M,M+70,M+720,M+860,M+970,W-M];
   function sar(t,w){var l=[],s='';String(t).split(/\s+/).forEach(function(k){var d=s?s+' '+k:k;if(s&&g.measureText(d).width>w){l.push(s);s=k}else s=d});l.push(s);return l}
@@ -220,6 +222,7 @@ function basHarf(t){return t.replace(/(^|\s)(\S)/g,function(a,b,c){return b+c.to
 function ses(s){var u=$('hrdEkran'),m;if(/^hırdavat ilave(?: ekle)?$/.test(s))s='hırdavat ilave';
   if(m=s.match(/^yeni hırdavat(?: listesi)?(?: (?:aç|ekle|yap))?(?: (.+))?$/)){ac();if(m[1]){if($('hrYeniE'))$('hrYeniE').remove();listeKur(basHarf(m[1]));SEC='kalem';ciz(1);toast(adi(Y())+' listesi açıldı')}else if(!$('hrYeniE'))musteri();return true}
   if(m=s.match(/^(.+?) hırdavat (?:listesi|listesini)(?: aç| göster)?$/)){var L=kayitlar(),q=sirali().filter(function(k){return uyar(adi(L[k]),m[1])});if(!q.length)q=sirali().filter(function(k){return uyar(adi(L[k]),m[1].replace(/(?:'?n?[ıiuü]n)$/,''))});if(!u)ac();if(q.length){if($('hrYeniE'))$('hrYeniE').remove();listeAc(q[0])}else toast('Bu adla kayıtlı liste yok');return true}
+  if(/^(?:hırdavat )?(?:hepsini )?tek liste(?: olarak)?(?: pdf)?(?: al| yap| gönder)?$/.test(s)&&(u||/^hırdavat/.test(s))&&D()){var tb=bol(Y()).map(function(p,i){return i}).filter(function(i){return sayB(bol(Y())[i])});if(!tb.length){toast('Önce adet ya da metre girin');return true}var ck=document.querySelector('.cks.ac');if(ck)ck.remove();pdfYap(tb,1);return true}
   if(/^(hırdavat|hırdavat listesi|hırdavat listem|hırdavatlar)(ni|yi|ı)?( aç| göster)?$/.test(s)){ac();return true}
   if(/^hırdavat (listesi(ni)? )?pdf( al| yap| çıkar)?$/.test(s)){if(!D()){ac();return true}if(!u)ac('liste');pdf();return true}
   var on=/^hırdavat(a)? /.test(s);if((!u||$('pdfEkran')||$('hrYeniE'))&&!on)return false;if(on)s=s.replace(/^hırdavat(a)? /,'').replace(/ ekle$/,'');
