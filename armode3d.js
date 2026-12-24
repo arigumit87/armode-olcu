@@ -578,6 +578,10 @@ function canliSahne(c){
   Object.keys(CS.M).forEach(function(k){if(!V[k])canliAt(k)});
   CS.ot=c.ot;CS.n=c.moduller.length;return CS}
 function canliAt(k){var g=CS.M[k];CS.sc.remove(g);g.traverse(function(m){if(m.geometry)m.geometry.dispose()});delete CS.M[k]}
+/* X-ray: çizim anında yüzeyler saydamlaşır, kenar çizgileri öne çıkar; sonra malzemeler eski haline döner */
+function xrayCiz(sc,cam){if(!window.XRAY||window.__d3cizgi){renderer.render(sc,cam);return}
+  var L=[],G=new Set();sc.traverse(function(m){if(!m.isMesh)return;[].concat(m.material).forEach(function(q){if(!q||G.has(q))return;G.add(q);L.push([q,q.transparent,q.opacity,q.depthWrite,q.visible]);if(q===MAT.occ){q.visible=false;return}if(!q.transparent){q.transparent=true;q.opacity=.2;q.needsUpdate=true}q.depthWrite=false})});
+  try{renderer.render(sc,cam)}finally{L.forEach(function(e){var q=e[0];if(q.transparent!==e[1])q.needsUpdate=true;q.transparent=e[1];q.opacity=e[2];q.depthWrite=e[3];q.visible=e[4]})}}
 window.ARMODE3D={
   /* c: ciz()'in sakladığı kare, (ux0,uy0,uw,uh): görünen alan (svg birimi), pw/ph: piksel. Tuvali döndürür */
   canli:function(c,ux0,uy0,uw,uh,pw,ph){
@@ -591,7 +595,7 @@ window.ARMODE3D={
     cam.projectionMatrix.makePerspective(m.geriX(ux0)*s,m.geriX(ux0+uw)*s,-m.geriY(uy0)*s,-m.geriY(uy0+uh)*s,n,far);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     if(EDGE)EDGE.color.set(0x1f2937);if(cv.parentNode)cv.parentNode.removeChild(cv);
-    renderer.render(S.sc,cam);return cv},
+    xrayCiz(S.sc,cam);return cv},
   canliSil:function(){if(CS){CS.k=null;CS.ot=null}},
   canliBilgi:function(){return renderer?{cagri:renderer.info.render.calls,ucgen:renderer.info.render.triangles}:null},
   createSolidPanel:createSolidPanel,
@@ -617,7 +621,7 @@ window.ARMODE3D={
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(EDGE)EDGE.color.set(cizgi?0x000000:0x1f2937);
       var guc=(hizli||!o.rnd)?0:window.RFXG?(window.RFXG.ao?1:0):0.75; /* döndürürken derinlik efekti yok */
-      if(cizgi||!guc)renderer.render(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
+      if(cizgi||!guc||window.XRAY)xrayCiz(sc,cam);else try{derinCiz(sc,cam,pw,ph,n,far,guc)}catch(x){renderer.setRenderTarget(null);renderer.render(sc,cam)}
       if(ov){var cv_=renderer.domElement;ov.pos(cv_,x0,y0,w,h);if(cv_.parentNode!==ov.host)ov.host.appendChild(cv_);return ''}
       else if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);
       if(sc.__tek)sc.traverse(function(m){if(m.geometry)m.geometry.dispose()});var url=renderer.domElement.toDataURL(hizli?'image/webp':'image/png',0.8); /* döndürürken hızlı sıkıştırma */
