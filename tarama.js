@@ -388,7 +388,7 @@ async function tara(){var t=T;if(!t||!t.api)return;if(!GEM.hazir()){t.tar=0;duru
   t.tar=1;t.sec=null;t.dur=null;var iptal=false;cizgi(true);alt();durum('Taranıyor…');
   var ek2=null,isle=function(j){var c=cevir(j);if(!c)return;tamamlaEl(c,ek2);ayikla(c);if(t.tavTam)delete c.tf;var esk=t.olc;Object.assign(t,c);t.olc=esk;ist()};
   var ikinci=sor(t.api,{sis:SISTEM2,sema:SEMA2,durdu:function(){return iptal}}).then(function(q){ek2=q.j},function(){});
-  try{var r=await sor(t.api,{model:MODELD,dusun:'medium',tok:16000,ilk:50000,ms:80000,ara:function(j){if(T===t){isle(j);durum('Taranıyor… '+t.duv.length+' yüzey, '+t.el.length+' eleman')}},iptal:function(f){t.dur=function(){iptal=true;f()}},durdu:function(){return iptal}});if(T!==t)return;await Promise.race([ikinci,new Promise(function(o){setTimeout(o,8000)})]);if(T!==t)return;isle(r.j);t.model=r.model;t.tar=0;
+  try{var r=await sor(t.api,{model:MODELD,dusun:'low',tok:12000,ilk:15000,ms:35000,ara:function(j){if(T===t){isle(j);durum('Taranıyor… '+t.duv.length+' yüzey, '+t.el.length+' eleman')}},iptal:function(f){t.dur=function(){iptal=true;f()}},durdu:function(){return iptal}});if(T!==t)return;await Promise.race([ikinci,new Promise(function(o){setTimeout(o,8000)})]);if(T!==t)return;isle(r.j);t.model=r.model;t.tar=0;
     durum('<b>'+t.el.length+' eleman</b> · '+(r.ms/1000).toFixed(1).replace('.',',')+' sn. <b>~ olanlar tahmin:</b> dokunup milimetresine kadar yazın (98,5) ya da lazerle gönderin.');t.sec=null;t.f=null;t.sayi=''}
   catch(x){if(T!==t)return;t.tar=0;durum('<b>Taranamadı:</b> '+kac(x.message||x)+'. Fotoğraf duruyor; tekrar deneyin ya da elle işaretleyin.');t.sec={d:t.ana}}
   t.dur=null;cizgi(false);alt();ist();taslak()}
