@@ -215,10 +215,10 @@ function kapakSirasi(P,it,x,za,zu,n,kulpYeri,cam){
   if(it.ktip==='cam')cam=true;
   var yon=it.yon;if(yon==='cift'&&x.G>=300)n=2;else if(yon==='kalkar'){n=1;kulpYeri='yatay'}
   var bs=Math.max(x.kalSol?3:1.5,x.ins[0]),bg=Math.max(x.kalSag?3:1.5,x.ins[1]);
-  if(it.mt==='ukalk'||it.mt==='u2kalk'){ /* kalkar: alt ve üst yatay kapak, her birinin ortasında yatay kulp */
+  if(it.mt==='ukalk'||it.mt==='u2kalk'){ /* kalkar: üst 2'de ve 50 cm'den alçakta tek kapak, yüksekte alt + üst kapak; kulp kapağın ortasında yatay */
     if(x.G-bs-bg<100)return;
-    var zm=(za+zu)/2,wk=x.G-bs-bg,cx=(bs+x.G-bg)/2,zs=[[za,zm-1.5],[zm+1.5,zu-3]];
-    for(var q=0;q<2;q++){var a0=zs[q][0],a1=zs[q][1],zc=(a0+a1)/2;
+    var zm=(za+zu)/2,wk=x.G-bs-bg,cx=(bs+x.G-bg)/2,zs=/^u2/.test(it.mt)||it.yuk<500?[[za,zu-3]]:[[za,zm-1.5],[zm+1.5,zu-3]];
+    for(var q=0;q<zs.length;q++){var a0=zs[q][0],a1=zs[q][1],zc=(a0+a1)/2;
       if(q===0&&x.gola)a0=za-20;
       if(cam)camKapak(P,x,bs,x.G-bg,a0,a1);else kapak(P,x,bs,x.G-bg,a0,a1,[cx-wk*0.15,cx+wk*0.15,zc-7,zc+7])}
     return}
@@ -485,7 +485,7 @@ function modul(grup,f,o){
   if(mt==='ser'&&!cekSayisi(it)&&!kapakSayisi(it)){P(0,G,0,D,Z,Tz,x.govde);return}
   if(mt==='krf'||mt==='ukrf'){acikKutu(P,it,x);if(kutuKapakli(it))kapakSirasi(P,it,x,Z,Tz+3,G<=450?1:2,Z>=1000?'alt':'orta');return}
   if(/^(kose|uko|u2kok?|vko|vkou|eko|ekou)$/.test(mt)){if(it.ters){var P0=P;P=function(a,b){P0.apply(null,[G-b,G-a].concat([].slice.call(arguments,2)))}}govde(P,it,x);var A2=Z+x.baza,kp=Math.min(G-300,500,Math.max(300,G-(it.der||580)));if(!/^u2kok?$/.test(mt))P(T,G-T,ARK,D-20,(A2+Tz)/2-9,(A2+Tz)/2+9,x.govde);P(kp+1.5,G,D,D+T,A2,Tz-3,x.kapakRenk);
-    if(mt==='u2kok'){var zo=(A2+Tz-3)/2;[[A2,zo-1.5],[zo+1.5,Tz-3]].forEach(function(z){var zc=(z[0]+z[1])/2;kapak(P,x,1.5,kp-1.5,z[0],z[1],[kp*.25,kp*.75,zc-7,zc+7])});return}
+    if(mt==='u2kok'){var zc=(A2+Tz-3)/2;kapak(P,x,1.5,kp-1.5,A2,Tz-3,[kp*.25,kp*.75,zc-7,zc+7]);return}
     var h0=Z>=1000?A2+45:Tz-225;kapak(P,x,1.5,kp-1.5,A2,Tz-3,[38,52,h0,h0+180]);return}
   if(mt==='cam'){ /* dikmeler 18, üst tabla 18: üçü 45° gönyeli; makine 60 cm geniş, 85 cm yüksek, dikmelere 0,7 cm boşluk */
     P(0,T,0,D,Z,Tz,x.govde,false,null,'L');P(G-T,G,0,D,Z,Tz,x.govde,false,null,'R');P(0,G,0,D,Tz-T,Tz,x.govde,false,null,'U');
