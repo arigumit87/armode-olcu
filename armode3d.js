@@ -484,7 +484,8 @@ function modul(grup,f,o){
   if(mt==='urf'){P(0,G,0,D,Z,Z+T,x.govde);P(0,G,0,D,Z+T,Z+2*T,x.govde);return}
   if(mt==='ser'&&!cekSayisi(it)&&!kapakSayisi(it)){P(0,G,0,D,Z,Tz,x.govde);return}
   if(mt==='krf'||mt==='ukrf'){acikKutu(P,it,x);if(kutuKapakli(it))kapakSirasi(P,it,x,Z,Tz+3,G<=450?1:2,Z>=1000?'alt':'orta');return}
-  if(/^(kose|uko|u2ko|vko|vkou|eko|ekou)$/.test(mt)){if(it.ters){var P0=P;P=function(a,b){P0.apply(null,[G-b,G-a].concat([].slice.call(arguments,2)))}}govde(P,it,x);var A2=Z+x.baza,kp=Math.min(G-300,500,Math.max(300,G-(it.der||580)));if(mt!=='u2ko')P(T,G-T,ARK,D-20,(A2+Tz)/2-9,(A2+Tz)/2+9,x.govde);P(kp+1.5,G,D,D+T,A2,Tz-3,x.kapakRenk);
+  if(/^(kose|uko|u2kok?|vko|vkou|eko|ekou)$/.test(mt)){if(it.ters){var P0=P;P=function(a,b){P0.apply(null,[G-b,G-a].concat([].slice.call(arguments,2)))}}govde(P,it,x);var A2=Z+x.baza,kp=Math.min(G-300,500,Math.max(300,G-(it.der||580)));if(!/^u2kok?$/.test(mt))P(T,G-T,ARK,D-20,(A2+Tz)/2-9,(A2+Tz)/2+9,x.govde);P(kp+1.5,G,D,D+T,A2,Tz-3,x.kapakRenk);
+    if(mt==='u2kok'){var zo=(A2+Tz-3)/2;[[A2,zo-1.5],[zo+1.5,Tz-3]].forEach(function(z){var zc=(z[0]+z[1])/2;kapak(P,x,1.5,kp-1.5,z[0],z[1],[kp*.25,kp*.75,zc-7,zc+7])});return}
     var h0=Z>=1000?A2+45:Tz-225;kapak(P,x,1.5,kp-1.5,A2,Tz-3,[38,52,h0,h0+180]);return}
   if(mt==='cam'){ /* dikmeler 18, üst tabla 18: üçü 45° gönyeli; makine 60 cm geniş, 85 cm yüksek, dikmelere 0,7 cm boşluk */
     P(0,T,0,D,Z,Tz,x.govde,false,null,'L');P(G-T,G,0,D,Z,Tz,x.govde,false,null,'R');P(0,G,0,D,Tz-T,Tz,x.govde,false,null,'U');
