@@ -2811,7 +2811,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='25.12 01:30';
+var SURUM='25.12 01:45';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -5560,19 +5560,25 @@ function pdfGoster(ham,ad,sig0){
     e.querySelectorAll('.pdfSc').forEach(function(c){c.onchange=function(){secili[+c.dataset.n]=c.checked;sayYaz()}})}
   ciz();
   /* iki parmakla yaklaştırma (1x–6x) ve çift dokunuşla 2,5x */
-  (function(){var sc=$('pdfKay2'),ic=$('pdfIc'),z=1,z0=1,d0=0,fx=0,fy=0,son=0;
+  (function(){var sc=$('pdfKay2'),ic=$('pdfIc'),z=1,z0=1,d0=0,fx=0,fy=0,bas=null,onc=null;
     function uygula(nz){z=Math.max(1,Math.min(6,nz));ic.style.width=(z*100)+'%';ic.style.maxWidth=(z*900)+'px'}
     function orta(t){var r=sc.getBoundingClientRect();return {x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top}}
     function mes(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
     sc.addEventListener('touchstart',function(ev){
       if(ev.touches.length===2){var m=orta(ev.touches);d0=mes(ev.touches);z0=z;fx=(sc.scrollLeft+m.x-ic.offsetLeft)/ic.offsetWidth;fy=(sc.scrollTop+m.y)/ic.offsetHeight}
-      else if(ev.touches.length===1){var n=Date.now(),t=ev.touches[0];if(n-son<300){var r=sc.getBoundingClientRect(),x=t.clientX-r.left,y=t.clientY-r.top,a=(sc.scrollLeft+x-ic.offsetLeft)/ic.offsetWidth,b=(sc.scrollTop+y)/ic.offsetHeight;uygula(z>1.2?1:2.5);sc.scrollLeft=a*ic.offsetWidth+ic.offsetLeft-x;sc.scrollTop=b*ic.offsetHeight-y;son=0;ev.preventDefault()}else son=n}
+      if(ev.touches.length===1){var t=ev.touches[0];bas={x:t.clientX,y:t.clientY,n:Date.now(),st:sc.scrollTop,sl:sc.scrollLeft}}else{bas=null;onc=null}
     },{passive:false});
     sc.addEventListener('touchmove',function(ev){
+      if(bas&&Math.hypot(ev.touches[0].clientX-bas.x,ev.touches[0].clientY-bas.y)>10){bas=null;onc=null}
       if(ev.touches.length!==2||!d0)return;ev.preventDefault();
       var m=orta(ev.touches);uygula(z0*mes(ev.touches)/d0);
       sc.scrollLeft=fx*ic.offsetWidth+ic.offsetLeft-m.x;sc.scrollTop=fy*ic.offsetHeight-m.y},{passive:false});
-    sc.addEventListener('touchend',function(ev){if(ev.touches.length<2)d0=0});
+    /* çift dokunuş: iki kısa, kıpırdamadan ve aynı yere dokunuş; hızlı kaydırma sayılmaz */
+    sc.addEventListener('touchend',function(ev){if(ev.touches.length<2)d0=0;var b=bas,n=Date.now();bas=null;
+      if(!b||ev.touches.length||n-b.n>250||Math.abs(sc.scrollTop-b.st)>3||Math.abs(sc.scrollLeft-b.sl)>3||(ev.target.closest&&ev.target.closest('label'))){onc=null;return}
+      if(!onc||b.n-onc.n>300||Math.hypot(b.x-onc.x,b.y-onc.y)>30){onc={x:b.x,y:b.y,n:n};return}
+      onc=null;var r=sc.getBoundingClientRect(),x=b.x-r.left,y=b.y-r.top,a=(sc.scrollLeft+x-ic.offsetLeft)/ic.offsetWidth,c=(sc.scrollTop+y)/ic.offsetHeight;uygula(z>1.2?1:2.5);sc.scrollLeft=a*ic.offsetWidth+ic.offsetLeft-x;sc.scrollTop=c*ic.offsetHeight-y;ev.preventDefault()},{passive:false});
+    sc.addEventListener('touchcancel',function(){d0=0;bas=null;onc=null});
   })();
   /* sayfa seçimi: tik konulan sayfalar kaydedilir, gönderilir, yazdırılır */
   function sec(){return say.filter(function(u,i){return secili[i]})}
