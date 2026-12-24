@@ -703,7 +703,7 @@ html body.giris #app{padding-bottom:84px;gap:0}
 <script src="ek6.js?v=2312-2300"></script>
 <script src="foto.js?v=1912-1620"></script>
 <script src="tarama.js?v=2412-1000"></script>
-<script src="hirdavat.js?v=2412-1330"></script>
+<script src="hirdavat.js?v=2412-1400"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -2798,7 +2798,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='24.12 13:30';
+var SURUM='24.12 14:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4271,7 +4271,7 @@ var SES_YARDIM=[
  ['Perspektif ve render',['iki nokta aç / iki nokta kapat','x ray aç / x ray kapat (röntgen)','render al, sonra: sahne 1 kaydet / sahne 2 / sahne 1 yenile','sahneleri renderla','render durdur','render galerisi']],
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz','levha 366 / levha 280']],
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
- ['Hırdavat listesi',['hırdavat listesi','raf pimi 40 adet / kulp 224 12 adet / led şerit 6 metre','hırdavat raf pimi 40 adet (ekran kapalıyken)','raf pimi sil','raf pimi adını vantuzlu pim yap','listem / kalemler','kendi kalemim','hırdavat pdf']],
+ ['Hırdavat listesi',['hırdavat listesi','yeni hırdavat listesi ahmet yılmaz','ahmet yılmaz hırdavat listesini aç','kayıtlı listeler','müşteri adı ahmet yılmaz','raf pimi 40 adet / kulp 224 12 adet / led şerit 6 metre','hırdavat raf pimi 40 adet (ekran kapalıyken)','raf pimi sil','raf pimi adını vantuzlu pim yap','listem / kalemler','kendi kalemim','hırdavat pdf']],
  ['Tesisat',['tesisat','elektrik / su / ısıtma bölümü','priz / anahtar / evye / kombi / doğalgaz']],
  ['Sözleşme',['sözleşmeler / teklifler (o bölümün listesini açar)','logoyu gizle / logoyu göster','firma telefonu 0555… / firma adresi …','yeni sözleşme / yeni teklif','otomatik teklif, sonra: gövde fiyatı 900 / kâr 20 / kdv 10 / kdv 20 / kdv hariç / teklifi oluştur','Ahmet teklifini aç / Ahmet sözleşmesini aç','teklifi sözleşmeye aktar ya da Ahmet teklifini sözleşmeye aktar','gerçekçi yap (render görselini gerçekçi yapar)','sözleşmeye ekle (görseli sözleşmeye koyar)','şablonu göster (sözleşme listesinde)']],
  ['Hazır modül',['mobilya (önce bunu söyle)','buzdolabı / kombi dolabı / fırın boy / evye dolabı','iki kapaklı / tek kapaklı / iki çekmeceli / üç çekmeceli','üst iki kapaklı / üst tek kapaklı','bulaşık makinesi / ocak / davlumbaz / fırın dolabı','genişlik 70 / onayla','soldan 0 / sağdan 50','yanına koy','sola diz / sağa diz','mutfak alt modülleri / mutfak üst modülleri','(modüle dokunduktan sonra) sola kaydır / sağa kaydır 10','aynısından','mutfak / banyo / tv bölümü','tv ünitesi / köşe dolap / aspiratör / havluluk / çamaşır kurutma dolabı / kiler dolabı','diziyi kaydet (bir modüle dokunduktan sonra) / dizilerim / dizi 1 koy','render al (3B görünümde; JPG ve PDF kaydeder)','duvarları tam göster / duvarları şeffaf göster','kalınlaştırma ekle','sonraki takım / önceki takım / takım bej','tezgah aç / tezgah kapat / baza aç / taç kapat / led aç / ledleri gizle / ledleri göster / tamamlayıcılar aç','sol duvar dibine / sağ duvar dibine kalınlaştırma','modülü değiştir / buzdolabı yap (seçili modül yerine koyar)']],
@@ -4936,20 +4936,20 @@ function yedekSayfa(yeni){kaydet();var l=yedekListe();if(yeni!==false){YSEC={};Y
   var q=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')},n=l.filter(function(i){return YSEC[i]}).length;
   var kutu=function(on,at,ad,alt){return '<label class="ySatir"><input type="checkbox" '+at+(on?' checked':'')+'><span><b>'+ad+'</b>'+(alt?'<small>'+alt+'</small>':'')+'</span></label>'};
   var h='<h3 id="yBas">Yedekle</h3><div class="aKutu">'+kutu(n===l.length,'id="yHepsi"','Tümünü seç',n+' / '+l.length+' müşteri işaretli');
-  var sn_=Object.keys(sozler()).length;if(sn_)h+=kutu(YSOZ,'id="ySoz"','Sözleşme ve teklifler',sn_+' kayıt · kimlik ve fiyat bilgisi içerir');
+  var sn_=Object.keys(sozler()).length+HRDVT.say();if(sn_)h+=kutu(YSOZ,'id="ySoz"','Sözleşme, teklif ve hırdavat',sn_+' kayıt · kimlik ve fiyat bilgisi içerir');
   l.forEach(function(i){var f=DB.d[i],ft=fotoSayi(f);h+=kutu(YSEC[i],'data-ysec="'+q(i)+'"',q(f.ad||'Adsız'),(f.odalar||[]).length+' oda'+(ft?' · '+ft+' fotoğraf':'')+(f.gelen?' · gelen':''))});
   h+='</div><button class="btn ana" id="yTel">İşaretlileri telefona kaydet</button><button class="btn" id="yGonder">İşaretlileri gönder (bilgisayara)</button><label class="btn" style="display:block;text-align:center;cursor:pointer">Yedekten geri yükle<input type="file" id="yDosya" style="display:none"></label><button class="btn" id="dBitti">Kapat</button>';
   var y=$('sayfa').scrollTop;$('sayfa').innerHTML=h;$('perde').classList.add('ac');$('sayfa').scrollTop=yeni===false?y:0}
 /* sözleşme ve teklifler de yedeğe girer (müşterilerden ayrı kayıtlar) */
 var YSOZ=true,SOZSAB=['sozSablon','teklifSablon','sozMetinSablon','teklifMetinSablon','tkf','frm'];
-function sozPaket(){var p={l:sozler(),sab:{}};SOZSAB.forEach(function(k){if(DB[k])p.sab[k]=DB[k]});return p}
-function sozPaketAl(p){var L=sozler(),n=0,yer={};if(!p||typeof p.l!=='object'||!p.l)return 0;
+function sozPaket(){var p={l:sozler(),sab:{}};SOZSAB.forEach(function(k){if(DB[k])p.sab[k]=DB[k]});p.hrd=HRDVT.yedek();return p}
+function sozPaketAl(p){var L=sozler(),n=0,yer={};if(!p||typeof p.l!=='object'||!p.l)return 0;var hn=HRDVT.yedekAl(p.hrd);
   var iz=function(s){var c=Object.assign({},s);['t','turB','sozId','teklifId'].forEach(function(k){delete c[k]});c.isveren=String(c.isveren||'').replace(/( \(yedek\))+$/,'');return JSON.stringify(c,Object.keys(c).sort().concat(alt(c)))},alt=function(c){var a={};JSON.stringify(c,function(k,v){a[k]=1;return v});return Object.keys(a)},var_={};
   Object.keys(L).forEach(function(k){var_[iz(L[k])]=k});
   Object.keys(p.l).forEach(function(k){var s=p.l[k];if(!s||typeof s!=='object')return;var z=iz(s);if(var_[z]){yer[k]=var_[z];return}var y=JSON.parse(JSON.stringify(s)),id=k;if(L[id]){id='s'+Date.now().toString(36)+n;y.isveren=(y.isveren||'Adsız')+' (yedek)'}L[id]=y;yer[k]=id;var_[z]=id;n++;y.__y=1});
   Object.keys(L).forEach(function(k){var y=L[k];if(!y.__y)return;delete y.__y;['sozId','teklifId'].forEach(function(a){if(y[a]){if(yer[y[a]])y[a]=yer[y[a]];else delete y[a]}})});
-  SOZSAB.forEach(function(k){if(p.sab&&p.sab[k]&&!DB[k])DB[k]=p.sab[k]});DB.sozSablonV7=1;return n}
-function yedekPaket(){kaydet();var m={},n=0,sn=YSOZ?Object.keys(sozler()).length:0;yedekListe().forEach(function(i){if(YSEC[i]){m[i]=DB.d[i];n++}});if(!n&&!sn){toast('En az bir müşteri işaretleyin');return null}
+  SOZSAB.forEach(function(k){if(p.sab&&p.sab[k]&&!DB[k])DB[k]=p.sab[k]});DB.sozSablonV7=1;return n+hn}
+function yedekPaket(){kaydet();var m={},n=0,sn=YSOZ?Object.keys(sozler()).length+HRDVT.say():0;yedekListe().forEach(function(i){if(YSEC[i]){m[i]=DB.d[i];n++}});if(!n&&!sn){toast('En az bir müşteri işaretleyin');return null}
   var d=new Date(),k=function(x){return (x<10?'0':'')+x};
   return {n:n,ad:'armode-yedek-'+d.getFullYear()+'-'+k(d.getMonth()+1)+'-'+k(d.getDate())+'-'+k(d.getHours())+k(d.getMinutes()),j:JSON.stringify({sema:'armode-yedek',renkler:ARM6.ozYedek&&ARM6.ozYedek(),kimden:benimAd(),t:Date.now(),musteriler:m,sozler:YSOZ?sozPaket():undefined})}}
 function yedekIndir(p){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([p.j],{type:'application/json'}));a.download=p.ad+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
@@ -4971,7 +4971,7 @@ function yedekYukle(d){var m=d&&d.musteriler;if(!m||typeof m!=='object'){toast('
     if(var_[yedekIz(f)]){vardi++;return}var id=/^f\d+$/.test(i)?i:'f'+Date.now();
     if(DB.d[id]){var s=Date.now();while(DB.d['f'+s])s++;id='f'+s;f.ad=(f.ad||'Müşteri')+' (yedek)';delete f.driveId}
     f.id=id;f.kirli=true;DB.d[id]=f;var_[yedekIz(f)]=1;ek++});
-  var sy_=sozPaketAl(d.sozler);var yer=depoYaz();render();$('perde').classList.remove('ac');toast(!yer?'Kaydedilemedi: yer dolu':ek+' müşteri'+(sy_?', '+sy_+' sözleşme / teklif':'')+' geri yüklendi'+(vardi?' · '+vardi+' tanesi zaten vardı':''))}
+  var sy_=sozPaketAl(d.sozler);var yer=depoYaz();render();$('perde').classList.remove('ac');toast(!yer?'Kaydedilemedi: yer dolu':ek+' müşteri'+(sy_?', '+sy_+' sözleşme / teklif / hırdavat':'')+' geri yüklendi'+(vardi?' · '+vardi+' tanesi zaten vardı':''))}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#dYedek,#yTel,#yGonder');if(!t)return;if(t.id==='dYedek')yedekSayfa();else if(t.id==='yTel')yedekTel();else yedekGonder()});
 document.addEventListener('change',function(e){var t=e.target;
   if(t.id==='ySoz'){YSOZ=t.checked;yedekSayfa(false)}
@@ -5622,7 +5622,7 @@ async function driveGeri(){
     for(var i=0;i<l.length;i++){
       var x=await fetch('https://www.googleapis.com/drive/v3/files/'+l[i].id+'?alt=media',{headers:H});if(!x.ok)continue;
       var j;try{j=await x.json()}catch(e){continue}
-      if(j.sema==='armode-sozler'){if(j.sozler&&j.sozler.l){if(!sz)sz={l:{},sab:{}};Object.keys(j.sozler.l).forEach(function(a){var y=j.sozler.l[a],e_=sz.l[a];if(!e_||(y.t||y.kayit||0)>(e_.t||e_.kayit||0))sz.l[a]=y});sz.sab=Object.assign({},j.sozler.sab,sz.sab)}continue}
+      if(j.sema==='armode-sozler'){if(j.sozler&&j.sozler.l){if(!sz)sz={l:{},sab:{}};Object.keys(j.sozler.l).forEach(function(a){var y=j.sozler.l[a],e_=sz.l[a];if(!e_||(y.t||y.kayit||0)>(e_.t||e_.kayit||0))sz.l[a]=y});sz.sab=Object.assign({},j.sozler.sab,sz.sab);var hr_=j.sozler.hrd;if(hr_&&hr_.l){if(!sz.hrd)sz.hrd={l:{},oz:[],ad:{}};Object.keys(hr_.l).forEach(function(a){var y=hr_.l[a],e_=sz.hrd.l[a];if(y&&(!e_||(y.t||0)>(e_.t||0)))sz.hrd.l[a]=y});sz.hrd.oz=sz.hrd.oz.concat(hr_.oz||[]);sz.hrd.ad=Object.assign({},hr_.ad,sz.hrd.ad)}}continue}
       var f=j.musteri||{ad:j.dosya,odalar:j.odalar,kapilar:j.kapilar,kapiNot:j.kapiNot,not:j.not,tel:j.tel,konum:j.konum,t:Date.parse(l[i].modifiedTime)||Date.now()};
       if(!f||!Array.isArray(f.odalar))continue;f.driveId=l[i].id;f.driveSurum=2;
       var key=/^f\d+$/.test(f.id||'')?f.id:'f'+(n0+k);k++;m[key]=f;if(!ren&&j.renkler)ren=j.renkler}
@@ -5662,7 +5662,7 @@ async function yedekle(goster){
         f.driveId=(await res.json()).id}
       else if(!res.ok){if(res.status===401)throw new Error('401');throw new Error('Drive '+res.status)}
       f.kirli=false;f.driveSurum=2;n++}
-    var sp_=sozPaket(),sj_=JSON.stringify({sema:'armode-sozler',t:0,sozler:sp_}),sh_=0,sid_=null,ssay_=Object.keys(sp_.l).length;for(var h_=0;h_<sj_.length;h_++)sh_=(sh_*31+sj_.charCodeAt(h_))|0;sh_=sh_+':'+sj_.length;
+    var sp_=sozPaket(),sj_=JSON.stringify({sema:'armode-sozler',t:0,sozler:sp_}),sh_=0,sid_=null,ssay_=Object.keys(sp_.l).length+HRDVT.say();for(var h_=0;h_<sj_.length;h_++)sh_=(sh_*31+sj_.charCodeAt(h_))|0;sh_=sh_+':'+sj_.length;
     try{sid_=localStorage.getItem('armode_sozdrive')}catch(x){}var es_=null;try{es_=localStorage.getItem('armode_sozh')}catch(x){}
     if((ssay_||sid_)&&(!sid_||es_!==sh_)){var sr_=null;
       if(sid_){sr_=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+sid_+'?uploadType=media&fields=id',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},H),body:sj_});if(sr_.status===404)sid_=null}
