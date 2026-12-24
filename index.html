@@ -430,6 +430,7 @@ body.dinliyor .btn.mikBtn.on,body.dinliyor .mikBtn.on{box-shadow:0 0 0 4px rgba(
 .sl .e{font-size:12px;color:var(--soluk)}
 .sl input{font:600 16px var(--font-sayi);border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);border-radius:8px;padding:7px 9px;width:100%}
 #svg3d{touch-action:none;cursor:grab}
+.tusIsik{position:fixed;z-index:2147483000;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--grad,var(--lazer));color:#fff;box-shadow:0 0 0 2px var(--lazer),0 2px 12px rgba(0,0,0,.18);transition:opacity .2s}.tusIsik.son{opacity:0}
 #yuGz{position:absolute;z-index:3;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:.85}#yuGz.on{background:var(--lazer);color:#fff}
 #yuCz{width:30px!important;height:30px!important;min-width:0!important;margin:5px 5px 0 0}#yuCz svg{width:14px!important;height:14px!important}
 #yuCz{position:absolute;z-index:3;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:.9}
@@ -705,7 +706,7 @@ html body.giris #app{padding-bottom:84px;gap:0}
 <script src="ek6.js?v=2412-1520"></script>
 <script src="foto.js?v=1912-1620"></script>
 <script src="tarama.js?v=2412-2230"></script>
-<script src="odatara.js?v=2412-2255"></script>
+<script src="odatara.js?v=2412-2320"></script>
 <script src="hirdavat.js?v=2412-1500"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
@@ -2810,7 +2811,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='24.12 22:55';
+var SURUM='24.12 23:20';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3740,6 +3741,9 @@ function duvarSayfa(n){
       if(k==='İleri'){var L=liste();if(L[ix+1])L[ix+1].focus({preventScroll:true});else kapat()}else{kapat()}return}
     var c=k===','?'.':k;if(el._taze){el.value='';el._taze=false}if(c==='.'&&el.value.indexOf('.')>=0)return;el.value+=c});
 })();
+/* bütün tuş takımları: basılan tuş tema renginde yanar. Tuşlar basınca yeniden çizilse de ışık üstte kaldığından her basışta görünür */
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button'),p=b&&b.parentNode;if(!p||b.disabled||[].filter.call(p.children,function(q){return /^\d$/.test(q.textContent.trim())}).length<10)return;
+  var r=b.getBoundingClientRect(),c=getComputedStyle(b),d=document.createElement('div');d.className='tusIsik';d.setAttribute('aria-hidden','true');d.innerHTML=b.innerHTML;d.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+c.borderRadius+';font:'+c.font;document.body.appendChild(d);setTimeout(function(){d.classList.add('son')},130);setTimeout(function(){d.remove()},330)},true);
 var MV={x:0,y:0,z:1,k:''},MPT_={},MS=null,MVZ=0;
 /* yakınlaştırınca yazılar ekranda ilk görünen boyunda kalır */
 function yaziOlcek(sv,z){
