@@ -375,6 +375,21 @@ function tezgah(P,it){
 }
 
 function yatayKoy(P){var d=DY;DY=true;P.apply(null,[].slice.call(arguments,1));DY=d}
+/* panel radyatör: iki panel, dikey dilimler, üst ızgara, yan kapaklar, vana ve askılar */
+function petek(grup,f){
+  DY=false;
+  var P=yerlestirici(grup,f,null),it=f.it,G=it.gen,D=Math.max(60,it.der),Z=it.kot,H=Z+it.yuk,b='#f7f8fa',y='#e3e7ec',k='#aeb7c2',i,on=D-8;
+  P(0,G,25,33,Z,H-12,y);P(0,G,on-10,on,Z,H-12,b); /* arka ve ön panel */
+  [0,G-8].forEach(function(u){P(u,u+8,33,on-10,Z+10,H,y)}); /* yan kapaklar */
+  var n=Math.max(3,Math.round((G-60)/50)),a=(G-60)/n; /* dikey dilimler */
+  for(i=0;i<=n;i++)P(30+a*i-6,30+a*i+6,on,on+1.5,Z+35,H-45,'#b9c2cd',!window.__d3cizgi); /* uzaktan bakınca çizgiler üst üste binip kararmasın */
+  P(8,G-8,25,30,H-12,H,y);P(8,G-8,on-5,on,H-12,H,y);P(8,G-8,34,on-11,H-22,H-19,'#8b95a1'); /* üst ızgara */
+  var m=Math.max(4,Math.round(G/45));for(i=1;i<m;i++)P(G*i/m-2.5,G*i/m+2.5,30,on-5,H-12,H-4,y);
+  [G*.2,G*.8].forEach(function(u){P(u-15,u+15,0,25,Z+80,H-80,k)}); /* duvar askıları */
+  var s=it.off+G+90<=f.L?1:-1,u0=s>0?G:0,V=function(p,q,e0,e1,z0,z1,c){P(Math.min(u0+s*p,u0+s*q),Math.max(u0+s*p,u0+s*q),e0,e1,z0,z1,c)},e=D/2;
+  [H-70,Z+70].forEach(function(z,j){V(0,50,e-10,e+10,z-10,z+10,k);V(28,50,0,e+12,z-12,z+12,k); /* rakor + duvara giren boru */
+    V(24,54,0,5,z-22,z+22,'#dfe4ea');if(!j)V(50,85,e-18,e+18,z-18,z+18,'#ffffff')}); /* rozet, termostat başlığı */
+}
 /* oda kapısı, balkon kapısı, 2 kanatlı pencere: duvar boşluğunun içine kurulur (e<0 duvar içi, e>0 oda) */
 function dograma(grup,f){
   DY=false;
@@ -440,6 +455,7 @@ function dograma(grup,f){
   tut(hu,z0+1000,E1+6,1,yn);
 }
 function modul(grup,f,o){
+  if(f.it.mt==='ptk'){petek(grup,f);return}
   if(f.it.mt==='dgr'){dograma(grup,f);return}
   var mt0=f.it.mt||'alt';DY=mt0==='bzk'||mt0==='tac'||(mt0!=='kal'&&f.it.dyon==='yatay'); /* baza, taç hep yatay · kapama, kalınlaştırma, 18 mm düz hep dikey */
   var PC=yerlestirici(grup,f,null),it=f.it,H=o.h||2600,mt=it.mt||'alt',gc=ARM6.grupCol(o,mt==='bzk'?'b':mt==='tac'?'t':'k'),gcB=ARM6.grupCol(o,'b'),renkli=it.renk!=null||it.grenk!=null||it.ahs!=null||(/^(kal|bzk|tac)$/.test(mt)&&!!gc),kil=o.clay&&!renkli?{kulp:TAKIMLAR[TKI][4],ic:{}}:null,P=yerlestirici(grup,f,kil);
@@ -532,6 +548,7 @@ function kose(f){
   if(it.mt==='tzg'){z0=it.yuk;z1=Math.max(1480,it.yuk+30)}
   if(it.mt==='tac'){z1=z0+it.yuk}
   var us=[0,G],es=[0,D+30];
+  if(it.mt==='ptk')us=[-100,G+100];
   if(it.mt==='dgr'){us=[-100,G+100];es=[-200,140];z0-=50;z1+=100}
   us.forEach(function(u){es.forEach(function(e){[z0,z1].forEach(function(z){out.push([f.x+f.ux*u+f.nx*e,f.y-f.uy*u-f.ny*e,z])})})});
   return out;
@@ -571,7 +588,7 @@ function canliSahne(c){
   if(CS.k===null){Object.keys(CS.M).forEach(canliAt);CS.k=1}
   KIL=!!c.o.clay;KRN=!!c.o.rnd;var K=ARM6.kor(c.o),ek=JSON.stringify([c.o.clay,c.o.h,c.o.kgz,c.o.rnd,window.DKO,TAKIMLAR[TKI],TAMD,ARM6.grupCol(c.o,'k'),ARM6.grupCol(c.o,'b'),ARM6.grupCol(c.o,'t')]),V={},yeni=[];
   function al(k,yap){var a=k,i=1;while(V[a])a=k+'#'+i++;V[a]=1;if(!CS.M[a]){var g=new THREE.Group();yap(g);CS.M[a]=birlestir(g);CS.sc.add(CS.M[a])}yeni.push(CS.M[a]);return CS.M[a]}
-  c.moduller.forEach(function(f){f.kor=null;var it=f.it,ks=K.list.filter(function(q){return q.it===it}).map(function(q){return [q.u0,q.u1,q.e0,q.e1,q.z0,q.z1]}),k=ek+JSON.stringify([f,it.mt==='dgr'?0:[K.ins.get(it),ks,ARM6.renk(it,'g'),ARM6.renk(it,'k'),ARM6.takim(it),it.mt==='kal'?ARM6.kalRenk(c.o,it):0]],function(a,v){return a==='gz'||a==='ii'||typeof v==='function'?undefined:v});f.kor=K;al(k,function(g){modul(g,f,c.o)})});
+  c.moduller.forEach(function(f){f.kor=null;var it=f.it,ks=K.list.filter(function(q){return q.it===it}).map(function(q){return [q.u0,q.u1,q.e0,q.e1,q.z0,q.z1]}),k=ek+JSON.stringify([f,it.mt==='dgr'||it.mt==='ptk'?0:[K.ins.get(it),ks,ARM6.renk(it,'g'),ARM6.renk(it,'k'),ARM6.takim(it),it.mt==='kal'?ARM6.kalRenk(c.o,it):0]],function(a,v){return a==='gz'||a==='ii'||typeof v==='function'?undefined:v});f.kor=K;al(k,function(g){modul(g,f,c.o)})});
   CS.G=yeni;
   /* duvar örtücüleri: her duvar ayrı küme, gizlenen duvarınki kameraya göre açılıp kapanır */
   if(c.occ.length){if(!MAT.occ)MAT.occ=new THREE.MeshStandardMaterial({colorWrite:false,transparent:false,opacity:1,side:THREE.DoubleSide,depthWrite:true,depthTest:true});
