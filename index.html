@@ -675,6 +675,25 @@ html body.giris #app{padding-bottom:84px;gap:0}
 </div>
 <script>setTimeout(function(){var e=document.getElementById('armode-splash');if(!e)return;e.classList.add('sp-git');setTimeout(function(){e.remove()},600)},2200)</script>
 <div class="app" id="app"></div>
+<style>#syC{position:fixed;right:0;top:165px;bottom:calc(84px + env(safe-area-inset-bottom));width:22px;z-index:3;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#syC.ac{display:block}body.giris #syC{display:none}
+#syC:before{content:"";position:absolute;right:7px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--cizgi)}
+#syC i{position:absolute;right:2px;top:0;width:12px;height:72px;border-radius:8px;background:var(--grad,var(--lazer));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;box-sizing:border-box;transition:width .12s}
+#syC i svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#syC.bas i{width:20px;box-shadow:0 0 0 3px var(--lazer-acik)}</style>
+<div id="syC" aria-label="Sayfayı kaydır"><i><svg viewBox="0 0 12 12"><path d="M2 8l4-4 4 4"/></svg><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></i></div>
+<script>/* sağ kenardaki sayfa çubuğu: çizim ekranı kaplayınca sayfa buradan kaydırılır */
+(function(){var c=document.getElementById('syC'),t=c.firstChild,D=null,q=0;
+function kap(){var h=document.documentElement,b=document.body;return b.scrollHeight>b.clientHeight+2&&h.scrollHeight<=h.clientHeight+2?b:h}window.syKap=kap;
+function yol(){var k=kap();return Math.max(1,k.scrollHeight-k.clientHeight)}
+function yer(){q=0;var y=yol();c.classList.toggle('ac',y>40);t.style.transform='translateY('+Math.max(0,Math.min(1,kap().scrollTop/y))*(c.clientHeight-72)+'px)'}
+function iste(){if(!q)q=requestAnimationFrame(yer)}
+function git(e){var r=c.getBoundingClientRect();kap().scrollTo({top:Math.max(0,Math.min(1,(e.clientY-r.top-D)/Math.max(1,r.height-72)))*yol(),behavior:'instant'})}
+c.addEventListener('pointerdown',function(e){e.preventDefault();var r=t.getBoundingClientRect();D=e.clientY>=r.top&&e.clientY<=r.bottom?e.clientY-r.top:36;c.setPointerCapture(e.pointerId);c.classList.add('bas');git(e)});
+c.addEventListener('pointermove',function(e){if(D!==null)git(e)});
+function son(){D=null;c.classList.remove('bas')}c.addEventListener('pointerup',son);c.addEventListener('pointercancel',son);
+document.addEventListener('scroll',iste,{passive:true,capture:true});addEventListener('resize',iste);
+if(window.ResizeObserver)new ResizeObserver(iste).observe(document.getElementById('app'));iste()})()</script>
 <nav class="anav" id="anav" aria-label="Ana menü"><button type="button" data-anav="ana" class="on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Ana Sayfa</span></button><button type="button" data-anav="mus"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.500a4 4 0 0 1 0 7M18 14.500a7 7 0 0 1 4 6.500"/></svg><span>Müşteriler</span></button><button type="button" data-anav="olcu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.500v9L12 21l8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>3B Ölçüm</span></button><button type="button" data-anav="proje"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>Projeler</span></button><button type="button" data-anav="hesap"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500a6 6 0 0 1 11 0"/></svg><span>Hesabım</span></button></nav>
 <div class="alt-cubuk"><div>
   <button class="btn ana" id="bKaydet"><svg class="ci" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>Kaydet</button>
@@ -2811,7 +2830,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='25.12 04:30';
+var SURUM='25.12 04:45';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4457,7 +4476,7 @@ function sesCoz(s,ham){
   if(R(/^kanat (ölçüleri(ni)?|listesi(ni)?)( göster| aç)?$/)){var kn_=document.querySelector('#kapiEkran td[data-c="kanat"]');if(kn_)kn_.scrollIntoView({block:'nearest',inline:'end'});else toast($('kapiEkran')?'Henüz kanat ölçüsü yok':'Önce oda kapılarını açın');return true}
   if(R(/^(telefonu? )?rehberden( telefon)?( ekle| seç)?$/)){var rk_=document.getElementById('bRehber');if(rk_)rk_.click();else rehberdenTel();return true}
   if(S.giris&&R(/^(müşteriler|ölçümler|projeler|hesabım)( aç)?$/)){anaMenu({'müşteriler':'mus','ölçümler':'olcu','projeler':'proje','hesabım':'hesap'}[m[1]]);return true}
-  if(R(/^(aşağı|yukarı) kaydır$|^sayfayı (aşağı|yukarı)$/)){var yon_=(m[1]||m[2])==='aşağı'?1:-1,k=(u&&(u.querySelector('.kpTablo,.kt')||u.querySelector('#sayfa')))||document.scrollingElement;k.scrollBy(0,yon_*window.innerHeight*.6);return true}
+  if(R(/^(aşağı|yukarı) kaydır$|^sayfayı (aşağı|yukarı)$/)){var yon_=(m[1]||m[2])==='aşağı'?1:-1,k=(u&&(u.querySelector('.kpTablo,.kt')||u.querySelector('#sayfa')))||(window.syKap?syKap():document.scrollingElement);k.scrollBy(0,yon_*window.innerHeight*.6);return true}
   if(R(/^(ana sayfa|ana ekran|giriş ekranı|başa dön|eve dön)$/)){if(yzA){geriKapat();return true}var d=0;while(d++<4&&sesUst())geriKapat();S.giris=true;render();window.scrollTo(0,0);return true}
   if(R(/^(taslağı|çizimi) sil$/)&&document.querySelector('#yz.ac [data-elsil]'))return sesBas('[data-elsil]');
   if(R(/^(güncelle|güncellemeyi (yap|denetle)|programı güncelle)$/))return sesBas('.gunBtn');
