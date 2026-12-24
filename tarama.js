@@ -63,10 +63,10 @@ async function sor(b64,ops){ops=ops||{};var key=GEM.al('armode_gem_key');if(!key
   var L=MODELLER.filter(function(m){return !(yok[m]>Date.now())}),hata='',t0=performance.now();if(!L.length)L=MODELLER.slice();
   for(var i=0;i<L.length;i++){var m=L[i];
     for(var d=0;d<2;d++){ /* ikinci deneme: model düşünme ayarını tanımıyorsa ayarsız */
-      var ac=new AbortController(),ilk=setTimeout(function(){ac.abort()},15000),hep=setTimeout(function(){ac.abort()},40000);if(ops.iptal)ops.iptal(function(){ac.abort()});
-      try{var ge={temperature:0,maxOutputTokens:8192,responseMimeType:'application/json',responseSchema:ops.sema||SEMA};if(!d)ge.thinkingConfig=/2\.5/.test(m)?{thinkingBudget:0}:{thinkingLevel:'minimal'};
+      var ac=new AbortController(),ilk=setTimeout(function(){ac.abort()},ops.ilk||15000),hep=setTimeout(function(){ac.abort()},ops.ms||40000);if(ops.iptal)ops.iptal(function(){ac.abort()});
+      try{var ge={temperature:0,maxOutputTokens:ops.tok||8192,responseMimeType:'application/json',responseSchema:ops.sema||SEMA};if(!d)ge.thinkingConfig=/2\.5/.test(m)?{thinkingBudget:0}:{thinkingLevel:'minimal'};
         var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-          body:JSON.stringify({systemInstruction:{parts:[{text:ops.sis||SISTEM}]},contents:[{role:'user',parts:(ops.ek||[]).concat([{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'Bu fotoğrafı analiz et.'}])}],generationConfig:ge})});
+          body:JSON.stringify({systemInstruction:{parts:[{text:ops.sis||SISTEM}]},contents:[{role:'user',parts:(ops.ek||[]).concat([{inlineData:{mimeType:'image/jpeg',data:b64}},{text:ops.son||'Bu fotoğrafı analiz et.'}])}],generationConfig:ge})});
         if(!r.ok){var eb='';try{eb=(await r.json()).error.message||''}catch(x){}
           if(r.status===404){yok[m]=Date.now()+6048e5;GEM.yaz('armode_tara_yok',JSON.stringify(yok))}
           if(/api.?key/i.test(eb)||r.status===401)throw Object.assign(new Error('anahtar geçersiz'),{dur:1});

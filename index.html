@@ -702,8 +702,8 @@ html body.giris #app{padding-bottom:84px;gap:0}
 <script src="armode3d.js?v=2412-1540"></script>
 <script src="ek6.js?v=2412-1520"></script>
 <script src="foto.js?v=1912-1620"></script>
-<script src="tarama.js?v=2412-1700"></script>
-<script src="odatara.js?v=2412-1700"></script>
+<script src="tarama.js?v=2412-1830"></script>
+<script src="odatara.js?v=2412-1830"></script>
 <script src="hirdavat.js?v=2412-1500"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
@@ -1322,7 +1322,7 @@ var GEM={mesgul:false,konusuyor:false,soruyor:false,calisiyor:false,gecmis:[],so
     GEM.mesgul=false},
   son:null,
   cevir:function(){var b=GEM.son,o=oda();if(!b||b.o!==o||!b.r){toast('Çevrilecek duvar yok');return false}var e=JSON.parse(b.onceki);Object.keys(o).forEach(function(k){delete o[k]});Object.assign(o,e);b.yan=b.yan==='sag'?'sol':'sag';GEM.yanEkle(JSON.parse(b.r),b.yan,b.kf);return true},
-  yanDugme:function(o){var cv=GEM.son&&GEM.son.o===o&&GEM.son.r,ek=o.acik&&o.wf&&o.dirs&&o.dirs.length<4;var tr_=window.ARTARA?ARTARA.dugme(o):'';if(!GEM.acik()||!(KOSE.al()||cv))return tr_;ek=false;return tr_+KOSE.dugme()+'<div style="display:flex;gap:6px;margin-bottom:8px">'+(ek?'<button class="btn ana" data-gyansor="oto" style="flex:2">'+CI('foto')+'Yan duvar ekle</button>':'')+(cv?'<button class="btn" data-gcevir="1" style="flex:1">⇄ Öbür yana al</button>':'')+'</div>'},
+  yanDugme:function(o){var cv=GEM.son&&GEM.son.o===o&&GEM.son.r,ek=o.acik&&o.wf&&o.dirs&&o.dirs.length<4;var tr_=(window.ODATARA?ODATARA.dugme(o):'')+(window.ARTARA&&!(o.tar&&!o.acik)?ARTARA.dugme(o):'');if(!GEM.acik()||!(KOSE.al()||cv))return tr_;ek=false;return tr_+KOSE.dugme()+'<div style="display:flex;gap:6px;margin-bottom:8px">'+(ek?'<button class="btn ana" data-gyansor="oto" style="flex:2">'+CI('foto')+'Yan duvar ekle</button>':'')+(cv?'<button class="btn" data-gcevir="1" style="flex:1">⇄ Öbür yana al</button>':'')+'</div>'},
   yanEkle:function(r,yan,kf){var o=oda();if(!r){toast('Duvar okunamadı · karşıdan tekrar çekin');return}var n=o.dirs.length,sag=yan==='sag',SIRA=['E','S','W','N'];if(n>=4)return;
     var dir=SIRA[(SIRA.indexOf(o.dirs[sag?n-1:0])+(sag?1:3))%4],L=r.len[0],hedef=r.olculu?null:n===2?o.len[sag?0:1]:n===3?o.len[1]:null,k=hedef?hedef/L:1;if(hedef)L=hedef; /* karşılıklı duvarlar eşit */
     var no=sag?n+1:1,kay=function(w){return sag?(w>n?w+1:w):w+1};
@@ -2804,7 +2804,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='24.12 17:00';
+var SURUM='24.12 18:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4278,7 +4278,7 @@ var SES_YARDIM=[
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz','levha 366 / levha 280']],
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
  ['Hırdavat listesi',['hırdavat listesi','yeni hırdavat listesi ahmet yılmaz','ahmet yılmaz hırdavat listesini aç','kayıtlı listeler','ilave / ilk liste / ilave 1','ilave raf pimi 20 adet','tek liste pdf','firmasız pdf / firmasız tek liste pdf','müşteri adı ahmet yılmaz','raf pimi 40 adet / kulp 224 12 adet / led şerit 6 metre','hırdavat raf pimi 40 adet (ekran kapalıyken)','raf pimi sil','raf pimi adını vantuzlu pim yap','listem / kalemler','kendi kalemim','hırdavat pdf']],
- ['Fotoğraftan oda',['odayı tara','duvarları çek / galeriden seç','sağa dön / sola dön (sonraki duvarları ekler)','kapı 90 / duvar 2 585 / tavan 265 (tek ölçüyle kalibre eder)','otomatik kapat','sola kaydır / sağa kaydır','odayı oluştur','tek duvar tara / defter çizimi']],
+ ['Fotoğraftan oda',['odayı tara','duvarları çek / galeriden seç','sağa dön / sola dön (sonraki duvarı çeker), birleştir','kapı 90 / duvar 2 585 / tavan 265 (ilk ölçü bütün odayı ayarlar, sonrakiler yalnız kendini; sonuna “hepsi” denirse yine bütün oda)','duvar 3 pencere yükseklik 110 / soldan 45 / yerden 90','ölçüleri düzenle','sola döndür / sağa döndür / üstten bak','modül yerleştir','otomatik kapat','sola kaydır / sağa kaydır','odayı oluştur','tek duvar tara / defter çizimi']],
  ['Tesisat',['tesisat','elektrik / su / ısıtma bölümü','priz / anahtar / evye / kombi / doğalgaz']],
  ['Sözleşme',['sözleşmeler / teklifler (o bölümün listesini açar)','logoyu gizle / logoyu göster','firma telefonu 0555… / firma adresi …','yeni sözleşme / yeni teklif','otomatik teklif, sonra: gövde fiyatı 900 / kâr 20 / kdv 10 / kdv 20 / kdv hariç / teklifi oluştur','Ahmet teklifini aç / Ahmet sözleşmesini aç','teklifi sözleşmeye aktar ya da Ahmet teklifini sözleşmeye aktar','gerçekçi yap (render görselini gerçekçi yapar)','sözleşmeye ekle (görseli sözleşmeye koyar)','şablonu göster (sözleşme listesinde)']],
  ['Hazır modül',['mobilya (önce bunu söyle)','buzdolabı / kombi dolabı / fırın boy / evye dolabı','iki kapaklı / tek kapaklı / iki çekmeceli / üç çekmeceli','üst iki kapaklı / üst tek kapaklı','üst 2 köşe / üst 2 köşe kalkar','bulaşık makinesi / ocak / davlumbaz / fırın dolabı','genişlik 70 / onayla','soldan 0 / sağdan 50','yanına koy','sola diz / sağa diz','mutfak alt modülleri / mutfak üst modülleri','(modüle dokunduktan sonra) sola kaydır / sağa kaydır 10','aynısından','mutfak / banyo / tv bölümü','tv ünitesi / köşe dolap / aspiratör / havluluk / çamaşır kurutma dolabı / kiler dolabı','diziyi kaydet (bir modüle dokunduktan sonra) / dizilerim / dizi 1 koy','render al (3B görünümde; JPG ve PDF kaydeder)','duvarları tam göster / duvarları şeffaf göster','kalınlaştırma ekle','sonraki takım / önceki takım / takım bej','tezgah aç / tezgah kapat / baza aç / taç kapat / led aç / ledleri gizle / ledleri göster / tamamlayıcılar aç','sol duvar dibine / sağ duvar dibine kalınlaştırma','modülü değiştir / buzdolabı yap (seçili modül yerine koyar)']],
@@ -4334,6 +4334,7 @@ function sesCoz(s,ham){
   if(!(window.ARTARA&&ARTARA.acik())&&HRDVT.ses(s))return true;
   if(window.ARTARA){if(ARTARA.acik())return ARTARA.ses(s);
     if(R(/^(duvar(ı)? tara|yeni duvar tara|duvar taramayı aç|ar tara|a r tara|kamerayla tara)$/)){ARTARA.ac({});return true}
+    if(R(/^(ölçüleri (gir|düzenle)|odayı ölçekle|tarama ölçüleri)$/)&&oda()&&oda().tar){ODATARA.odaAc();return true}
     if(R(/^(odayı tara|oda tara|duvarları birleştir|yapay zeka fotoğraftan oda)$/)){ODATARA.ac();return true}
     if(R(/^(yeni oda tara|tek duvar tara)$/)){ARTARA.ac({yeni:1});return true}
     if(R(/^tarama arşivi(ni aç)?$/)){ARTARA.ac({});ARTARA.arsiv(0);return true}}
