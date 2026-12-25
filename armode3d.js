@@ -363,14 +363,14 @@ function batarya(P,u,e,z){P(u-22,u+22,e-22,e+22,z,z+20,'#9aa3ae',true);P(u-14,u+
 /* tezgah: evye boşluğunda parçalanır; alın aynı desende */
 function tezgah(P,it){
   var G=it.gen,T0=it.yuk,z=T0+30,e=it.der+28,u0=it.tr||0,u1=G-(it.trf||0),m=tezgahMat(),
-      hs=(it.h||[]).slice().sort(function(a,b){return a[0]-b[0]}),bd=400,be0=Math.round((e-bd)/2),be1=be0+bd,x=u0;
+      hs=(it.h||[]).slice().sort(function(a,b){return a[0]-b[0]}),bd=400,be0=it.be!=null?it.be:Math.round((e-bd)/2),be1=be0+bd,x=u0;
   var p=function(a,b,c,d){P(Math.max(a,u0),Math.min(b,u1),c,d,T0,z,m)};
   hs.forEach(function(h){p(x,h[0],0,e);p(h[0],h[1],0,be0);p(h[0],h[1],be1,e);x=h[1];
     var zt=z-180,c='#cbd5e1';P(h[0],h[1],be0,be1,zt,zt+8,c);P(h[0],h[0]+8,be0,be1,zt+8,T0,c);P(h[1]-8,h[1],be0,be1,zt+8,T0,c);P(h[0]+8,h[1]-8,be0,be0+8,zt+8,T0,c);P(h[0]+8,h[1]-8,be1-8,be1,zt+8,T0,c);
     batarya(P,(h[0]+h[1])/2,Math.max(45,be0-45),z)});
   p(x,u1,0,e);
   var a0=it.au0!=null?it.au0:0,a1=it.au1!=null?it.au1:G;
-  if(1480>z)P(a0,a1,0,30,z,1480,m);
+  if(1480>z&&!it.acikTz)P(a0,a1,0,30,z,1480,m); /* ada tezgahında duvar alını yok */
   (it.ust||[]).forEach(function(q){if(q[1]>q[0]&&q[2]>1480)P(q[0],q[1],0,30,1480,q[2],m)});
 }
 
@@ -478,7 +478,7 @@ function modul(grup,f,o){
   if(mt==='kal'||/[Kk]alınlaştırma(?!sız)/.test(n)){kalinlastirma(P,it,x);return}
   if(mt==='firin'&&!it.cihaz){var A=Z>0?Z:Z+120,F0=Math.max(A+100,Tz-600);if(x.baza&&!x.bazaSerit)yatayKoy(P,0,G,D-40-T,D-40,Z,A,x.bazaRenk);
     P(0,G,0,D,A,F0,x.govde);kapak(P,x,1.5,G-1.5,A,F0-3,[G*0.35,G*0.65,(A+F0)/2-7,(A+F0)/2+7]);
-    cihaz(PC,it,{G:G,D:D,Z:F0,Tz:Tz,H:H,govde:x.govde},'firin');ocakUstu(PC,G,D,Tz+(TAMD.tezgah?31:0));return}
+    cihaz(PC,it,{G:G,D:D,Z:F0,Tz:Tz,H:H,govde:x.govde},'firin');if(!it.ocaksiz)ocakUstu(PC,G,D,Tz+(TAMD.tezgah?31:0));return}
   if(/^Kombi dolabı · tek modül/.test(n)){kombiTek(P,it,x);return}
   if(tur){cihaz(PC,it,x,tur);return}
   if(mt==='tv55'||mt==='tv65'){var d=it.der||80;P(G*0.35,G*0.65,0,d-30,Z+(Tz-Z)*0.3,Z+(Tz-Z)*0.7,'#1f2937');P(0,G,d-30,d,Z,Tz,'#111111');P(10,G-10,d,d+2,Z+20,Tz-10,ekranMat(),true);return}
