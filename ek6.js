@@ -100,6 +100,9 @@ function ozKart(ek,bitti){
       c=ozDik(c);var n=A.ozEkle({ad:ad,src:c.toDataURL('image/jpeg',.8),o:+(c.height/c.width).toFixed(3)});if(n>=0)bitti(n)};m.src=rd.result};rd.readAsDataURL(d)};f.click()}};
   $('ozCek').onclick=doku(true);$('ozGal').onclick=doku(false);
   ek.scrollIntoView({block:'nearest'})}
+A.RALP=RALP;A.ozKart=ozKart;
+/* 3B Çizim Sahnesi'nde girilen doku ölçüsü (cm) */
+A.ozBoyut=function(u,en,bo){OZ.forEach(function(q){if(q.src===u){q.en=en;q.bo=bo}});ozSakla()};
 A.ozAc=function(){A.palet('k');var b=document.querySelector('#renkSheet [data-oz]');if(b)b.click()};
 /* "tüm modüller"de seçilen renk müşteride kalır: sonradan eklenen modül de o renkte üretilir (gövde ayrı, varsayılan beyaz) */
 function vrP(){var f=window.DB&&DB.d[DB.a];if(f&&f.vr){delete f.vr.pb;delete f.vr.pt;delete f.vr.pk}}
