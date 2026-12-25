@@ -732,7 +732,7 @@ if(window.ResizeObserver)new ResizeObserver(iste).observe(document.getElementByI
 <script src="yerlesim.js?v=2512-2130"></script>
 <script src="dwg.js?v=2512-2330"></script>
 <script src="eskiz.js?v=2612-0250"></script>
-<script src="sahne3.js?v=2612-2110"></script>
+<script src="sahne3.js?v=2612-2130"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -2838,7 +2838,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='26.12 21:10';
+var SURUM='26.12 21:30';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -3868,7 +3868,7 @@ function render(){try{kapaliDuzelt()}catch(x){}try{setTimeout(lzEtiket,0)}catch(
       +(no>0?'<div class="gOdaSrt" id="gOdaSrt">'+S.odalar.map(function(r,i){return '<button type="button" class="gOdaC'+(i===S.ri?' on':'')+'" data-r="'+i+'">'+String(r.ad||('Oda '+(i+1))).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</button>'}).join('')+'</div>':'')
       +'<button type="button" class="gBuyuk" id="bYuru"><span>＋ Yeni Oda Oluştur</span><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 8 15v18l16 9 16-9V15zM8 15l16 9 16-9M24 24v18"/><circle cx="24" cy="24" r="3.5"/></svg></button>'
       +'<div class="gIki">'+(GEM.acik()?'<button type="button" class="gKucuk" data-gfb="1">'+ic2('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h1.5l1-1.5h3l1 1.5H16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><circle cx="12" cy="12.5" r="1.8"/>')+'<b>Fotoğraftan Oda</b></button>':'')+'<button type="button" class="gKucuk" data-gfo="1">'+ic2('<circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2"/>')+'<b>Fotoğraf Üzerinde Ölçü</b></button></div></div>'
-      +'<button type="button" class="kart g3B" data-s3ac="yeni">'+ic2(SAHNE3.simge)+'<span class="gMt"><b>3B Çizim Sahnesi</b><small>Çizgi • Dörtgen • Yay • İt / Çek</small></span><em aria-hidden="true">›</em></button>'
+      +'<button type="button" class="kart g3B" data-s3ac="liste">'+ic2(SAHNE3.simge)+'<span class="gMt"><b>3B Çizim Sahnesi</b><small>'+(SAHNE3.adet()?'Yeni çizim • '+SAHNE3.adet()+' kayıtlı çizim':'Çizgi • Dörtgen • Yay • İt / Çek')+'</small></span><em aria-hidden="true">›</em></button>'
       +'<div class="gIzg gDort">'
       +'<div class="gTile"><button type="button" class="gAna" id="bKapi">'+ic2('<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><path d="M14.500 12h.5"/>')+'<span class="gMt"><b>Oda Kapıları</b><small>'+(nk?nk+' Satır • Detay':'Henüz kapı yok')+'</small></span></button></div>'
       +'<div class="gTile"><button type="button" class="gAna" id="bSoz">'+ic2('<path d="M6 3h8l4 4v6M6 3v18h7"/><path d="M9 9h5M9 13h3"/><path d="M14 20l1.500-.5 5-5a1.400 1.400 0 0 0-2-2l-5 5z"/>')+'<span class="gMt"><b>Sözleşme &amp; Evrak</b><small>'+(sozN||tekN?sozN+' sözleşme · '+tekN+' teklif':'Henüz yok')+'</small></span></button></div>'
@@ -4409,7 +4409,9 @@ function sesCoz(s,ham){
   function R(re){m=s.match(re);return !!m}
   if(ODATARA.acik())return ODATARA.ses(s);
   if(!$('adSorE')){if(SAHNE3.acik()&&!u&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return SAHNE3.ses(s,ham);
-    if(!SAHNE3.acik()&&!ESKIZ.acik()&&!yzA&&!u&&S.giris&&R(/^(3b|üç b|üç boyutlu)( yeni)? (çizim|çizim sahnesi)( aç| yap)?$/)){SAHNE3.ac();return true}
+    if($('s3Sec')&&SAHNE3.sesListe(s))return true;
+    if(!SAHNE3.acik()&&!ESKIZ.acik()&&!yzA&&!u&&S.giris&&R(/^(3b|üç b|üç boyutlu)( yeni)? (çizim|çizim sahnesi)( aç| yap)?$/)){if(/ yeni /.test(s))SAHNE3.ac();else SAHNE3.liste();return true}
+    if(!SAHNE3.acik()&&!ESKIZ.acik()&&!yzA&&!u&&S.giris&&R(/^son (3b )?çizimi? aç$/)){SAHNE3.sonAc();return true}
     if(ESKIZ.acik()&&!u&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return ESKIZ.ses(s,ham);
     if(!ESKIZ.acik()&&!yzA&&(!u||u.id==='notEkran')&&(R(/^(?:eskiz|yeni çizim|yeni eskiz|çizimli not|not çiz|nota çiz)(?: aç| yap)?$/)||(u&&R(/^çiz(?:im)?(?: yap| aç)?$/)))){if(u)notKapat();ESKIZ.ac();return true}}
   if(window.DWGP&&!u&&!yzA&&!(window.YERLES&&YERLES.acik())){if(DWGP.acik()&&!$('adSorE')&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return DWGP.ses(s);if(!DWGP.acik()&&R(/^(autocad( projesi)?|oto ?kad( projesi)?|dwg|d w g|de ve ge|proje dosyası)( dosyası)?( aç)?$/)){DWGP.ac();return true}}
