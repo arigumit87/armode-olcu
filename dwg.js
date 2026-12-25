@@ -35,9 +35,9 @@ A.ac=function(){if(A.acik())return;if(!$('dwSt')){var st=document.createElement(
   document.body.appendChild(e);e.addEventListener('click',tikla);$('dwF').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)dosyaAl(f)};bagla($('dwC'));try{SES.sync()}catch(x){}
   if(window.ResizeObserver)new ResizeObserver(function(){if(A.acik()&&D)boyut()}).observe($('dwA'));listeAc()};
 /* Android uzantıya değil türe bakar ve her telefon DWG'ye başka tür verir: video, ses ve foto dışındaki belgeler gösterilir.
-   Seçilen DWG'nin türü hatırlanır; telefon hiç tür vermiyorsa süzgeç kendiliğinden kalkar ("*") */
+   Seçilen DWG'nin türü hatırlanır; dosya ancak Tüm Dosyalar'da bulunduysa ya da tür yoksa süzgeç kendiliğinden kalkar ("*") */
 function dosyaTur(){try{return localStorage.getItem('armode_dwgm')||''}catch(x){return ''}}
-function dosyaSec(hep){var f=$('dwF'),t=dosyaTur();if(!hep&&t!=='*'&&/android/i.test(navigator.userAgent))f.setAttribute('accept',['application/*','image/vnd.dwg','image/x-dwg','image/vnd.dxf','drawing/dwg'].concat(t&&!/^application/.test(t)?[t]:[]).join(','));else f.removeAttribute('accept');f.click()}
+var HEP=false;function dosyaSec(hep){HEP=!!hep||dosyaTur()==='*';var f=$('dwF'),t=dosyaTur();if(!hep&&t!=='*'&&/android/i.test(navigator.userAgent))f.setAttribute('accept',['application/*','image/vnd.dwg','image/x-dwg','image/vnd.dxf','drawing/dwg'].concat(t&&!/^application/.test(t)?[t]:[]).join(','));else f.removeAttribute('accept');f.click()}
 function tamEkran(a){var e=$('dwgE');if(!e||(a&&!D))return;e.classList.toggle('tam',!!a);if(a&&TAB){TAB='';panel()}$('dwTm').classList.toggle('on',!!a);$('dwTm').setAttribute('aria-label',a?'Tam ekrandan çık':'Tam ekran')}
 function birak(){tamEkran(false);if(YW){YW.terminate();YW=null}TN=-1;GB=null;clearTimeout(GBT);if(W){W.terminate();W=null}D=null;DOS=null;HZ=null;NK=[];MOD='';TAB='';ISN=null;SL=SE=null;GE=[];IL=[];PT={};SUR=null}
 A.kapat=function(){birak();var e=$('dwgE');if(e)e.remove()};
@@ -48,7 +48,7 @@ function listeCiz(){var k=$('dwL');if(!k||D||W)return;var M=window.DB&&DB.a,bu=L
   var sr=function(q){return '<div class="dwD"><button data-ac="'+q.id+'"><b>'+kc(q.ad)+'</b><small>'+(q.mid!==M&&q.mad?kc(q.mad)+' · ':'')+new Date(q.t).toLocaleDateString('tr-TR')+' · '+(q.n<1048576?Math.max(1,Math.round(q.n/1024))+' KB':(q.n/1048576).toFixed(1).replace('.',',')+' MB')+'</small></button><button class="dwI" data-sil="'+q.id+'" aria-label="'+kc(q.ad)+' sil">'+ik('sil')+'</button></div>'};
   k.innerHTML='<button class="dwAc dwB" data-y="sec">'+ik('ac',22)+'Dosya Aç</button>'+(/android/i.test(navigator.userAgent)?'<button class="dwTum" data-y="sect">Dosya görünmüyorsa: Tüm Dosyalar</button>':'')+(bu.length?'<div class="aBas">'+kc(S.dosya||'Bu müşteri')+'</div>'+bu.map(sr).join(''):'')+(di.length?'<div class="aBas">Diğer müşteriler</div>'+di.map(sr).join(''):'')+(L.length?'':'<div class="dwN">Telefondaki DWG ya da DXF dosyasını seç.<br>Açılan proje seçili müşteriye kaydedilir, internet yokken de açılır.</div>')}
 function dosyaAl(f){if(!/\.(dwg|dxf)$/i.test(f.name)&&!/^$/.test(f.name)&&/\.[a-z0-9]{2,5}$/i.test(f.name)){toast('Bu dosya DWG ya da DXF değil');return}
-  if(/\.(dwg|dxf)$/i.test(f.name))try{localStorage.setItem('armode_dwgm',!f.type||f.type==='text/plain'?'*':f.type)}catch(x){}
+  if(/\.(dwg|dxf)$/i.test(f.name))try{localStorage.setItem('armode_dwgm',HEP||!f.type||f.type==='text/plain'?'*':f.type)}catch(x){}
   f.arrayBuffer().then(function(b){var k={id:'d'+Date.now(),ad:f.name.replace(/\.(dwg|dxf)$/i,'')||'Proje',mid:DB.a,mad:S.dosya||'',t:Date.now(),n:b.byteLength,v:b};yukle(k,true)}).catch(function(){toast('Dosya okunamadı')})}
 function kayitAc(id){is('readonly',function(s){return s.get(id)}).then(function(k){if(!k){toast('Dosya bulunamadı');listeAc();return}k.kayit=1;yukle(k,false)}).catch(function(){toast('Dosya açılamadı')})}
 function yukle(k,yeni){birak();DOS=k;goster(true);panel();$('dwAd').textContent=k.ad;$('dwAl').textContent='Açılıyor…';$('dwBr').style.display='none';var i=$('dwIs');i.style.display='';i.textContent='Proje açılıyor…';
