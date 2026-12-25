@@ -141,6 +141,16 @@ public class KurulumPlugin extends Plugin {
         }
     }
 
+    // 3B çizim sahnesi yatay kullanılabilir; uygulamanın geri kalanı dikey
+    @PluginMethod
+    public void yon(PluginCall call) {
+        final boolean yatay = "yatay".equals(call.getString("yon", "dikey"));
+        getActivity().runOnUiThread(() -> {
+            getActivity().setRequestedOrientation(yatay ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            call.resolve();
+        });
+    }
+
     // render görüntüsünü telefonun galerisine (Resimler/ARMODE) yazar; izin gerekmez (Android 10+)
     @PluginMethod
     public void galeri(PluginCall call) {
