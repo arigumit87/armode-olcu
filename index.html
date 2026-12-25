@@ -727,8 +727,8 @@ if(window.ResizeObserver)new ResizeObserver(iste).observe(document.getElementByI
 <script src="tarama.js?v=2512-1245"></script>
 <script src="odatara.js?v=2512-1200"></script>
 <script src="hirdavat.js?v=2412-1500"></script>
-<script src="yerlesim.js?v=2512-1330"></script>
-<script src="dwg.js?v=2512-1900"></script>
+<script src="yerlesim.js?v=2512-2100"></script>
+<script src="dwg.js?v=2512-2100"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -2833,7 +2833,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='25.12 19:00';
+var SURUM='25.12 21:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4342,7 +4342,7 @@ var SES_YARDIM=[
  ['Perspektif ve render',['iki nokta aç / iki nokta kapat','x ray aç / x ray kapat (röntgen)','render al, sonra: sahne 1 kaydet / sahne 2 / sahne 1 yenile','sahneleri renderla','render durdur','render galerisi']],
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz','levha 366 / levha 280']],
  ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
- ['AutoCAD projesi',['autocad projesi / dwg aç','dosya aç / projeler / … projesini aç / … projesini sil','katmanlar / tüm katmanları göster / mobilya katmanını gizle','yalnız duvar katmanı / mobilya katmanını sil','seç (alan çiz) / görünenleri seç / seçileni sil / yalnız seçilen kalsın / seçimi bırak','dwg kaydet / dwg paylaş / dxf kaydet','yalnız yapı / tüm çizim / katman tanıt','duvarları yüzeye çevir / yüzeyi kaldır / yalnız duvar yüzeyi','ölç / oda çiz / odayı oluştur','geri al / ileri al / temizle','tam ekran / tam ekrandan çık / yaklaştır / uzaklaştır / sığdır / sola kaydır','koyu zemin / açık zemin / birim santimetre','pdf / kapat']],
+ ['AutoCAD projesi',['autocad projesi / dwg aç','dosya aç / projeler / … projesini aç / … projesini sil','katmanlar / tüm katmanları göster / mobilya katmanını gizle','yalnız duvar katmanı / mobilya katmanını sil','seç (alan çiz) / görünenleri seç / seçileni sil / yalnız seçilen kalsın / seçimi bırak','dwg kaydet / dwg paylaş / dxf kaydet','yalnız yapı / tüm çizim / katman tanıt','yerleşim planı (tüm daire) / daireyi döşe / salonu döşe / oda adı mutfak / planı yeniden çıkar','duvarları yüzeye çevir / yüzeyi kaldır / yalnız duvar yüzeyi','ölç / oda çiz / odayı oluştur','geri al / ileri al / temizle','tam ekran / tam ekrandan çık / yaklaştır / uzaklaştır / sığdır / sola kaydır','koyu zemin / açık zemin / birim santimetre','pdf / kapat']],
  ['Yerleşim planı',['yerleşim planı (oda ekranında)','üçlü koltuk ekle / salona koltuk ekle / çift yatak ekle / klozet ekle','zemini meşe parke yap / balıksırtı / gri seramik','koltuğu seç / yatağı sil','genişlik 240 / derinlik 90','sola 50 / yukarı 20','döndür / sola döndür / 15 derece döndür','renk gri / çoğalt / sil','ölçüleri gizle / modülleri gizle / gölgeyi kapat / duvar gri','eşya / zemin / görünüm / çıktı','pdf / tüm odalar pdf / jpg kaydet / jpg paylaş','geri al / ileri al / sığdır / kapat']],
  ['Hırdavat listesi',['hırdavat listesi','yeni hırdavat listesi ahmet yılmaz','ahmet yılmaz hırdavat listesini aç','kayıtlı listeler','ilave / ilk liste / ilave 1','ilave raf pimi 20 adet','tek liste pdf','firmasız pdf / firmasız tek liste pdf','müşteri adı ahmet yılmaz','raf pimi 40 adet / kulp 224 12 adet / led şerit 6 metre','hırdavat raf pimi 40 adet (ekran kapalıyken)','raf pimi sil','raf pimi adını vantuzlu pim yap','listem / kalemler','kendi kalemim','hırdavat pdf']],
  ['Fotoğraftan oda',['odayı tara / fotoğraftan oda oluştur','duvarları çek / galeriden seç','sağa dön / sola dön (sonraki duvarı çeker), birleştir','kapı 90 / duvar 2 585 / tavan 265 (ilk ölçü bütün odayı ayarlar, sonrakiler yalnız kendini; sonuna “hepsi” denirse yine bütün oda)','duvar 3 pencere yükseklik 110 / soldan 45 / yerden 90','ölçüleri düzenle','sol ucu öne gelir / sağ ucu öne gelir (yanındaki duvar önde duruyorsa), sonra derinlik 100 / genişlik 60','sağda dolap var / solda dolap var (köşe dolabın arkasındaysa), sonra dolap derinliği 60','bu parçayı sil','kirişe diş aşağı ekle / diş yukarı ekle, 1. diş aşağı 10, 1. diş kalınlık 12, diş duvara / diş odaya, 2. diş sil','asma tavan ekle / asma tavanı kaldır','taramayı durdur / ayrıntıyı ekle','duvarları oluştur / taramayı göster / yakınlaştır / uzaklaştır','menteşe sağ / içeri açılır (kapıya dokunduktan sonra)','sola döndür / sağa döndür / üstten bak','modül yerleştir','otomatik kapat','sola kaydır / sağa kaydır','odayı oluştur','tek duvar tara / defter çizimi']],
@@ -4398,7 +4398,7 @@ function sesCoz(s,ham){
   var m,u=sesUst(),yzA=$('yz')&&$('yz').classList.contains('ac'),kp=u&&u.id==='kapiEkran';
   function R(re){m=s.match(re);return !!m}
   if(ODATARA.acik())return ODATARA.ses(s);
-  if(window.DWGP&&!u&&!yzA){if(DWGP.acik()&&!$('adSorE')&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return DWGP.ses(s);if(!DWGP.acik()&&R(/^(autocad( projesi)?|oto ?kad( projesi)?|dwg|d w g|de ve ge|proje dosyası)( dosyası)?( aç)?$/)){DWGP.ac();return true}}
+  if(window.DWGP&&!u&&!yzA&&!(window.YERLES&&YERLES.acik())){if(DWGP.acik()&&!$('adSorE')&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return DWGP.ses(s);if(!DWGP.acik()&&R(/^(autocad( projesi)?|oto ?kad( projesi)?|dwg|d w g|de ve ge|proje dosyası)( dosyası)?( aç)?$/)){DWGP.ac();return true}}
   if(window.YERLES&&!u&&!yzA){if(YERLES.acik()&&!$('adSorE')&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return YERLES.ses(s);if(!YERLES.acik()&&!S.giris&&R(/^(yerleşim|yerleşim plan[ıi](nı)?|sunum planı)( aç| göster)?$/)){YERLES.ac();return true}}
   if(!(window.ARTARA&&ARTARA.acik())&&HRDVT.ses(s))return true;
   if(window.ARTARA){if(ARTARA.acik())return ARTARA.ses(s);
@@ -6881,7 +6881,7 @@ function kutuSor(o,ok){
   i.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();evet()}};
   var t0_=Date.now();e.onclick=function(ev){if(Date.now()-t0_<600)return;if(ev.target===e||ev.target.closest('[data-h]'))e.remove();else if(ev.target.closest('[data-e]'))evet()};
   document.body.appendChild(e);if(o.deger!=null){i.focus();i.select()}}
-function geriKapat(){if(fotoGorKapat())return true;if(window.DWGP&&DWGP.acik()&&!$('pdfEkran')&&!$('adSorE')&&!document.querySelector('.cks.ac')){DWGP.geri();return true}if(window.YERLES&&YERLES.acik()&&!$('pdfEkran')&&!$('adSorE')&&!document.querySelector('.cks.ac')){YERLES.geri();return true}if(window.ODATARA&&ODATARA.acik()){ODATARA.geri();return true}if(window.ARTARA&&ARTARA.acik()){ARTARA.geri();return true}
+function geriKapat(){if(fotoGorKapat())return true;if(window.DWGP&&DWGP.acik()&&!(window.YERLES&&YERLES.acik())&&!$('pdfEkran')&&!$('adSorE')&&!document.querySelector('.cks.ac')){DWGP.geri();return true}if(window.YERLES&&YERLES.acik()&&!$('pdfEkran')&&!$('adSorE')&&!document.querySelector('.cks.ac')){YERLES.geri();return true}if(window.ODATARA&&ODATARA.acik()){ODATARA.geri();return true}if(window.ARTARA&&ARTARA.acik()){ARTARA.geri();return true}
   if(document.getElementById('kose')){KOSE.kapat();toast('Fotoğraf duruyor');return true}
   if($('notEkran')&&!document.querySelector('.cks.ac')){notKapat();return true}
   var k=document.querySelector('.cks.ac');if(k){k.remove();return true}

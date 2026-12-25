@@ -2,6 +2,7 @@
 import {readDwg,readDxf,aciToRgb,toWcs,insertTransform,compose,translation,applyPt,sampleBulge,contentBounds,explodeDimension,transformEntity,writeDwg2018,writeDwg2000,writeDxf} from 'nasjidwg';
 import earcut from 'earcut';
 import {duvarYuz} from './yuzey.js';
+import {katGeo} from './katgeo.js';
 const TAU=Math.PI*2,KIM={a:1,b:0,c:0,d:1,e:0,f:0};
 function oku(buf){
   const u=new Uint8Array(buf);let bas='';for(let i=0;i<6;i++)bas+=String.fromCharCode(u[i]);
@@ -108,5 +109,5 @@ export function yaz(d,is){const say=sayac(d),T=is.tut,gz=is.gizli||{},C=[],bir={
   for(const a in bl){const b={...bl[a]};delete b.xdict;delete b.handle;b.entities=b.entities.map(temiz);N.blocks[a]=b}delete N.header.thumbnail;delete N.header.extMin;delete N.header.extMax;
   if(!C.length)throw new Error('bos');
   if(is.tur==='dxf')return {v:new TextEncoder().encode(writeDxf(N)),n:C.length,u:[]};const w=(is.tur==='dwg2000'?writeDwg2000:writeDwg2018)(N);return {v:w.data||w.bytes||w,n:C.length,u:w.skipped||[]}}
-if(typeof self!=='undefined'&&typeof window==='undefined')self.onmessage=e=>{try{if(e.data&&e.data.yuz){self.postMessage({ok:1,v:duvarYuz(e.data.yuz,e.data.dolgu)});return}if(e.data&&e.data.yaz){const r=yaz(oku(e.data.buf),e.data.yaz),b=r.v.slice();self.postMessage({ok:1,v:b,n:r.n,atla:r.u.length},[b.buffer]);return}const r=isle(oku(e.data));self.postMessage({ok:1,v:r.v},r.tr)}catch(x){self.postMessage({ok:0,h:String(x&&x.message||x)})}};
-export {oku,duvarYuz};
+if(typeof self!=='undefined'&&typeof window==='undefined')self.onmessage=e=>{try{if(e.data&&e.data.kat){self.postMessage({ok:1,v:katGeo(e.data.kat)});return}if(e.data&&e.data.yuz){self.postMessage({ok:1,v:duvarYuz(e.data.yuz,e.data.dolgu)});return}if(e.data&&e.data.yaz){const r=yaz(oku(e.data.buf),e.data.yaz),b=r.v.slice();self.postMessage({ok:1,v:b,n:r.n,atla:r.u.length},[b.buffer]);return}const r=isle(oku(e.data));self.postMessage({ok:1,v:r.v},r.tr)}catch(x){self.postMessage({ok:0,h:String(x&&x.message||x)})}};
+export {oku,duvarYuz,katGeo};
