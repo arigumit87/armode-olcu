@@ -898,7 +898,7 @@ function kur(){stil();E=document.createElement('div');E.id='s3k';var b=function(
   tusTasi();
   if(window.ResizeObserver){A._ro=new ResizeObserver(boyut);A._ro.observe($i('s3T'))}if(!A._rs){A._rs=1;window.addEventListener('resize',boyut)}try{SES.sync()}catch(x){}}
 /* araç çubuğu: bağlı araçlar tek düğmede iç içe; düğme son kullanılanı gösterir, dokununca ötekiler yanında açılır. Çubuk parmakla kayar */
-var GRP=[['sec','don','kay'],['cizgi','serbest','yay','yay3'],['dort','egik'],['itcek','ofset','yol'],['tasi','dondur'],['silgi'],['strec','olcek'],['daire','cokgen'],['metre','olcu'],['not','yazi3']],GRK={don:['Gezin','don'],kay:['Kaydır','tas']},SG={},CUBS='';
+var GRP=[['sec','don','kay'],['cizgi','serbest','yay','yay3'],['dort','egik'],['itcek','yol'],['ofset'],['tasi','dondur'],['silgi'],['strec','olcek'],['daire','cokgen'],['metre','olcu'],['not','yazi3']],GRK={don:['Gezin','don'],kay:['Kaydır','tas']},SG={},CUBS='';
 function arBul(k){if(GRK[k])return [k,GRK[k][0],IK[GRK[k][1]]];return AR.filter(function(z){return z[0]===k})[0]}
 function arSimdi(){return DON===2?'kay':DON?'don':TK}
 function arDug(k,b){var a=arBul(k);return ik(a[2],22)+(b&&k==='egik'?'Eğik':b&&k==='yay3'?'3 nokta':a[1])}
