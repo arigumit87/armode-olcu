@@ -82,11 +82,12 @@ export function isle(d){
 /* bir nesnenin kaç sıra numarası tuttuğu */
 function sayac(d){const B={};const bl=ad=>{if(B[ad]!=null)return B[ad];B[ad]=0;const b=d.blocks[ad];let n=0;if(b)for(const e of b.entities)n+=say(e);return B[ad]=n};
   const say=e=>{if(!e||e.invisible)return 0;if(e.type!=='insert')return 1;const b=d.blocks[e.blockName];if(!b||b.xref)return 0;let n=Math.min(200,e.columnCount||1)*Math.min(200,e.rowCount||1)*bl(e.blockName);for(const a of e.attributes||[])n+=say(a);return n};return say}
-/* duvar yüzeyleri 3DFACE üçgenleri olarak yazılır (SketchUp hazır yüzey alır); iç kenarlar görünmez */
-function yuzler(d,L){const bb=contentBounds(d)||{min:{x:0,y:0},max:{x:1,y:1}},ox=(bb.min.x+bb.max.x)/2,oy=(bb.min.y+bb.max.y)/2,C=[];
+/* duvar yüzeyleri 3DFACE üçgenleri olarak yazılır (SketchUp hazır yüzey alır); iç kenarlar görünmez. h>0: duvar bu yükseklikte katı yazılır */
+function yuzler(d,L,h){const bb=contentBounds(d)||{min:{x:0,y:0},max:{x:1,y:1}},ox=(bb.min.x+bb.max.x)/2,oy=(bb.min.y+bb.max.y)/2,C=[];
   for(const b of L){const V=[],H=[],R=[];for(const h of [b.P,...b.H]){if(R.length)H.push(V.length/2);const s=V.length/2;for(let i=0;i<h.length;i++){V.push(h[i][0],h[i][1]);R.push([s,h.length])}}
-    const T=earcut(V,H),kn=(i,j)=>{const [s,n]=R[i];return R[j][0]===s&&((i-s+1)%n===j-s||(j-s+1)%n===i-s)},n=i=>({x:V[2*i]+ox,y:V[2*i+1]+oy,z:0});
-    for(let i=0;i<T.length;i+=3){const [p,q,r]=[T[i],T[i+1],T[i+2]];C.push({type:'face3d',layer:b.t===2?'ARMODE_KOLON':'ARMODE_DUVAR',color:{kind:'byLayer'},corners:[n(p),n(q),n(r),n(r)],invisibleEdges:(kn(p,q)?0:1)|(kn(q,r)?0:2)|4|(kn(r,p)?0:8)})}}
+    const T=earcut(V,H),kn=(i,j)=>{const [s,n]=R[i];return R[j][0]===s&&((i-s+1)%n===j-s||(j-s+1)%n===i-s)},n=(i,z)=>({x:V[2*i]+ox,y:V[2*i+1]+oy,z:z||0}),ly=b.t===2?'ARMODE_KOLON':'ARMODE_DUVAR';
+    if(h>0)for(let i=0;i<R.length;i++){const [s,m]=R[i],j=s+(i-s+1)%m;C.push({type:'face3d',layer:ly,color:{kind:'byLayer'},corners:[n(i),n(j),n(j,h),n(i,h)],invisibleEdges:0})}
+    for(const z of h>0?[0,h]:[0])for(let i=0;i<T.length;i+=3){const [p,q,r]=[T[i],T[i+1],T[i+2]];C.push({type:'face3d',layer:ly,color:{kind:'byLayer'},corners:[n(p,z),n(q,z),n(r,z),n(r,z)],invisibleEdges:(kn(p,q)?0:1)|(kn(q,r)?0:2)|4|(kn(r,p)?0:8)})}}
   return C}
 /* yalnız kalan nesnelerle yeni dosya: tut[no]=0 atılır, 1 kalır, 2 ekranda çizgisi olmayan nesne. Kısmen kalan blok parçalanır */
 export function yaz(d,is){const say=sayac(d),T=is.tut,gz=is.gizli||{},C=[],bir={1:4,10:5,1000:6}[is.bir];
@@ -100,7 +101,7 @@ export function yaz(d,is){const say=sayac(d),T=is.tut,gz=is.gizli||{},C=[],bir={
     for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const dx=i*(e.columnSpacing||0),dy=j*(e.rowSpacing||0),q={x:e.position.x+dx*Math.cos(ro)-dy*Math.sin(ro),y:e.position.y+dx*Math.sin(ro)+dy*Math.cos(ro),z:0};let M=compose(insertTransform(q,e.scale,ro),translation(-p.x,-p.y));if(m)M=compose(m,M);for(const g of b.entities){ekle(g,M,u,no);no+=say(g)}}
     for(const a of e.attributes||[]){ekle(a,m,u,no);no+=say(a)}}
   let no=0;const kg=!d.entities.length&&d.paperSpace;for(const e of kg?d.paperSpace:d.entities){ekle(e,null,null,no);no+=say(e)}
-  if(is.yalnizYuz)C.length=0;const YL=is.yuz&&is.yuz.length?yuzler(d,is.yuz):[];for(const f of YL)C.push(f);
+  if(is.yalnizYuz)C.length=0;const YL=is.yuz&&is.yuz.length?yuzler(d,is.yuz,is.yuk):[];for(const f of YL)C.push(f);
   /* kullanılmayan blok ve katmanlar dosyaya girmez */
   const bl={},kt={'0':1};(function gez(L){for(const e of L){kt[e.layer||'0']=1;const a=e.blockName;if(a&&d.blocks[a]&&!bl[a]){bl[a]=d.blocks[a];gez(d.blocks[a].entities)}if(e.attributes)gez(e.attributes);if(e.graphics)gez(e.graphics)}})(C);
   const N={header:{...d.header,insUnits:bir||d.header.insUnits},layers:d.layers.filter(l=>kt[l.name]).map(l=>({...l,on:true,frozen:false})),linetypes:d.linetypes,textStyles:d.textStyles,blocks:{},entities:C,dimStyles:d.dimStyles,mlineStyles:d.mlineStyles,tableStyles:d.tableStyles,mleaderStyles:d.mleaderStyles,appIds:d.appIds,warnings:[]};
@@ -109,5 +110,5 @@ export function yaz(d,is){const say=sayac(d),T=is.tut,gz=is.gizli||{},C=[],bir={
   for(const a in bl){const b={...bl[a]};delete b.xdict;delete b.handle;b.entities=b.entities.map(temiz);N.blocks[a]=b}delete N.header.thumbnail;delete N.header.extMin;delete N.header.extMax;
   if(!C.length)throw new Error('bos');
   if(is.tur==='dxf')return {v:new TextEncoder().encode(writeDxf(N)),n:C.length,u:[]};const w=(is.tur==='dwg2000'?writeDwg2000:writeDwg2018)(N);return {v:w.data||w.bytes||w,n:C.length,u:w.skipped||[]}}
-if(typeof self!=='undefined'&&typeof window==='undefined')self.onmessage=e=>{try{if(e.data&&e.data.kat){self.postMessage({ok:1,v:katGeo(e.data.kat)});return}if(e.data&&e.data.yuz){self.postMessage({ok:1,v:duvarYuz(e.data.yuz,e.data.dolgu)});return}if(e.data&&e.data.yaz){const r=yaz(oku(e.data.buf),e.data.yaz),b=r.v.slice();self.postMessage({ok:1,v:b,n:r.n,atla:r.u.length},[b.buffer]);return}const r=isle(oku(e.data));self.postMessage({ok:1,v:r.v},r.tr)}catch(x){self.postMessage({ok:0,h:String(x&&x.message||x)})}};
+if(typeof self!=='undefined'&&typeof window==='undefined')self.onmessage=e=>{try{if(e.data&&e.data.kat){self.postMessage({ok:1,v:katGeo(e.data.kat)});return}if(e.data&&e.data.yuz){self.postMessage({ok:1,v:duvarYuz(e.data.yuz,e.data.dolgu,e.data.bosluk)});return}if(e.data&&e.data.yaz){const r=yaz(oku(e.data.buf),e.data.yaz),b=r.v.slice();self.postMessage({ok:1,v:b,n:r.n,atla:r.u.length},[b.buffer]);return}const r=isle(oku(e.data));self.postMessage({ok:1,v:r.v},r.tr)}catch(x){self.postMessage({ok:0,h:String(x&&x.message||x)})}};
 export {oku,duvarYuz,katGeo};
