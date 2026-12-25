@@ -37,6 +37,7 @@ export function isle(d){
     TX.push({k,c,t,x:q.x-O.x,y:q.y-O.y,h:Math.hypot(vx,vy)*h,r,ha,va,n:NO,w:(wf||1)*(Math.hypot(ux,uy)/(Math.hypot(vx,vy)||1))});KT[k].n++}
   /* üst: içinde bulunduğu blok yerleşiminin katmanı ve rengi */
   function gez(e0,m,ust,der){if(!e0||e0.invisible)return;const e=e0.extrusion?toWcs(e0):e0;let k=kat(e.layer);if(ust&&(e.layer==='0'||!e.layer||(KT[ust.k].don)))k=ust.k;
+    if(e.type!=='insert'){const q=KT[k];if(!ust)q.ut=1;else if(ust.k!==k)(q.ub=q.ub||{})[ust.k]=1}
     let c=renkOf(e.color);if(e.color&&e.color.kind==='byBlock'&&ust)c=ust.c;else if(c==null)c=KT[k].renk;const alt=(L,n)=>{for(const g of L||[])gez(g,n||m,{k,c},der+1)};if(der>14)return;
     /* her çizim nesnesi sıra numarası alır (blok içindekiler tek tek); silme ve DWG yazma bu numarayla çalışır – sayim() aynı sırayı izler */
     if(e.type!=='insert'&&!kilit)NO++;const kl=e.type!=='insert';if(kl)kilit++;try{switch(e.type){

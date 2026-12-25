@@ -5,7 +5,7 @@
 'use strict';
 var $=function(i){return document.getElementById(i)},A={},D=null,DOS=null,V={s:1,x:0,y:0},MOD='',NK=[],TAB='',W=null,L=[],PT={},SUR=null,RAF=0,HZ=null,HZT=0,YOK=0,KOYU=false,DUR=0,ISN=null,SL=null,SE=null,GE=[],IL=[],DEG=true,KS={'dwg2018':'AutoCAD 2018 ve sonrası','dwg2000':'Tüm sürümler (2000)','dxf':'DXF'},KT_='dwg2018',YW=null,YY=0,YKT=null,TN=-1,GB=null,GBT=0,SLN=0,TP=[],
 /* yapı türleri: katman adından tanınır; elle tanıtılanlar telefonda durur, aynı mimarın sonraki projelerinde de geçerli */
-YT=[['duvar','Duvar',1],['siva','Sıva',2],['kapi','Kapı',0],['pencere','Pencere',0],['kolon','Kolon',4],['baca','Baca',8]],YB={};
+YT=[['duvar','Duvar',1],['siva','Sıva',2],['kapi','Kapı',0],['pencere','Pencere',0],['kolon','Kolon',4],['baca','Baca',8],['mobilya','Mobilya',0]],YB={};
 try{YB=JSON.parse(localStorage.getItem('armode_dwgy')||'{}')||{}}catch(x){}
 try{KT_=localStorage.getItem('armode_dwgt')||KT_}catch(x){}
 try{KOYU=localStorage.getItem('armode_dwgk')==='1'}catch(x){}
@@ -53,7 +53,7 @@ function dosyaAl(f){if(!/\.(dwg|dxf)$/i.test(f.name)&&!/^$/.test(f.name)&&/\.[a-
 function kayitAc(id){is('readonly',function(s){return s.get(id)}).then(function(k){if(!k){toast('Dosya bulunamadı');listeAc();return}k.kayit=1;yukle(k,false)}).catch(function(){toast('Dosya açılamadı')})}
 function yukle(k,yeni){birak();DOS=k;goster(true);panel();$('dwAd').textContent=k.ad;$('dwAl').textContent='Açılıyor…';$('dwBr').style.display='none';var i=$('dwIs');i.style.display='';i.textContent='Proje açılıyor…';
   var w;function hata(m){birak();listeAc();toast(m)}
-  try{w=W=new Worker('dwgoku.js?v=2512-2300')}catch(x){hata('Okuyucu başlatılamadı');return}
+  try{w=W=new Worker('dwgoku.js?v=2512-2330')}catch(x){hata('Okuyucu başlatılamadı');return}
   w.onerror=function(){if(W===w)hata(navigator.onLine===false?'Okuyucu telefona inmemiş; bir kez internetle açın':'Proje açılamadı')};
   w.onmessage=function(ev){if(W!==w)return;w.terminate();W=null;var r=ev.data;if(!r.ok){hata(/version|sentinel|unsupported/i.test(r.h)?'Bu DWG sürümü okunamadı':'Dosya bozuk ya da DWG değil');return}
     if(!r.v.top&&!r.v.TX.length){hata('Dosyada gösterilecek çizim bulunamadı');return}
@@ -140,10 +140,12 @@ function mod(m){YKT=null;SE=null;TN=-1;if(m==='kat'||m==='kay'||m==='yap'){TAB=T
 /* ---- yapı: yalnız duvar, sıva, kapı, pencere, kolon, baca ---- */
 function sade(a){return String(a||'').split('|').pop().replace(/[Iİı]/g,'i').toLowerCase().replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,' ').trim()}
 function tur(ad){var a=sade(ad);if(YB.hasOwnProperty(a))return YB[a];if(a==='armode duvar')return 'duvar';if(a==='armode kolon')return 'kolon';
-  if(/olcu|yazi|text|\bdim|\baks|imar|\bkot|isim|etiket|\bno\b|bahce|cevre|istinat|parsel|mahal/.test(a))return '';if(/siva|alcipan|mantolama|plaster/.test(a))return 'siva';if(/kolon|column|\bcols?\b|betonarme|\bb ?a\b|\bbeton\b|perde/.test(a))return 'kolon';if(/baca|\bsaft|shaft|chimney|havalandirma/.test(a))return 'baca';if(/kapi|\bdoor/.test(a))return 'kapi';if(/pencere|window|\bcam\b|glaz|dogra|vitrin|denizlik/.test(a))return 'pencere';if(/duvar|tugla|\bwall|ytong|gazbeton|\bbims/.test(a))return 'duvar';return ''}
+  if(/olcu|yazi|text|\bdim|\baks|imar|\bkot|isim|etiket|\bno\b|bahce|cevre|istinat|parsel|mahal/.test(a))return '';if(/siva|alcipan|mantolama|plaster/.test(a))return 'siva';if(/kolon|column|\bcols?\b|betonarme|\bb ?a\b|\bbeton\b|perde/.test(a))return 'kolon';if(/baca|\bsaft|shaft|chimney|havalandirma/.test(a))return 'baca';if(/kapi|\bdoor/.test(a))return 'kapi';if(/pencere|window|\bcam\b|glaz|dogra|vitrin|denizlik/.test(a))return 'pencere';if(/duvar|tugla|\bwall|ytong|gazbeton|\bbims/.test(a))return 'duvar';if(/mobilya|tefris|\besya|furnit|koltuk|kanepe|\byatak|dolap|gardirop|mutfak|tezgah|kitchen|banyo|vitrifiye|sihhi|sanit|klozet|lavabo|\bdus\b|kuvet|armatur|ankastre|\bwc\b/.test(a))return 'mobilya';return ''}
+/* katmanın türü; yalnız mobilya bloklarının içinde geçen adsız katman da mobilyadır */
+function katTur(i){var q=D.KT[i],t=tur(q.ad);if(t||q.ut||!q.ub||YB.hasOwnProperty(sade(q.ad)))return t;return Object.keys(q.ub).every(function(u){return tur(D.KT[u].ad)==='mobilya'})?'mobilya':''}
 function turAd(t){return (YT.filter(function(q){return q[0]===t})[0]||['',''])[1]}
-function turler(){var K=sayim(),R={};D.KT.forEach(function(q,i){var t=K[i]?tur(q.ad):'';if(t)(R[t]=R[t]||[]).push(i)});return R}
-function yapiYalniz(){var R=turler();if(!Object.keys(R).length){toast('Yapı katmanı tanınmadı; bir duvar çizgisine dokunun');IS.tani();return}if(!DOS.gzo)DOS.gzo=D.KT.map(function(q){return q.ac?1:0});D.KT.forEach(function(q){q.ac=!!tur(q.ad)});katYaz();if(!DUR)boyut();toast('Yalnız yapı görünüyor: '+YT.filter(function(q){return R[q[0]]}).map(function(q){return q[1]}).join(', '))}
+function turler(){var K=sayim(),R={};D.KT.forEach(function(q,i){var t=K[i]?katTur(i):'';if(t)(R[t]=R[t]||[]).push(i)});return R}
+function yapiYalniz(){var R=turler();if(!Object.keys(R).some(function(t){return t!=='mobilya'})){toast('Yapı katmanı tanınmadı; bir duvar çizgisine dokunun');IS.tani();return}if(!DOS.gzo)DOS.gzo=D.KT.map(function(q){return q.ac?1:0});D.KT.forEach(function(q,i){var t=katTur(i);q.ac=!!t&&t!=='mobilya'});katYaz();if(!DUR)boyut();toast('Yalnız yapı görünüyor: '+YT.filter(function(q){return R[q[0]]&&q[0]!=='mobilya'}).map(function(q){return q[1]}).join(', ')+(R.mobilya?' · mimarın eşyaları için Mobilya':''))}
 function tumCizim(){var o=DOS.gzo;D.KT.forEach(function(q,i){q.ac=o&&o.length===D.KT.length?!!o[i]:true});DOS.gzo=null;katYaz();if(!DUR)boyut()}
 function turAc(t){var l=turler()[t]||[],a=l.some(function(i){return D.KT[i].ac});l.forEach(function(i){D.KT[i].ac=!a});katYaz()}
 function tanit(t){if(TN<0){toast('Önce çizimde bir çizgiye dokunun');return}var q=D.KT[TN],a=sade(q.ad);YB[a]=t;try{localStorage.setItem('armode_dwgy',JSON.stringify(YB))}catch(x){}if(t)q.ac=true;else if(DOS.gzo)q.ac=false;katYaz();toast(q.ad+': '+(t?turAd(t)+' olarak kaydedildi':'yapı dışında'))}
@@ -155,19 +157,19 @@ function yuzKur(){if(!D||YW)return;var f=DOS.bir,C=[],F=[],BO=[],no={},du=false,
   D.DL.forEach(function(q){if(N[q.k]===4&&D.KT[q.k].ac&&!SL[q.n])F.push({g:4,L:q.L.map(function(P){var R=[];for(var i=0;i<P.length;i+=2)R.push([P[i]*f,P[i+1]*f]);return R})})});
   /* kapı ve pencere çizgileri gizliyken de okunur; boşlukları açık kalır */
   D.G.forEach(function(y){var t=tur(D.KT[y.k].ad),n=t==='kapi'?16:t==='pencere'?32:0;if(!n)return;for(var i=0;i<y.N.length;i++){if(SL[y.N[i]]||BO.length>=20000)continue;var R=[];for(var j=y.S[i];j<y.S[i+1];j++)R.push([y.P[2*j]*f,y.P[2*j+1]*f]);BO.push([n,R])}});
-  toast('Duvar yüzeyi hesaplanıyor…');var w,k=DOS;function hata(){if(YW){YW.terminate();YW=null}toast('Duvar yüzeyi kurulamadı')}try{w=YW=new Worker('dwgoku.js?v=2512-2300')}catch(x){hata();return}w.onerror=function(){if(YW===w)hata()};
+  toast('Duvar yüzeyi hesaplanıyor…');var w,k=DOS;function hata(){if(YW){YW.terminate();YW=null}toast('Duvar yüzeyi kurulamadı')}try{w=YW=new Worker('dwgoku.js?v=2512-2330')}catch(x){hata();return}w.onerror=function(){if(YW===w)hata()};
   w.onmessage=function(ev){if(YW!==w||DOS!==k)return;w.terminate();YW=null;var r=ev.data.v&&ev.data.v.L,bn=ev.data.ok&&ev.data.v.n;if(!ev.data.ok){toast('Duvar yüzeyi kurulamadı');return}if(!r.length){toast('Kapalı duvar bulunamadı; duvar ve sıva katmanları görünür olsun');return}
     var b=function(R){return R.map(function(p){return [p[0]/f,p[1]/f]})};DOS.yz=r.map(function(q){return {t:q.t,P:b(q.P),H:q.H.map(b)}});SLN++;sakla();panel();iste();toast('Duvar yüzeyi hazır · '+yuzM()+' m²'+(bn?' · '+bn+' kapı / pencere boşluğu açıldı':''))};w.postMessage({yuz:C,dolgu:F,bosluk:BO})}
 /* yerleşim planı: ekranda görünen dairenin odaları, kapı ve pencereleri çıkarılır; zemin ve eşya yerlesim.js'te */
 function katAc(yeniden){if(!D||YW)return;if(DOS.kp&&!yeniden){katGoster();return}
-  var f=DOS.bir,g={c:[],f:[],k:[],p:[],y:[]},no={},cok=false,r=$('dwA').getBoundingClientRect(),sc=MOD==='sec'&&SE&&SE.some(Boolean)?SE:null;YT.forEach(function(q){no[q[0]]=q[2]});var T=D.KT.map(function(q){return sade(q.ad).indexOf('armode ')===0?'':tur(q.ad)});
+  var f=DOS.bir,g={c:[],f:[],k:[],p:[],y:[]},no={},cok=false,r=$('dwA').getBoundingClientRect(),sc=MOD==='sec'&&SE&&SE.some(Boolean)?SE:null;YT.forEach(function(q){no[q[0]]=q[2]});var T=D.KT.map(function(q){var t=sade(q.ad).indexOf('armode ')===0?'':tur(q.ad);return t==='mobilya'?'':t});
   g.g=[-V.x/V.s*f,(V.y-r.height)/V.s*f,(r.width-V.x)/V.s*f,V.y/V.s*f];
   D.G.forEach(function(y){var t=T[y.k],n=no[t]||0;if(!t||(n&&!D.KT[y.k].ac))return;for(var i=0;i<y.N.length;i++){if(SL[y.N[i]]||(sc&&!sc[y.N[i]]))continue;var a=y.S[i],b=y.S[i+1],j;if(!n){var L=[];for(j=a;j<b;j++)L.push([y.P[2*j]*f,y.P[2*j+1]*f]);g[t==='kapi'?'k':'p'].push(L);continue}
     for(j=a;j+1<b;j++){if(g.c.length>=60000){cok=true;return}g.c.push([y.P[2*j]*f,y.P[2*j+1]*f,y.P[2*j+2]*f,y.P[2*j+3]*f,n])}}});
   if(cok){toast('Çizim çok büyük; Seç ile bir daireyi seçip yalnız onu bırakın');return}if(!g.c.some(function(q){return q[4]<4})){toast('Duvar ya da sıva katmanı tanınmadı; bir duvar çizgisine dokunun');IS.tani();return}
   D.DL.forEach(function(q){if(no[T[q.k]]===4&&!SL[q.n])g.f.push({g:4,L:q.L.map(function(P){var R=[];for(var i=0;i<P.length;i+=2)R.push([P[i]*f,P[i+1]*f]);return R})})});
   D.TX.forEach(function(t){g.y.push({t:t.t,h:t.h*f,x:t.x*f,y:t.y*f})});
-  toast('Odalar çıkarılıyor…');var w,k=DOS;function hata(){if(YW){YW.terminate();YW=null}toast('Tefriş planı çıkarılamadı')}try{w=YW=new Worker('dwgoku.js?v=2512-2300')}catch(x){hata();return}w.onerror=function(){if(YW===w)hata()};
+  toast('Odalar çıkarılıyor…');var w,k=DOS;function hata(){if(YW){YW.terminate();YW=null}toast('Tefriş planı çıkarılamadı')}try{w=YW=new Worker('dwgoku.js?v=2512-2330')}catch(x){hata();return}w.onerror=function(){if(YW===w)hata()};
   w.onmessage=function(ev){if(YW!==w||DOS!==k)return;w.terminate();YW=null;var v=ev.data.v;if(!ev.data.ok){toast('Tefriş planı çıkarılamadı');return}if(!v){toast('Kapalı oda bulunamadı; duvar, kapı ve pencere katmanları doğru tanıtılmış mı bakın');return}
     var es=yeniden&&k.kp&&k.kp.yp;k.kp={g:v,yp:{ad:{},zb:{},es:es&&k.kp.g.bb.join()===v.bb.join()?es.es:[]}};if(es&&es.ad&&k.kp.yp.es===es.es){k.kp.yp.ad=es.ad;k.kp.yp.zb=es.zb}sakla();katGoster();toast(v.B.filter(function(b){return b.kp||b.ad}).length+' oda çıkarıldı')};w.postMessage({kat:g})}
 function katGoster(){var k=DOS;if(YERLES.acik())YERLES.kapat();YERLES.kat({ad:(k.mad?k.mad+' · ':'')+k.ad,g:k.kp.g,yp:k.kp.yp,sakla:function(){k.kp.yp=this.yp;sakla()},yenile:function(){YERLES.kapat();katAc(true)}})}
@@ -200,7 +202,7 @@ function katYalniz(k){D.KT.forEach(function(q,i){q.ac=i===k});katYaz();toast('Ya
 /* ---- ekranda görünenleri yeni DWG / DXF dosyasına yazar ---- */
 function disari(pay){if(!D||W)return;var T=new Uint8Array(D.ns0).fill(2),gz={},n=0,once=DOS;D.KT.forEach(function(q){if(!q.ac)gz[q.ad]=1});gez(function(no,k){if(!SL[no]&&D.KT[k].ac){if(T[no]!==1)n++;T[no]=1}else if(T[no]!==1)T[no]=0});var yy=YY&&once.yz;if(!n&&!once.yz){toast('Kaydedilecek görünen nesne yok');return}
   var tur=KT_,ext=tur==='dxf'?'dxf':'dwg',w;function hata(){W=null;toast('Dosya yazılamadı')}
-  function basla(ad){toast(ext.toUpperCase()+' hazırlanıyor…');try{w=W=new Worker('dwgoku.js?v=2512-2300')}catch(x){hata();return}w.onerror=function(){if(W===w)hata()};
+  function basla(ad){toast(ext.toUpperCase()+' hazırlanıyor…');try{w=W=new Worker('dwgoku.js?v=2512-2330')}catch(x){hata();return}w.onerror=function(){if(W===w)hata()};
     w.onmessage=function(ev){if(W!==w)return;w.terminate();W=null;if(!ev.data.ok){hata();return}var by=new Uint8Array(ev.data.v);if(!pay)listeyeEkle(by,ad,once);dosyaVer(by,ad+'.'+ext,ext,pay,ev.data)};
     w.postMessage({yaz:{tut:T,gizli:gz,alan:SL.some(Boolean)?1:0,bir:once.bir,tur:tur,yuz:once.yz||null,yuk:once.yz&&once.yh?once.yh*10/once.bir:0,yalnizYuz:yy?1:0},buf:once.v})}
   var on=adTemiz(once.ad+(yy?' - duvar yüzeyi':n<D.ns0?' - düzenlenmiş':''));if(pay)basla(on);else adSor(on,ext,basla)}
@@ -252,10 +254,11 @@ A.ses=function(s){var m,R=function(r){return m=s.match(r)},kk=function(t){return
   if(R(/^tam ekran(dan çık| kapat|ı kapat)?( yap| aç)?$/)){tamEkran(!m[1]);return true}
   if(R(/^yapı( menüsü| bölümü)?$/)){if(TAB!=='yap')mod('yap');return true}if(R(/^(yalnız|yalnızca|sadece) yapı( kalsın| görünsün| göster)?$|^yapı görünümü$|^yapıyı göster$/)){yapiYalniz();return true}if(R(/^tüm çizim(i göster)?$/)){tumCizim();return true}
   if(R(/^(tefriş|tefriş plan[ıi]|yerleşim|yerleşim plan[ıi]|kat plan[ıi])( aç| çıkar| oluştur)?$/)){katAc(false);return true}
+  if(R(/^(?:mobilya|eşya)(?:yı|ları|lar)? (göster|aç|gizle|kapat)$/)){var mk=turler().mobilya,mg=/göster|aç/.test(m[1]);if(!mk)toast('Mobilya katmanı tanınmadı; Katman Tanıt ile bir eşya çizgisine dokunun');else{mk.forEach(function(i){D.KT[i].ac=mg});katYaz();toast(mg?'Mimarın eşyaları görünüyor':'Mimarın eşyaları gizlendi')}return true}
   if(MOD==='tan'&&TN>=0&&R(/^(bu |seçili )?katmanı gizle$/)){tanGizle();return true}
   if(R(/^(duvarları|duvarı) düz (yaz|kaydet|bırak)$|^duvar yüksekliği (düz|yok)$/)){yukYaz(0);return true}
   if(R(/^(?:duvar(?:ları|ı)? )?(?:yükseklik|yüksekliği|yükselt) (.+?)(?: (?:santimetre|santim|cm))?$|^duvarları (.+?)(?: (?:santimetre|santim|cm))? yükselt$/)){var yn=m[1]||m[2],ys=/^\d+$/.test(yn)?+yn:sesSayi(yn);if(ys>0)yukYaz(Math.round(ys));else toast('Yükseklik anlaşılmadı; örneğin: duvar yüksekliği 280');return true}
-  if(R(/^katman(ı|ları)? tanıt$/)){IS.tani();return true}if(MOD==='tan'&&TN>=0&&R(/^(duvar|sıva|kapı|pencere|kolon|baca|yapı değil)$/)){tanit(m[1]==='yapı değil'?'':(YT.filter(function(q){return q[1].toLocaleLowerCase('tr-TR')===m[1]})[0]||[''])[0]);return true}
+  if(R(/^katman(ı|ları)? tanıt$/)){IS.tani();return true}if(MOD==='tan'&&TN>=0&&R(/^(duvar|sıva|kapı|pencere|kolon|baca|mobilya|yapı değil)$/)){tanit(m[1]==='yapı değil'?'':(YT.filter(function(q){return q[1].toLocaleLowerCase('tr-TR')===m[1]})[0]||[''])[0]);return true}
   if(R(/^duvar(ları|ı)? yüzeye? (çevir|yap)$|^duvar yüzeyi (oluştur|kur|yap)$/)){yuzKur();return true}if(R(/^(duvar )?yüzey(i|ini) (kaldır|sil)$/)){yuzSil();return true}if(R(/^(yalnız|yalnızca|sadece) (duvar )?yüzey(i|ini)?( kaydet)?$/)){if(!DOS.yz){toast('Önce duvarları yüzeye çevirin');return true}YY=1;if(TAB!=='kay')mod('kay');else panel();if(m[4])disari(false);return true}
   if(R(/^katman(lar)?(ı)?( aç| göster)?$/)){TAB='';mod('kat');return true}
   if(R(/^(tüm|bütün) katmanları (göster|aç|gizle|kapat)$/)){IS[/göster|aç/.test(m[2])?'hep':'hic']();return true}
