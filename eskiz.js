@@ -39,15 +39,19 @@ function duzelt(p){var s=V.s,t=0,i,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(i=0;i<p.len
   if(kap){var w=kesis(S[n-1].c,S[n-1].u,S[0].c,S[0].u);v.unshift(w&&uz(w,S[0].a)<60/s?w:S[0].a.slice());return {p:v,k:1}}
   v.unshift(izd(S[0].a,S[0].c,S[0].u));v.push(izd(S[n-1].b,S[n-1].c,S[n-1].u));
   /* uçları var olan köşe/çizgiye yapıştır */
-  var ya=yakin(v[0],16),yb=yakin(v[n],16);
+  var ya=yakin(v[0],14,null,{u:S[0].u,o:v[1]}),ha=HZN,yb=yakin(v[n],14,null,{u:S[n-1].u,o:v[n-1]}),hb=HZN;
   if(n===1&&ya&&yb&&uz(ya,yb)>1){v=[ya,yb]}
-  else{if(ya)ucKay(v,0,1,ya,S[0].u);if(yb)ucKay(v,n,n-1,yb,S[n-1].u)}
+  else{if(ya)ucKay(v,0,1,ya,S[0].u);else if(ha)v[0]=izd(ha,v[0],S[0].u);if(yb)ucKay(v,n,n-1,yb,S[n-1].u);else if(hb)v[n]=izd(hb,v[n],S[n-1].u)}
   return {p:v,k:0}}
 function ucKay(v,i,j,h,u){var d=[h[0]-v[i][0],h[1]-v[i][1]],a=yon(u),t=d[0]*a[0]+d[1]*a[1];v[i]=h.slice();v[j]=[v[j][0]+d[0]-a[0]*t,v[j][1]+d[1]-a[1]*t]}
 function koseler(e){return e.t==='c'?e.p:e.t==='k'?[[e.x,e.y],[e.x+e.w,e.y],[e.x+e.w,e.y+e.h],[e.x,e.y+e.h]]:e.t==='o'?[e.a,e.b]:[]}
 function kenarlar(e){var p=koseler(e),r=[];if(e.t==='o')return [p];for(var i=1;i<p.length;i++)r.push([p[i-1],p[i]]);if(e.t==='k'||e.k)r.push([p[p.length-1],p[0]]);return r}
 function noktaSeg(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;return [a[0]+dx*t,a[1]+dy*t]}
-function yakin(p,px,haric){var r=px/V.s,b=null,m=r;K.el.forEach(function(e){if(e!==haric)koseler(e).forEach(function(q){var d=uz(p,q);if(d<m){m=d;b=q}})});if(b)return b.slice();m=r*.75;K.el.forEach(function(e){if(e!==haric&&e.t!=='o')kenarlar(e).forEach(function(g){var q=noktaSeg(p,g[0],g[1]),d=uz(p,q);if(d<m){m=d;b=q}})});return b}
+/* sz={u,o}: çizginin yönü ve öbür ucu. Var olan çizginin yanından ona paralel giden çizgi o çizgiye yapışmaz; ucu yalnız hizalanır (HZN) */
+var HZN=null;
+function yakin(p,px,haric,sz){var r=px/V.s,b=null,m=r;HZN=null;var par=function(g){var d=Math.abs(aci(g[0],g[1])-sz.u);return Math.min(d,180-d)<14},yan=function(e,q){return !!sz&&kenarlar(e).some(function(g){var k=uz(g[0],q)<.6?g[1]:uz(g[1],q)<.6?g[0]:null;return k&&par(g)&&(k[0]-q[0])*(sz.o[0]-p[0])+(k[1]-q[1])*(sz.o[1]-p[1])>0})};
+  K.el.forEach(function(e){if(e!==haric)koseler(e).forEach(function(q){var d=uz(p,q);if(d<m){if(yan(e,q)){if(!HZN||d<uz(p,HZN))HZN=q.slice()}else{m=d;b=q}}})});if(b)return b.slice();m=r*.75;
+  K.el.forEach(function(e){if(e!==haric&&e.t!=='o')kenarlar(e).forEach(function(g){if(sz&&par(g))return;var q=noktaSeg(p,g[0],g[1]),d=uz(p,q);if(sz&&(uz(q,g[0])<.6||uz(q,g[1])<.6))return;if(d<m){m=d;b=q}})});return b}
 function hiza(v,x,haric){var m=12/V.s,b=v;K.el.forEach(function(e){if(e===haric||e.t==='o')return;koseler(e).forEach(function(q){var d=Math.abs(q[x]-v);if(d<m){m=d;b=q[x]}})});return b}
 function ters(e){/* yön dönüşlerden bulunduğu için ty korunur */var n=e.p.length-1,o={};Object.keys(e.o||{}).forEach(function(k){o[n-1-k]=e.o[k]});e.p.reverse();e.o=o}
 function cizgiEkle(d,g){var y={t:'c',d:d,p:g.p.map(function(q){return [r1(q[0]),r1(q[1])]}),k:g.k,o:{}},es=function(a,b){return uz(a,b)<.6};
@@ -138,7 +142,7 @@ function pd(e){if(e.pointerType==='touch'&&PT.kalem)return;e.preventDefault();if
   if(ids.length===2){/* iki parmak: yarım çizgi iptal, kaydır + yakınlaştır */if(tut&&tut.an&&tut.oyna){K.el=JSON.parse(GE.pop())}cur=null;tut=null;var a=PT[ids[0]],b=PT[ids[1]];kis={l:uz(a,b)||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],v:{x:V.x,y:V.y,s:V.s}};ciz();return}
   if(ids.length>2)return;
   var p=dun(e);tut={p:p,x:e.clientX,y:e.clientY,v:{x:V.x,y:V.y},oyna:false,yol:[p]};
-  if(sec&&K.el[sec.i]){var h=tutamak(K.el[sec.i]),n=-1,m=15/V.s;h.forEach(function(q,i){var d=uz(q,p);if(d<m){m=d;n=i}});if(n>=0){tut.kol=n;tut.i=sec.i}}
+  if(sec&&K.el[sec.i]){var h=tutamak(K.el[sec.i]),n=-1,m=(T==='tasi'?18:9)/V.s;h.forEach(function(q,i){var d=uz(q,p);if(d<m){m=d;n=i}});if(n>=0){tut.kol=n;tut.i=sec.i}}
   if(tut.kol==null&&T==='tasi'){var b_=bul(p);if(b_){tut.i=b_.i;tut.bul=b_}else tut.pan=true}
   if(tut.i!=null)tut.e0=JSON.parse(JSON.stringify(K.el[tut.i]))}
 function pm(e){if(!PT[e.pointerId])return;PT[e.pointerId]=[e.clientX,e.clientY];
@@ -151,7 +155,7 @@ function pm(e){if(!PT[e.pointerId])return;PT[e.pointerId]=[e.clientX,e.clientY];
   else if(T==='sil'){var b1=bul(p);if(b1){if(!tut.sl){an();tut.sl=1}K.el.splice(b1.i,1);ciz1()}}
   else if(T==='kalem'||T==='duvar'||T==='serbest'){var ce=e.getCoalescedEvents?e.getCoalescedEvents():[];(ce.length?ce:[e]).forEach(function(c){tut.yol.push(dun(c))});cur={ham:tut.yol};if(T!=='serbest'){var g=duzelt(tut.yol);if(g)cur.e={t:'c',d:T==='duvar'?1:0,p:g.p,k:g.k,o:{}}}}
   else if(T==='dolap'){var x0=hiza(q[0],0),y0=hiza(q[1],1),x1=hiza(p[0],0),y1=hiza(p[1],1);cur={e:{t:'k',x:r1(Math.min(x0,x1)),y:r1(Math.min(y0,y1)),w:r1(Math.abs(x1-x0)),h:r1(Math.abs(y1-y0)),kap:Math.abs(x1-x0)>70?2:1}};if(K.gor===0||K.gor===2)cur.e.b3=K.gor;if(K.gor===2){yonBul(cur.e);cur.e.kap=((cur.e.yn%2)?cur.e.h:cur.e.w)>70?2:1}}
-  else if(T==='olcu'){var a1=yakin(q,18)||q,b2=yakin(p,18);if(!b2){var u=aci(a1,p);b2=izd(p,a1,u)}cur={e:{t:'o',a:[r1(a1[0]),r1(a1[1])],b:[r1(b2[0]),r1(b2[1])],v:''}}}
+  else if(T==='olcu'){var u0=aci(q,p),a1=yakin(q,18,null,{u:u0,o:p}),b2;if(!a1)a1=HZN?izd(HZN,q,u0):q;b2=yakin(p,18,null,{u:u0,o:q});if(!b2){var u=aci(a1,p);b2=izd(HZN||p,a1,u)}cur={e:{t:'o',a:[r1(a1[0]),r1(a1[1])],b:[r1(b2[0]),r1(b2[1])],v:''}}}
   if(cur&&cur.e&&K.ol&&K.el.length){/* çizerken gerçek boyu görünür, kaydedilmez */var cy=function(b){return String(Math.round(b/K.ol))};if(cur.e.t==='c')kenarlar(cur.e).forEach(function(z,i){cur.e.o[i]=cy(uz(z[0],z[1]))});else if(cur.e.t==='k')['g','yk','dr'].forEach(function(f){var a=eks(cur.e,f);if(a)cur.e[f]=cy(cur.e[a])});else cur.e.v=cy(uz(cur.e.a,cur.e.b))}
   ciz()}
 function pu(e){if(PT.kalem===e.pointerId)delete PT.kalem;if(!PT[e.pointerId])return;delete PT[e.pointerId];
