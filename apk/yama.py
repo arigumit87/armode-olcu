@@ -151,6 +151,20 @@ public class KurulumPlugin extends Plugin {
         });
     }
 
+    // çizim sahnesinde durum ve gezinme çubuklarını gizler
+    @PluginMethod
+    public void tam(PluginCall call) {
+        final boolean ac = Boolean.TRUE.equals(call.getBoolean("ac", false));
+        getActivity().runOnUiThread(() -> {
+            android.view.Window w = getActivity().getWindow();
+            androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+            c.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (ac) c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            else c.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            call.resolve();
+        });
+    }
+
     // render görüntüsünü telefonun galerisine (Resimler/ARMODE) yazar; izin gerekmez (Android 10+)
     @PluginMethod
     public void galeri(PluginCall call) {
