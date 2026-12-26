@@ -957,8 +957,8 @@ function arSec(k){if(GRK[k]){if(arSimdi()!==k)gezin(k==='kay'?2:1);return}arac(k
 function grAc(i){var f=$i('s3F'),ayni=f.dataset.k===String(i),g=GRP[i];menuKapa();if(g.indexOf(arSimdi())<0)arSec(SG[i]||g[0]);else if(g.length<2)arSec(g[0]);if(ayni||g.length<2)return;var s=arSimdi();f.dataset.k=i;f.innerHTML=g.map(function(k){return '<button data-e="grs" data-a="'+k+'"'+(k===s?' class="on"':'')+'>'+arDug(k)+'</button>'}).join('');f.classList.add('ac');
   var b=E.querySelector('.s3A').children[i].getBoundingClientRect(),t=$i('s3T').getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight;if(E.classList.contains('yt')){f.style.left='';f.style.top=Math.max(8,Math.min(t.height-h-8,b.top-t.top+b.height/2-h/2))+'px'}else{f.style.top='';f.style.left=Math.max(8,Math.min(t.width-w-8,b.left-t.left+b.width/2-w/2))+'px'}}
 /* ---- çizim sesi: çizerken hafif kalem sesi, yakalayınca tık, işlem bitince tok. Mikrofon dinlerken susar ---- */
-var CSES=1,KLM=null,TIKT=0;
-function sesAc(){if(!CSES||!E||window.SES&&SES.acik)return null;try{var a=SES.ac=SES.ac||new (window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(x){return null}}
+var CSES=1,KLM=null,TIKT=0,DISK=0;
+function sesAc(){if(!CSES||!E&&!DISK||window.SES&&SES.acik)return null;try{var a=SES.ac=SES.ac||new (window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(x){return null}}
 /* kâğıtta kurşun kalem: pembe gürültü × lif taneleri; hız arttıkça ses açılır ve tizleşir */
 var KLB=null,TAKT=0;
 function kalemBuf(a){if(KLB&&KLB.sampleRate===a.sampleRate)return KLB;var n=a.sampleRate*3,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),b0=0,b1=0,b2=0,ta=.6,hd=.6,kal=0,tn=0,mx=0,i;
@@ -972,6 +972,12 @@ function kalemSes(d){var a=sesAc();if(!a)return;var n=performance.now(),dt=Math.
   h=KLM.h=KLM.h*.65+Math.min(1,d/dt/1.6)*.35;var t=a.currentTime,p=KLM.g.gain;p.cancelScheduledValues(t);p.setTargetAtTime(d<.3?0:.06+.3*Math.sqrt(h),t,.02);p.setTargetAtTime(0,t+.07,.04);KLM.l.frequency.setTargetAtTime(3400+5200*h,t,.04);KLM.s.playbackRate.setTargetAtTime(.86+.3*h,t,.05)}
 function kalemDur(){if(!KLM)return;var k=KLM;KLM=null;try{k.g.gain.cancelScheduledValues(0);k.g.gain.setTargetAtTime(0,k.s.context.currentTime,.02);k.s.stop(k.s.context.currentTime+.15)}catch(x){}}
 function cizSes(v){CSES=v?1:0;kalemDur();gorYaz();if(v)sesVer('bitti');toast(v?'Çizim sesi açık':'Çizim sesi kapalı')}
+/* aynı kalem sesi duvar çizimlerinde: iz(e) çizerken, bit(1) çizgi bitince; 8 px altı dokunuş sayılır, ses çıkmaz */
+var IZ=null;function disVer(f){DISK=1;try{f()}catch(x){}DISK=0}
+window.KALEMSES={iz:function(e){if(!IZ){IZ={x:e.clientX,y:e.clientY,t:0};return}var d=Math.hypot(e.clientX-IZ.x,e.clientY-IZ.y);IZ.x=e.clientX;IZ.y=e.clientY;IZ.t+=d;if(IZ.t>=8)disVer(function(){kalemSes(d)})},
+  bit:function(ok){var z=IZ;IZ=null;kalemDur();if(ok&&z&&z.t>=8)disVer(function(){sesVer('bitti')})},kose:function(){disVer(function(){sesVer('yakala')})},acik:function(){return !!CSES},
+  ac:function(v){CSES=v?1:0;kalemDur();try{var z=JSON.parse(localStorage.getItem('armode_s3gor')||'{}');z.s=CSES;localStorage.setItem('armode_s3gor',JSON.stringify(z))}catch(x){}if(v)disVer(function(){sesVer('bitti')});toast(v?'Çizim sesi açık':'Çizim sesi kapalı')}};
+try{if(JSON.parse(localStorage.getItem('armode_s3gor')||'{}').s===0)CSES=0}catch(x){}
 /* ölçü penceresinin yeri: dikey ve yatay ayrı hatırlanır, hep ekranda kalır */
 function tusAd(){return 'armode_s3tus'+(E.classList.contains('yt')?'y':'d')}
 function tusYer(q){var k=$i('s3K');if(!k.classList.contains('ac'))return;if(q===undefined)try{q=JSON.parse(localStorage.getItem(tusAd())||'null')}catch(x){q=null}k.classList.toggle('ts',!!q);if(!q){k.style.left=k.style.top=k.style.right='';return}var t=$i('s3T'),x=Math.max(4,Math.min(t.clientWidth-k.offsetWidth-4,q[0]*t.clientWidth)),y=Math.max(4,Math.min(t.clientHeight-k.offsetHeight-4,q[1]*t.clientHeight));k.style.right='auto';k.style.left=x+'px';k.style.top=y+'px';return [x/t.clientWidth,y/t.clientHeight]}
