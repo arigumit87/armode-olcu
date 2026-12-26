@@ -111,6 +111,14 @@ function yerlestirici(grup,f,kil){
     if(!kenarsiz){var l=new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry),EDGE);p.add(l)}
     grup.add(p);
   };
+  /* yuvarlak kapalı parça (ocak beki, düğme) */
+  yer.yuvarlak=function(um,em,z0,z1,r,m,r2){if(kil&&typeof m==='string'&&m!=='#111111')m=beyaz();var p=new THREE.Mesh(new THREE.CylinderGeometry(r2||r,r,z1-z0,24),typeof m==='string'?mat(m):m);p.quaternion.setFromRotationMatrix(rot);p.position.set(f.x+U.x*um+N.x*em,f.y+U.y*um+N.y*em,(z0+z1)/2);grup.add(p)};
+  /* küçük kutular tek parçada birleşir (ocak ızgarası): sahneyi yormaz. K: [u0,u1,e0,e1,z0,z1] */
+  yer.birlesik=function(K,m){var P=[],N_=[],I=[],n=0,V=new THREE.Vector3(),ters=new THREE.Vector3().crossVectors(U,Z).dot(N)<0?-1:1;
+    K.forEach(function(k){var b=new THREE.BoxGeometry(k[1]-k[0],k[5]-k[4],k[3]-k[2]),a=b.attributes,i;for(i=0;i<a.position.count;i++){P.push(a.position.getX(i)+(k[0]+k[1])/2,a.position.getY(i)+(k[4]+k[5])/2,a.position.getZ(i)+ters*(k[2]+k[3])/2);N_.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i))}
+      for(i=0;i<b.index.count;i++)I.push(b.index.getX(i)+n);n+=a.position.count;b.dispose()});
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setIndex(I);
+    var p=new THREE.Mesh(g,typeof m==='string'?mat(m):m);p.quaternion.setFromRotationMatrix(rot);p.position.set(f.x,f.y,0);grup.add(p)};
   /* yuvarlak makine kapağı: krom çember + conta + tamburlu cam */
   yer.kapak=function(um,e,z,R,tur){var on=new THREE.Vector3().crossVectors(U,Z).dot(N)<0;
     var koy=function(g,m,de){var p=new THREE.Mesh(g,m);p.quaternion.setFromRotationMatrix(rot);if(on)p.rotateY(Math.PI);p.position.set(f.x+U.x*um+N.x*(e+de),f.y+U.y*um+N.y*(e+de),z);grup.add(p)};
@@ -354,9 +362,18 @@ function cihaz(P,it,x,tur){
     P(G/2-bw/2,G/2+bw/2,30,270,g2,ust,C);return}
   P(0,G,0,D,Z,Tz,x.govde);
 }
+/* gazlı ocak: çelik tabla, dört bek, döküm ızgaralar ve önde düğmeler */
 function ocakUstu(P,G,D,z){
-  P(30,G-30,60,D-40,z,z+7,yuzey('cam'));
-  [[0.28,0.3,70],[0.72,0.3,55],[0.28,0.72,55],[0.72,0.72,70]].forEach(function(q){var u=G*q[0],e=60+(D-100)*q[1],r=q[2];P(u-r,u+r,e-r,e+r,z+7,z+14,'#4b5563',true);P(u-r*0.45,u+r*0.45,e-r*0.45,e+r*0.45,z+14,z+22,'#9aa3ae',true)});
+  var y=D-100,a=Math.min(G*.19,y*.2,125),zt=z+8,K=[],k='#111111';
+  P(30,G-30,60,D-40,z,zt,yuzey('celik'));
+  [[.28,.27,1],[.72,.27,.78],[.28,.68,.78],[.72,.68,1]].forEach(function(q){var u=G*q[0],e=60+y*q[1],r=a*.5*q[2],h=zt+36,b=7;
+    P.yuvarlak(u,e,zt,zt+12,r*1.25,yuzey('koyu'),r*1.1);P.yuvarlak(u,e,zt+12,zt+22,r,k,r*.9);
+    /* çerçeve + ortaya uzanan dört kol + ayaklar */
+    K.push([u-a,u+a,e-a,e-a+b,h,h+9],[u-a,u+a,e+a-b,e+a,h,h+9],[u-a,u-a+b,e-a+b,e+a-b,h,h+9],[u+a-b,u+a,e-a+b,e+a-b,h,h+9],
+      [u-a+b,u-r*.45,e-b/2,e+b/2,h,h+11],[u+r*.45,u+a-b,e-b/2,e+b/2,h,h+11],[u-b/2,u+b/2,e-a+b,e-r*.45,h,h+11],[u-b/2,u+b/2,e+r*.45,e+a-b,h,h+11]);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){var x=u+c[0]*(a-b/2),v=e+c[1]*(a-b/2);K.push([x-b/2,x+b/2,v-b/2,v+b/2,zt,h])})});
+  P.birlesik(K,k);
+  [-1.5,-.5,.5,1.5].forEach(function(n){P.yuvarlak(G/2+n*G*.075,60+y*.945,zt,zt+18,Math.min(15,y*.032),k)});
 }
 function batarya(P,u,e,z){P(u-22,u+22,e-22,e+22,z,z+20,'#9aa3ae',true);P(u-14,u+14,e-14,e+14,z+20,z+230,'#9aa3ae');P(u-14,u+14,e+14,e+180,z+202,z+230,'#cbd2da')}
 
