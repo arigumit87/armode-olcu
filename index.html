@@ -2883,7 +2883,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='27.12 06:50';
+var SURUM='27.12 07:00';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4050,7 +4050,8 @@ document.addEventListener('click',function(e){
   else if(t.classList.contains('alan')){if(e.target.tagName==='INPUT')return;S.sel={i:t.dataset.i===''?null:+t.dataset.i,f:t.dataset.f}}
   else if(t.dataset.ekle){var ty=t.dataset.ekle,it={t:ty,wall:1};TIPLER[ty].alanlar.forEach(function(a){it[a[0]]=null});it.off=null;if(ty==='kapi'){it.gen=900;it.yuk=2100}if(ty==='pano'){it.gen=400;it.yuk=600}if(ty==='mobilya'){it.mt='kap2';Object.assign(it,MT.kap2.d)}
     var ilk='off';if(ty==='kiris'){var o0=oda();duvarAta(o0,it,(S.cw>=1&&S.cw<=tumDuvar(o0))?S.cw:1);kirisBasla(it);ilk='kot'}
-    oda().items.push(it);OGE_AC.add(it);S.sel={i:oda().items.length-1,f:ilk}}
+    if(ty==='evye'){it.kot=500;it.eid='e'+Date.now().toString(36)+Math.floor(Math.random()*999)}
+    oda().items.push(it);OGE_AC.add(it);S.sel={i:oda().items.length-1,f:ilk};if(ty==='evye')oda().items.push({t:'priz',pt:'evye',wall:it.wall,off:null,kot:500,eid:it.eid})}
   else if(t.dataset.sil!=null){var gs_=oda().items[+t.dataset.sil];if(gs_&&gs_.gr)oda().items=oda().items.filter(function(q){return q.gr!==gs_.gr});else oda().items.splice(+t.dataset.sil,1);S.sel=null}
   else if(t.id==='bBaglan'){baglan();return}
   else if(t.id==='bBenzet'){benzet();return}
@@ -4346,7 +4347,7 @@ var PAFTA_TUR={tes:['TESİSAT PAFTASI (ELEKTRİK · SU · ISITMA · GAZ)',PAFTA_
 /* tesisat paftası: ustanın okuyacağı ad, açıklama ve ölçüler (yalnız kayıtlı bilgi yazılır) */
 var TES_USTA={priz:'Elektrikçi',anahtar:'Elektrikçi',led:'Elektrikçi',ahize:'Elektrikçi',buat:'Elektrikçi',pano:'Elektrikçi',klima:'Elektrikçi',evye:'Su tesisatçısı',gider:'Su tesisatçısı',boru:'Su tesisatçısı',radyator:'Su tesisatçısı',kombi:'Su / doğalgaz',gaz:'Doğalgaz'};
 function tesBilgi(o,it){var L=edgeLen(o,it.wall)||0,H=o.h||2600,off=it.off||0,gw=it.gen||0,sk=sagMi(it),t=it.t,ad=mobAd(it),a='',ac=[],kot=it.kot,yer=kot!=null?cm(kot):'—',oda_=String(o.ad||'').toLocaleLowerCase('tr-TR'),bny=/banyo|wc|tuvalet|lavabo|duş|çamaşır/.test(oda_),mtf=/mutfak/.test(oda_);
-  if(t==='priz'){if(it.pt==='dav')ad=kot!=null&&kot<1200?'Ocak + fırın prizi':'Davlumbaz prizi';if(it.pt==='firin')ad=kot!=null&&kot<1050?'Fırın prizi':'Mikrodalga prizi';if(it.pt==='evye')ad=bny?'Lavabo prizi':mtf?'Evye prizi':'Evye / lavabo prizi';a=it.pt==='evye'?(bny?'Lavabonun yanındaki priz':mtf?'Evyenin yanındaki priz':'Evye / lavabonun yanındaki priz'):/^Ocak/.test(ad)?'Ocak ve fırının elektrik bağlantısı':ad==='Davlumbaz prizi'?'Ocağın üstündeki davlumbazın elektrik bağlantısı':({firin:ad==='Fırın prizi'?'Boy dolaptaki fırının elektrik bağlantısı':'Boy dolaptaki mikrodalganın elektrik bağlantısı',buz:'Buzdolabının elektrik bağlantısı',tez:'Tezgah ile üst dolap arasında · '+['tek','yan yana iki','yan yana üç'][pzSayi(it)-1]+' priz',anten:'Televizyon anten girişi',net:'İnternet (data) girişi',term:'Çevirmeli oda termostatı',tv:'Soldan sağa priz, anten, internet · sağ bitiminde Ø7 cm kablo borusu ağzı, aynı hizada yerden 110 cm\'de ikinci ağız',klima:'Priz · 12 cm sağında klima su tahliyesi'})[it.pt]||(it.pt==='ikili'?'Yan yana iki priz':'Tek priz')}
+  if(t==='priz'){if(it.pt==='dav')ad=kot!=null&&kot<1200?'Ocak + fırın prizi':'Davlumbaz prizi';if(it.pt==='firin')ad=kot!=null&&kot<1050?'Fırın prizi':'Mikrodalga prizi';if(it.pt==='evye')ad=bny?'Lavabo prizi':mtf?'Evye prizi':'Evye / lavabo prizi';a=it.pt==='evye'?(bny?'Lavabonun yanındaki priz':mtf?'Evyenin yanındaki priz · bulaşık makinesi buraya bağlanır':'Evye / lavabonun yanındaki priz'):/^Ocak/.test(ad)?'Ocak ve fırının elektrik bağlantısı':ad==='Davlumbaz prizi'?'Ocağın üstündeki davlumbazın elektrik bağlantısı':({firin:ad==='Fırın prizi'?'Boy dolaptaki fırının elektrik bağlantısı':'Boy dolaptaki mikrodalganın elektrik bağlantısı',buz:'Buzdolabının elektrik bağlantısı',tez:'Tezgah ile üst dolap arasında · '+['tek','yan yana iki','yan yana üç'][pzSayi(it)-1]+' priz',anten:'Televizyon anten girişi',net:'İnternet (data) girişi',term:'Çevirmeli oda termostatı',tv:'Soldan sağa priz, anten, internet · sağ bitiminde Ø7 cm kablo borusu ağzı, aynı hizada yerden 110 cm\'de ikinci ağız',klima:'Priz · 12 cm sağında klima su tahliyesi'})[it.pt]||(it.pt==='ikili'?'Yan yana iki priz':'Tek priz')}
   else if(t==='anahtar')a=it.pt==='ap'?'Yan yana bir anahtar, bir priz':it.pt==='ikili'?'İkili aydınlatma anahtarı':'Aydınlatma anahtarı';
   else if(t==='led')a='Dolap aydınlatması için bırakılan kablo ucu';else if(t==='ahize')a='Kapı görüşme cihazının yeri';else if(t==='buat')a='Kablo ek kutusu · 10 × 10 cm, 2 cm çıkıntılı · kapağı açılabilir kalmalı';
   else if(t==='evye'){ad=bny?'Lavabo tesisatı':mtf?'Evye (mutfak lavabosu) tesisatı':'Evye / lavabo tesisatı';a='Sıcak su, soğuk su ve pis su gideri'}
@@ -5201,7 +5202,9 @@ function yukle(){
   try{DRV.cid=localStorage.getItem('armode_cid')||'';DRV.folder=localStorage.getItem('armode_folder')||null;DRV.acik=localStorage.getItem('armode_drive')==='1'}catch(x){}
   if(!DB.a||!DB.d[DB.a]){var id='f'+Date.now();DB.d[id]=yeniDosya(id,'Yeni müşteri');DB.a=id}
   uygula()}
-function kaydet(){
+/* oda ekranından eklenen evye tesisatı: yanındaki prizin yeri, evyenin mesafesi girilince belli olur (40 cm yanı) */
+function evPrizTamam(o){((o&&o.items)||[]).forEach(function(p){if(p.t!=='priz'||!p.eid||p.off!=null)return;var e=o.items.filter(function(q){return q.t==='evye'&&q.eid===p.eid})[0];if(!e||e.off==null)return;p.wall=e.wall;p.kot=e.kot!=null?e.kot:500;var L=edgeLen(o,e.wall)||0;p.off=!L||e.off+400<=L-50?e.off+400:Math.max(50,e.off-400);if(e.ref)p.ref=e.ref})}
+function kaydet(){try{evPrizTamam(oda())}catch(x){}
   var f=DB.d[DB.a];if(!f)return;
   f.odalar=S.odalar;f.not=S.not;f.ad=S.dosya;f.t=Date.now();f.kirli=true;
   depoErtele();S.durum='Telefona kaydedildi'+(DRV.acik?(f.kirli?' · Drive bekliyor':''):'');
