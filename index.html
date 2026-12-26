@@ -884,7 +884,7 @@ function tesSekil(it){var L=[],e=15,r=function(a,b,c,d,col){L.push(skD(a,b,c,d,c
   var anten=function(u){plaka(u);o(u,0,17,'#cbd2da');o(u,0,10,'#8b95a1');o(u,0,6,'#1f2937')},net=function(u){plaka(u);r(u-17,-16,u+17,16,'#cbd2da');r(u-10,-9,u+10,7,'#1f2937')},agiz=function(u,z,q){o(u,z,q,'#e2e6eb');o(u,z,q*.78,'#1f2937')};
   if(it.t==='priz'){
     if(it.pt==='anten')anten(0);else if(it.pt==='net')net(0);
-    else if(it.pt==='term'){plaka(0);r(-24,-2,24,28,'#1f2937');r(-15,8,15,18,'#38bdf8');o(-12,-18,6,'#cbd2da');o(12,-18,6,'#cbd2da')}
+    else if(it.pt==='term'){plaka(0);for(var tn=0;tn<=10;tn++){var ta=(225-tn*27)*Math.PI/180;o(33*Math.cos(ta),33*Math.sin(ta),tn%5?1.6:2.6,tn===0?'#2563eb':tn===10?'#dc2626':'#8b95a1')}o(0,0,27,'#aeb6c0');o(0,0,25,'#eef1f4');o(0,0,19,'#f8fafc');r(-2,5,2,23,'#1f2937')}
     else if(it.pt==='tv'){priz(-84);anten(0);net(84);var tz=it.kot!=null?it.kot:250;agiz(170,0,35);agiz(170,1100-tz,35)}
     else if(it.pt==='klima'){priz(0);agiz(120,0,25)}
     else{var pn=pzSayi(it);for(var pi_=0;pi_<pn;pi_++)priz((pi_-(pn-1)/2)*84)}}
@@ -2883,7 +2883,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='27.12 06:40';
+var SURUM='27.12 06:50';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4346,7 +4346,7 @@ var PAFTA_TUR={tes:['TESİSAT PAFTASI (ELEKTRİK · SU · ISITMA · GAZ)',PAFTA_
 /* tesisat paftası: ustanın okuyacağı ad, açıklama ve ölçüler (yalnız kayıtlı bilgi yazılır) */
 var TES_USTA={priz:'Elektrikçi',anahtar:'Elektrikçi',led:'Elektrikçi',ahize:'Elektrikçi',buat:'Elektrikçi',pano:'Elektrikçi',klima:'Elektrikçi',evye:'Su tesisatçısı',gider:'Su tesisatçısı',boru:'Su tesisatçısı',radyator:'Su tesisatçısı',kombi:'Su / doğalgaz',gaz:'Doğalgaz'};
 function tesBilgi(o,it){var L=edgeLen(o,it.wall)||0,H=o.h||2600,off=it.off||0,gw=it.gen||0,sk=sagMi(it),t=it.t,ad=mobAd(it),a='',ac=[],kot=it.kot,yer=kot!=null?cm(kot):'—',oda_=String(o.ad||'').toLocaleLowerCase('tr-TR'),bny=/banyo|wc|tuvalet|lavabo|duş|çamaşır/.test(oda_),mtf=/mutfak/.test(oda_);
-  if(t==='priz'){if(it.pt==='dav')ad=kot!=null&&kot<1200?'Ocak + fırın prizi':'Davlumbaz prizi';if(it.pt==='firin')ad=kot!=null&&kot<1050?'Fırın prizi':'Mikrodalga prizi';if(it.pt==='evye')ad=bny?'Lavabo prizi':mtf?'Evye prizi':'Evye / lavabo prizi';a=it.pt==='evye'?(bny?'Lavabonun yanındaki priz':mtf?'Evyenin yanındaki priz':'Evye / lavabonun yanındaki priz'):/^Ocak/.test(ad)?'Ocak ve fırının elektrik bağlantısı':ad==='Davlumbaz prizi'?'Ocağın üstündeki davlumbazın elektrik bağlantısı':({firin:ad==='Fırın prizi'?'Boy dolaptaki fırının elektrik bağlantısı':'Boy dolaptaki mikrodalganın elektrik bağlantısı',buz:'Buzdolabının elektrik bağlantısı',tez:'Tezgah ile üst dolap arasında · '+['tek','yan yana iki','yan yana üç'][pzSayi(it)-1]+' priz',anten:'Televizyon anten girişi',net:'İnternet (data) girişi',term:'Oda termostatının yeri',tv:'Soldan sağa priz, anten, internet · sağ bitiminde Ø7 cm kablo borusu ağzı, aynı hizada yerden 110 cm\'de ikinci ağız',klima:'Priz · 12 cm sağında klima su tahliyesi'})[it.pt]||(it.pt==='ikili'?'Yan yana iki priz':'Tek priz')}
+  if(t==='priz'){if(it.pt==='dav')ad=kot!=null&&kot<1200?'Ocak + fırın prizi':'Davlumbaz prizi';if(it.pt==='firin')ad=kot!=null&&kot<1050?'Fırın prizi':'Mikrodalga prizi';if(it.pt==='evye')ad=bny?'Lavabo prizi':mtf?'Evye prizi':'Evye / lavabo prizi';a=it.pt==='evye'?(bny?'Lavabonun yanındaki priz':mtf?'Evyenin yanındaki priz':'Evye / lavabonun yanındaki priz'):/^Ocak/.test(ad)?'Ocak ve fırının elektrik bağlantısı':ad==='Davlumbaz prizi'?'Ocağın üstündeki davlumbazın elektrik bağlantısı':({firin:ad==='Fırın prizi'?'Boy dolaptaki fırının elektrik bağlantısı':'Boy dolaptaki mikrodalganın elektrik bağlantısı',buz:'Buzdolabının elektrik bağlantısı',tez:'Tezgah ile üst dolap arasında · '+['tek','yan yana iki','yan yana üç'][pzSayi(it)-1]+' priz',anten:'Televizyon anten girişi',net:'İnternet (data) girişi',term:'Çevirmeli oda termostatı',tv:'Soldan sağa priz, anten, internet · sağ bitiminde Ø7 cm kablo borusu ağzı, aynı hizada yerden 110 cm\'de ikinci ağız',klima:'Priz · 12 cm sağında klima su tahliyesi'})[it.pt]||(it.pt==='ikili'?'Yan yana iki priz':'Tek priz')}
   else if(t==='anahtar')a=it.pt==='ap'?'Yan yana bir anahtar, bir priz':it.pt==='ikili'?'İkili aydınlatma anahtarı':'Aydınlatma anahtarı';
   else if(t==='led')a='Dolap aydınlatması için bırakılan kablo ucu';else if(t==='ahize')a='Kapı görüşme cihazının yeri';else if(t==='buat')a='Kablo ek kutusu · 10 × 10 cm, 2 cm çıkıntılı · kapağı açılabilir kalmalı';
   else if(t==='evye'){ad=bny?'Lavabo tesisatı':mtf?'Evye (mutfak lavabosu) tesisatı':'Evye / lavabo tesisatı';a='Sıcak su, soğuk su ve pis su gideri'}
