@@ -3,7 +3,7 @@
 var K='armode-olcu-c1',BEKLE=4000,KOK=new URL('./',self.location).href,ANA=KOK+'index.html';
 var DOSYA=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','logo.jpg','dwgoku.js?v=2512-2330'];
 ['barlow-semi-condensed-latin','ibm-plex-mono-latin','ibm-plex-sans-latin'].forEach(function(f,i){
-  [['500','600','700'],['500','600'],['400','500']][i].forEach(function(w){DOSYA.push('fonts/'+f+'-'+w+'-normal.woff2','fonts/'+f+'-ext-'+w+'-normal.woff2')})});
+  [['500','600','700'],['500','600'],['400','500','600']][i].forEach(function(w){DOSYA.push('fonts/'+f+'-'+w+'-normal.woff2','fonts/'+f+'-ext-'+w+'-normal.woff2')})});
 function al(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status+' '+u);return r})}
 /* yeni kopyayı yazar, aynı dosyanın eski sürümünü siler */
 function koy(c,u,r){return c.put(u,r).then(function(){return c.keys(u,{ignoreSearch:true})}).then(function(k){return Promise.all(k.filter(function(x){return x.url!==u}).map(function(x){return c.delete(x)}))})}
