@@ -349,7 +349,7 @@ A.pdf=async function(nolar){
   mesgul=true;var e=ust('rnBekle');e.innerHTML='<div style="margin-top:40vh;text-align:center">PDF hazırlanıyor…</div>';
   try{var sayf=[],od=(oda()||{}),W=1240,H=1754;
     for(var i=0;i<L.length;i++){var q=Object.assign({},L[i],{px:2400}),jpg=await RN.kare(q);
-      var im=await new Promise(function(ok,no){var m=new Image();m.onload=function(){ok(m)};m.onerror=no;m.src=jpg}),c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='top';g.font='700 34px "IBM Plex Sans",sans-serif';g.fillText('ARMODE · '+(od.ad||'Oda')+' · Sahne '+q.n,70,70);g.font='400 26px "IBM Plex Sans",sans-serif';g.fillStyle='#555';g.fillText(q.et||'',70,118);
+      var im=await new Promise(function(ok,no){var m=new Image();m.onload=function(){ok(m)};m.onerror=no;m.src=jpg}),c=document.createElement('canvas');var g=pdfKan(c,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='top';g.font='700 34px "IBM Plex Sans",sans-serif';g.fillText('ARMODE · '+(od.ad||'Oda')+' · Sahne '+q.n,70,70);g.font='400 26px "IBM Plex Sans",sans-serif';g.fillStyle='#555';g.fillText(q.et||'',70,118);
       var iw=W-140,ih=iw*im.height/im.width;if(ih>H-300){ih=H-300;iw=ih*im.width/im.height}g.drawImage(im,(W-iw)/2,170,iw,ih);sayf.push(c.toDataURL('image/jpeg',.92))}
     RN.geri();e.remove();pdfGoster(sayf,'ARMODE Sahneler',true)
   }catch(x){try{RN.geri()}catch(_){}e.remove();toast('PDF hazırlanamadı')}

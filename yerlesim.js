@@ -330,7 +330,7 @@ function bagla(c){function yer(e){var r=c.getBoundingClientRect();return {x:e.cl
   c.addEventListener('wheel',function(ev){ev.preventDefault();var p=yer(ev),m=mm(p);V.s=Math.max(.02,Math.min(1.2,V.s*(ev.deltaY<0?1.12:.89)));V.x=p.x-m.x*V.s;V.y=p.y-m.y*V.s;DUR=1;iste()},{passive:false})}
 
 /* ---- çıktı: A4 sayfa ---- */
-function sayfa(o){var es=G,y;G=geo(o);var b=G.bb,yat=(b[2]-b[0])>(b[3]-b[1])*1.12,W=yat?1754:1240,H=yat?1240:1754,z=1.5,c=document.createElement('canvas');c.width=W*z;c.height=H*z;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+function sayfa(o){var es=G,y;G=geo(o);var b=G.bb,yat=(b[2]-b[0])>(b[3]-b[1])*1.12,W=yat?1754:1240,H=yat?1240:1754,z=PDFK,c=document.createElement('canvas');c.width=W*z;c.height=H*z;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
   try{var ust=130,alt=70,v=sigdir(W-80,H-ust-alt,24);v.x+=40;v.y+=ust;ciz0(g,v,z,{fs:24,o:o});
     g.setTransform(z,0,0,z,0,0);g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#1b1f24';g.font='700 38px "Barlow Semi Condensed",sans-serif';g.fillText(KO?KO.ad:(S.dosya||'Adsız')+' · '+(o.ad||'Oda'),60,78,W-330);
     g.font='500 21px "IBM Plex Sans",sans-serif';g.fillStyle='#5a616b';g.fillText('Tefriş planı · '+new Date().toLocaleDateString('tr-TR')+(AY.olcu?' · ölçüler cm':''),60,110);try{logoKoy(g,W-60,36,84,true)}catch(x){}

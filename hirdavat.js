@@ -207,7 +207,7 @@ async function pdfYap(sec,birles){var firma=FIRMA;var h=Y(),B=bol(h),L=[],bas1=B
   function yaz(t,x,yy,f,r,hz,w){g.font=f;g.fillStyle=r||'#111';g.textAlign=hz||'left';g.fillText(t,x,yy,w);g.textAlign='left'}
   function bas(){g.fillStyle='#e9e9ec';g.fillRect(M,y,G,46);['No','Malzeme Adı / Açıklama','Miktar','Birim','Kontrol'].forEach(function(t,i){var o=i!==1;yaz(t,o?(KO[i]+KO[i+1])/2:KO[i]+14,y+12,'700 21px '+F,'#111',o?'center':'left')});cer(46)}
   function cer(b){g.strokeStyle='#8d8d95';g.lineWidth=1.5;g.strokeRect(M,y,G,b);for(var i=1;i<5;i++){g.beginPath();g.moveTo(KO[i],y);g.lineTo(KO[i],y+b);g.stroke()}y+=b}
-  function sayfa(){c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='top';say.push(c);
+  function sayfa(){c=document.createElement('canvas');g=pdfKan(c,W,H,null,2);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='top';say.push(c);
     y=firma?firmaAntet(g,M,W)+14:70;yaz('HIRDAVAT MALZEME LİSTESİ'+(tek?' · '+tek.toLocaleUpperCase('tr-TR'):''),M,y,'700 34px '+F);y+=54;
     if(is)yaz('Müşteri: '+is,M,y,'700 24px '+F,'#111','left',G*.55);yaz('Tarih: '+new Date().toLocaleDateString('tr-TR')+'   |   Toplam Kalem: '+L.length,W-M,y,'400 22px '+F,'#333','right');y+=46;bas()}
   sayfa();
