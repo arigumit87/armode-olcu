@@ -143,7 +143,7 @@ A.kapat=function(){if(EL){EL.remove();EL=null}var yz=document.getElementById('yz
 A.geri=function(){if(ALAN){ALAN='';YZ='';ciz();return}if(MI>=0){MI=-1;ciz();return}A.kapat()};
 A.tazele=function(){if(EL)ciz()};
 /* çizim ekranı açılınca bağlanır */
-A.bagla=function(e){E=null;if(EL){EL.remove();EL=null}var yz=document.getElementById('yz');if(yz)yz.classList.remove('adam');E=e;ALAN='';MI=-1;var al=document.getElementById('yzAlan');if(!al||al.dataset.ada)return;al.dataset.ada=1;
+A.bagla=function(e){E=null;if(EL){EL.remove();EL=null}var yz=document.getElementById('yz');if(yz)yz.classList.remove('adam');E=e;ALAN='';MI=-1;var al=document.getElementById('yzAlan');if(!al||al.dataset.adab)return;al.dataset.adab=1;
   /* parmakla sürükleme: planda ve 3B'de */
   var nk=function(ev){var g=al.querySelector('svg');if(!g)return null;var m=g.getScreenCTM();if(!m)return null;var x=(ev.clientX-m.e)/m.a,y=(ev.clientY-m.f)/m.d;if(E.gor()==='3b')return window.D3UN?D3UN(x,y,890):null;return PLT?{x:(x-PLT.ox)/PLT.s,y:(y-PLT.oy)/PLT.s}:null};
   al.addEventListener('pointerdown',function(ev){if(!EL||!ev.isPrimary){SR=null;return}var l=document.elementsFromPoint(ev.clientX,ev.clientY).filter(function(x){return al.contains(x)&&A.bul(x)>=0});if(!l.length)return;var p=nk(ev),q=q0();if(!p||!q)return;ev.stopPropagation();ev.preventDefault();SR={p:p,u:q.u,v:q.v,tb:(q.r||0)===0?q.v-gecis(oda_(),q).on:0,id:ev.pointerId,go:0};E.bas();try{al.setPointerCapture(ev.pointerId)}catch(x){}},true);

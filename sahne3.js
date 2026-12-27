@@ -988,12 +988,10 @@ try{if(JSON.parse(localStorage.getItem('armode_s3gor')||'{}').s===0)CSES=0}catch
 /* ---- dokunma sesleri: bütün düğmeler, tuş takımları, geri/ileri al, duvara dokunma. Çizim sesinden ayrı açılıp kapanır; mikrofon dinlerken susar ---- */
 var DSES=1,DT=0;try{if(localStorage.getItem('armode_dses')==='0')DSES=0}catch(x){}
 function tin(a,t,f0,f1,sn,v,tip){var o=a.createOscillator(),g=a.createGain();o.type=tip||'sine';o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+sn);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.5,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+sn);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+sn+.01)}
-/* rakam: her tuşun kendi perdesi (1 kalın … 9 ince) */
+/* tuş takımı: bütün tuşlarda aynı ses */
 function dokVer(k,r){if(!DSES)return;var n=performance.now();if(n-DT<35)return;var a=sesAc(1);if(!a)return;DT=n;dokCal(a,a.currentTime+.003,k,r)}
 function dokCal(a,t,k,r){
-  if(k==='rakam'){var f=440*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][r]/12);vurus(a,t,2600,.9,.014,.9);tin(a,t,f,f,.085,.11,'triangle')}
-  else if(k==='virgul'){vurus(a,t,2600,.9,.014,.9);tin(a,t,392,392,.06,.1,'triangle')}
-  else if(k==='sil1'){vurus(a,t,1500,.8,.022,1.1);tin(a,t,420,300,.07,.13)}
+  if(k==='tus'){vurus(a,t,2000,.9,.014,.9);tin(a,t,520,470,.035,.1)}
   else if(k==='tamam'){vurus(a,t,2200,.9,.014,.8);tin(a,t,659,659,.09,.11,'triangle');tin(a,t+.06,988,988,.15,.11,'triangle')}
   else if(k==='geri'){vurus(a,t,1300,.7,.022,.9);tin(a,t,390,350,.05,.1)}
   else if(k==='ileri'){vurus(a,t,1700,.7,.022,.9);tin(a,t,520,560,.05,.1)}
@@ -1006,7 +1004,7 @@ function dokCal(a,t,k,r){
 function dokTus(b){var p=b.parentNode;return !!p&&[].filter.call(p.children,function(q){return /^\d$/.test(q.textContent.trim())}).length>=10}
 function dokTur(b){var y=b.textContent.trim(),d=b.dataset,k=d.k||d.t||d.n||d.kpt||y,e=((b.getAttribute('aria-label')||b.title||'')+' '+y).trim().toLocaleLowerCase('tr-TR'),i=b.id||'';
   if(i==='yuBirles')return ['yuzey'];
-  if(dokTus(b)){if(/^\d$/.test(y))return ['rakam',+y];if(/^[.,]$/.test(y))return ['virgul'];if(k==='⌫'||k==='sil'||k==='C')return ['sil1'];return [/^(✓|ok|ileri|i̇leri)$/i.test(k)||k==='İleri'?'tamam':'dugme']}
+  if(dokTus(b))return ['tus'];
   if(/^(↶ ?)?(geri al|silinen .*geri al)/.test(e)||/^(yuGeri|skGeri|cizUndo)$/.test(i)||d.mu==='geri')return ['geri'];
   if(/^ileri al/.test(e.replace('i̇','i'))||/^(yuIleri|skIleri|cizRedo)$/.test(i)||d.mu==='ileri')return ['ileri'];
   if(/(^| )(sil|kaldır)$/.test(e))return ['sil'];if(/^(kapat|vazgeç|geri|geri dön|×|✕)$/.test(e))return ['kapat'];
