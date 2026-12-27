@@ -383,7 +383,9 @@ function tezgah(P,it){
       hs=(it.h||[]).slice().sort(function(a,b){return a[0]-b[0]}),bd=400,be0=it.be!=null?it.be:Math.round((e-bd)/2),be1=be0+bd,x=u0;
   var p=function(a,b,c,d){P(Math.max(a,u0),Math.min(b,u1),c,d,T0,z,m)};
   hs.forEach(function(h){p(x,h[0],0,e);p(h[0],h[1],0,be0);p(h[0],h[1],be1,e);x=h[1];
-    var zt=z-180,c='#cbd5e1';P(h[0],h[1],be0,be1,zt,zt+8,c);P(h[0],h[0]+8,be0,be1,zt+8,T0,c);P(h[1]-8,h[1],be0,be1,zt+8,T0,c);P(h[0]+8,h[1]-8,be0,be0+8,zt+8,T0,c);P(h[0]+8,h[1]-8,be1-8,be1,zt+8,T0,c);
+    var zt=z-180,c='#cbd5e1',ub=h[2]?T0:z+10;P(h[0],h[1],be0,be1,zt,zt+8,c);P(h[0],h[0]+8,be0,be1,zt+8,ub,c);P(h[1]-8,h[1],be0,be1,zt+8,ub,c);P(h[0]+8,h[1]-8,be0,be0+8,zt+8,ub,c);P(h[0]+8,h[1]-8,be1-8,be1,zt+8,ub,c);
+    /* üstten oturtma: kenar tezgaha 2 cm biner, 1 cm yüksek */
+    if(!h[2]){var k='#dfe4ea';P(h[0]-20,h[1]+20,be0-20,be0,z,ub,k);P(h[0]-20,h[1]+20,be1,be1+20,z,ub,k);P(h[0]-20,h[0],be0,be1,z,ub,k);P(h[1],h[1]+20,be0,be1,z,ub,k)}
     batarya(P,(h[0]+h[1])/2,Math.max(45,be0-45),z)});
   p(x,u1,0,e);
   var a0=it.au0!=null?it.au0:0,a1=it.au1!=null?it.au1:G;
