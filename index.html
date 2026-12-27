@@ -744,7 +744,7 @@ if(window.ResizeObserver)new ResizeObserver(iste).observe(document.getElementByI
 <script src="yerlesim.js?v=2712-0230"></script>
 <script src="dwg.js?v=2712-0230"></script>
 <script src="eskiz.js?v=2712-0610"></script>
-<script src="sahne3.js?v=2712-0610"></script>
+<script src="sahne3.js?v=2712-1010"></script>
 <script>
 /* Tema: açık / koyu / otomatik (telefon ayarı). Seçim telefonda saklanır. */
 var TEMA_IK={acik:''+CIs('gunes')+'',koyu:''+CIs('ay')+'',oto:'◐'},TEMA_AD={acik:'Açık tema',koyu:'Koyu tema',oto:'Otomatik tema (telefona göre)'};
@@ -2883,7 +2883,7 @@ function alanHtml(k,e){
   return '<div class="alan'+(sec?' sec':'')+'" data-i="'+(k.i==null?'':k.i)+'" data-f="'+k.f+'"><span class="e">'+e+'</span>'+d+(sec?'<span class="bekle">'+(bagli?'Lazerden ölçün':'Lazer bağlı değil, elle yazın')+'</span>':'')+'</div>'}
 
 function distSeg(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-var SURUM='27.12 07:00';
+var SURUM='27.12 10:10';
 var UST=false;
 /* tavan kademesi: iç duvardan çevre boyunca 'w' genişlikte bant; sarkıt (aşağı) ya da havuz (merkez yukarı). d>0 sarkıt, d<0 havuz */
 function kademeBilgi(it,H){if(!it||it.t!=='kademe')return null;var d=null;if(it.sark!=null)d=it.havuz?-it.sark:it.sark;else if(it.yuk!=null)d=H-it.yuk;return {w:it.off||0,d:d==null?0:d}}
@@ -4562,7 +4562,7 @@ var SES_YARDIM=[
  ['Perspektif ve render',['iki nokta aç / iki nokta kapat','x ray aç / x ray kapat (röntgen)','render al, sonra: sahne 1 kaydet / sahne 2 / sahne 1 yenile','sahneleri renderla','render durdur','render galerisi']],
  ['Ada mutfak',['ada mutfak ekle','ada uzunluğu 240 / ada derinliği 90 / ada geçişi 110','ada arkası düz panel / dolaplı / bar','adaya evye koy / adaya ocak koy','ada birinci modül üç çekmeceli / ada ikinci modül fırın / ada modül ekle','adayı döndür / adayı ortala / adayı sola 20 kaydır','adayı sil / tamam']],
  ['Mobilya kesim listesi',['kesim listesi','kesim listesini aç','ray teleskopik / ray blum','kasa bordürlü / kasa bordürsüz','levha 366 / levha 280']],
- ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','çizim sesini aç / kapat','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
+ ['Genel',['komutlar','kapat / vazgeç','evet / hayır','ana sayfa','geri al','çizim sesini aç / kapat','dokunma seslerini aç / kapat','aşağı kaydır / yukarı kaydır','mikrofonu kapat','güncelle','ekrandaki her düğmenin adı']],
  ['AutoCAD projesi',['autocad projesi / dwg aç','dosya aç / tüm dosyalar / projeler / … projesini aç / … projesini sil','katmanlar / tüm katmanları göster / mobilya katmanını gizle','yalnız duvar katmanı / mobilya katmanını sil','seç (alan çiz) / görünenleri seç / seçileni sil / yalnız seçilen kalsın / seçimi bırak','dwg kaydet / dwg paylaş / dxf kaydet','yalnız yapı / tüm çizim / katman tanıt','tefriş planı (tüm daire) / daireyi tefriş et / salonu tefriş et / oda adı mutfak / planı yeniden çıkar','duvarları yüzeye çevir / yüzeyi kaldır / yalnız duvar yüzeyi','mobilyaları göster / mobilyaları gizle','duvar yüksekliği 280 / duvarları düz kaydet / katman tanıt + katmanı gizle','ölç / oda çiz / odayı oluştur','geri al / ileri al / temizle','tam ekran / tam ekrandan çık / yaklaştır / uzaklaştır / sığdır / sola kaydır','koyu zemin / açık zemin / birim santimetre','pdf / kapat']],
  ['Tefriş planı',['tefriş planı (oda ekranında)','üçlü koltuk ekle / salona koltuk ekle / çift yatak ekle / klozet ekle','zemini meşe parke yap / balıksırtı / gri seramik','koltuğu seç / yatağı sil','genişlik 240 / derinlik 90','sola 50 / yukarı 20','döndür / sola döndür / 15 derece döndür','renk gri / çoğalt / sil','ölçüleri gizle / modülleri gizle / gölgeyi kapat / duvar gri','eşya / zemin / görünüm / çıktı','pdf / tüm odalar pdf / jpg kaydet / jpg paylaş','geri al / ileri al / sığdır / kapat']],
  ['3B Çizim Sahnesi',['klavyeyi sola al / klavyeyi sağa al','taşıdıktan sonra: kopya bırak','yüzey seçiliyken: kopyala, yukarı 30 / adet 3','çizim sesini aç / kapat','strech genişlik 120 / strech soldan 120 / ayırıcı 30 / ayırıcıyı ortala','ölçekle 120 (yüzde) / ölçekle genişlik 90','kilitle / kilidi aç / hepsini kilitle / tüm kilitleri aç','3b çizim (ana sayfada: sahneyi açar)','kutu 80 60 72 / dörtgen 80 210 / daire 30','çizgi x 100 / çizgi z eksi 50 / bitir','seç / çizgi / dörtgen / daire / it çek / ofset / metre / taşı / silgi','yüzey seçiliyken: çek 58 / it 10 / ofset 1,8','sola 20 / yukarı 72 / kopyala / grup yap / sil / renk antrasit','parçanın içine gir / parçadan çık','x kilitle / kilidi aç / mıknatıs kapat','oda duvarlarını göster / duvar 2 / sonraki duvar','üst görünüş / önden / 3b görünüş / sola döndür / sığdır','geri al / ileri al / temizle / kılavuzları sil','yay 80 20 / yarım daire için: yay 80 / kavis 15','ölçüleri göster / ölçüleri gizle / döndür / kaydır','seçiliyken: genişlik 90 / derinlik 60 / yükseklik 72','eksenleri göster / eksenleri gizle','basılı tutarak çizim aç / kapat','döndür 90 / x ekseninde döndür 45 / sağa döndür 30','tümünü seç / seçimi kaldır / önceki araç','gizle / diğerlerini gizle / gizlenenleri göster / saydam aç','kesit / önden kesit 30 / yandan kesit / üstten kesit 100','kesiti çevir / kesiti kapat','profil seçiliyken: yolda çek / üst çevreye çek / alt çevreye çek / profili çevir','bileşen yap kapak / benzersiz yap / bileşenler / kapak bileşenini ekle','katmanlar / yeni katman kapaklar / kapaklar katmanına taşı','kapaklar katmanını gizle / göster / seç / katmandan çıkar','renkleri aç / renk antrasit','kaplama derinud / kaplama ceviz / kaplama cam / kaplama ayna','damarı çevir / dokuyu döndür','doku ölçüsü 60 120','aynala / kopyasını aynala / dönme merkezi seç','ölçü ekle / not ekle 18 lik mdf / ölçü ve notları gizle','iki parça seçiliyken: birleştir / çıkar / kesişim / böl','görünümü kaydet mutfak / mutfak sahnesi / sahneler','parça listesi / gölge aç / gölge kapat','altıgen 30 / çokgen 8 30 / eğik dörtgen 60 40 30','üç noktalı yay / serbest çizim / yazı yaz armode','renk ekle / doku ekle / doku ölçüsü 60 120','ral 7016 / ral renkleri / renk al','menüyü aç / menüyü kapat','yatay ekran / dikey ekran / sketchup aktar','paylaş / pdf / kapat']],
@@ -4623,6 +4623,7 @@ function sesCoz(s,ham){
   function R(re){m=s.match(re);return !!m}
   if(ODATARA.acik())return ODATARA.ses(s);
   if(!SAHNE3.acik()&&!$('adSorE')&&R(/^çizim ses(?:i|ini|leri|lerini) (aç|kapat)$/)){KALEMSES.ac(m[1]==='aç');if($('ayarBas')&&$('dCses'))ayarSayfa();return true}
+  if(!SAHNE3.acik()&&!$('adSorE')&&R(/^dokunma ses(?:i|ini|leri|lerini) (aç|kapat)$/)){DOKSES.ac(m[1]==='aç');if($('ayarBas')&&$('dDses'))ayarSayfa();return true}
   if(!$('adSorE')){if(SAHNE3.acik()&&!u&&!/^(komutlar|yardım|sesli komutlar|mikrofon.*|sesi kapat|sesli.*|sohbet.*|gemini .*|sus|güncelle)$/.test(s))return SAHNE3.ses(s,ham);
     if(u&&u.id==='s3Sec'&&SAHNE3.sesListe(s))return true;
     if(!SAHNE3.acik()&&!ESKIZ.acik()&&!yzA&&!u&&S.giris&&R(/^(3b|üç b|üç boyutlu)( yeni)? (çizim|çizim sahnesi)( aç| yap)?$/)){if(/ yeni /.test(s))SAHNE3.ac();else SAHNE3.liste();return true}
@@ -5133,7 +5134,7 @@ function openCiz(ei){P={edit:null,open:true,ad:'',segs:[],start:null,closed:fals
   svg.addEventListener('pointermove',function(e){if(!P.cur)return;P.cur.push(nk(e));if(!P.tapOnly){if(window.KALEMSES)KALEMSES.iz(e);renderP()}});
   function bitir(e){if(window.KALEMSES)KALEMSES.bit(e&&e.type==='pointerup');
     var c=P.cur;P.cur=null;var tapO=P.tapOnly;P.tapOnly=false;
-    if(c&&c.length&&Math.hypot(c[c.length-1].x-c[0].x,c[c.length-1].y-c[0].y)<8){var pp0=pPts(),bi=-1,bd0=1e9;P.segs.forEach(function(q,k){var dd=distSeg(c[0],pp0[k],pp0[k+1]);if(dd<bd0){bd0=dd;bi=k}});if(bi>=0&&bd0<26){P.sel=bi;pHepsi()}else renderP();return}
+    if(c&&c.length&&Math.hypot(c[c.length-1].x-c[0].x,c[c.length-1].y-c[0].y)<8){var pp0=pPts(),bi=-1,bd0=1e9;P.segs.forEach(function(q,k){var dd=distSeg(c[0],pp0[k],pp0[k+1]);if(dd<bd0){bd0=dd;bi=k}});if(bi>=0&&bd0<26){P.sel=bi;if(window.DOKSES)DOKSES.ver('duvar');pHepsi()}else renderP();return}
     if(tapO){toast('Oda kapandı. Duvara dokunarak düzenleyin');renderP();return}
     if(!c||c.length<2){renderP();return}
     var a=c[0],b=c[c.length-1],dx=b.x-a.x,dy=b.y-a.y;
@@ -5221,14 +5222,15 @@ function ayarSayfa(){
   var satir=function(id,d,ad,alt){return '<button type="button" class="aSatir" id="'+id+'"><i>'+ik(d)+'</i><span><b>'+ad+'</b><small>'+alt+'</small></span><em aria-hidden="true">›</em></button>'};
   var h='<h3 id="ayarBas">Ayarlar</h3>';
   h+='<div class="aBas">Görünüm</div><div class="aKutu">'+satir('dTema','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>','Tema','Renk ve görünüm')
-    +satir('dCses','<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>','Çizim sesi',KALEMSES.acik()?'Açık':'Kapalı')+'</div>';
+    +satir('dCses','<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>','Çizim sesi',(KALEMSES.acik()?'Açık':'Kapalı')+' · kalem sesi')
+    +satir('dDses','<path d="M9 11V5a2 2 0 0 1 4 0v5l4 1a3 3 0 0 1 2 3l-1 6H10l-4-6a1.500 1.500 0 0 1 3-1z"/><path d="M5 7a6 6 0 0 1 2-4M17 7a6 6 0 0 0-2-4"/>','Dokunma sesleri',(DOKSES.acik()?'Açık':'Kapalı')+' · tuşlar, duvar, geri / ileri al')+'</div>';
   h+='<div class="aBas">Uygulama</div><div class="aKutu">'
     +satir('dProg','<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','Program linkini gönder','Linkle açıp ana ekrana eklenir')
     +satir('dApk','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>','APK gönder','Android kurulum dosyası')
     +satir('dOrnek','<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>','Örnek ekle','Deneme için hazır ölçü')+'</div>';
   h+=GEM.ayar(kc);
   h+='<button class="btn" id="dBitti">Kapat</button>';
-  $('sayfa').innerHTML=h;$('dCses').onclick=function(){KALEMSES.ac(!KALEMSES.acik());ayarSayfa()};$('perde').classList.add('ac')}
+  $('sayfa').innerHTML=h;$('dCses').onclick=function(){KALEMSES.ac(!KALEMSES.acik());ayarSayfa()};$('dDses').onclick=function(){DOKSES.ac(!DOKSES.acik());ayarSayfa()};$('perde').classList.add('ac')}
 function hesapSayfa(){
   var kc=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
   var ik=function(d){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
@@ -6284,7 +6286,7 @@ function skKapat(){$('sk').classList.remove('ac');SK.D=null;SK.ptr={};SK.pinch=n
         var dr=D.dxs?(D.dxs>0?'E':'W'):(D.dys>0?'S':'N');P.segs.push({dir:dr,dx:D.dxs,dy:D.dys,mm:null});if(D.cl)P.closed=true;P.sel=P.segs.length-1;SK.selMeta={seg:P.sel};SK.sel='w'+P.sel+'s0';pHepsi();skCiz();skInsp();toast(D.cl?'Oda kapandı. Uzunluğu aşağıya yazın':'Duvar eklendi. Uzunluğu aşağıya yazın')}
       else skCiz();return}
     if(!D.moved){var tl=SK.tool,h=D.hit;
-      if(tl==='seç'||tl==='itçek'||tl==='taşı'){SK.sel=h?h.key:null;SK.selMeta=h?(h.meta.ix!=null?{ix:h.meta.ix}:{seg:h.meta.seg}):null;if(SK.selMeta&&SK.selMeta.seg!=null){P.sel=SK.selMeta.seg;SK.ask=null}skInsp();if(SK.selMeta&&SK.selMeta.seg!=null){var li=document.querySelector('[data-sw="len"]');if(li){li.focus();li.select()}}}
+      if(tl==='seç'||tl==='itçek'||tl==='taşı'){SK.sel=h?h.key:null;SK.selMeta=h?(h.meta.ix!=null?{ix:h.meta.ix}:{seg:h.meta.seg}):null;if(SK.selMeta&&SK.selMeta.seg!=null){P.sel=SK.selMeta.seg;SK.ask=null;if(window.DOKSES)DOKSES.ver('duvar')}skInsp();if(SK.selMeta&&SK.selMeta.seg!=null){var li=document.querySelector('[data-sw="len"]');if(li){li.focus();li.select()}}}
       else if(tl==='sil'){if(h)skDel(h.meta.ix!=null?{ix:h.meta.ix}:{seg:h.meta.seg});return}
       else{var rb=sv.getBoundingClientRect(),px0=D.cx-rb.left,py0=D.cy-rb.top,wf=null;SK.faces.forEach(function(q){if(q.plane&&skIn(q.sp,px0,py0))wf=q});if(wf)skPlace(wf,{clientX:D.cx,clientY:D.cy},tl);else toast('Duvar yüzüne dokunun')}
       skCiz();return}
