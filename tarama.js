@@ -359,7 +359,7 @@ function koseBirlestir(o,a,b){ /* b, a duvarının içeriden bakınca sağında 
   var kol=function(w,ucta){var L=edgeLen(o,w),pay=Math.max(120,L*.05);return o.items.filter(function(i){return i.wall===w&&(i.t==='kolon'||i.t==='dis')&&(ucta?i.kose===1||(i.off||0)+(i.gen||0)>=L-pay:i.kose===-1||(i.off||0)<=pay)})[0]},A=kol(a,true),B=kol(b,false),LA=edgeLen(o,a);
   if(A)A.off=Math.max(0,LA-A.gen);
   if(B)B.off=0;if(!A||!B)return 0;
-  var ol=function(i,f){return i[f]!=null&&!(i.bos&&i.bos[f])};
+  var ol=function(i,f){return i[f]!=null&&!(i.bos&&i.bos[f])};if(A.fk||B.fk)A.fk=B.fk=(A.fk||[]).concat(B.fk||[]); /* iki fotoğraftaki çizim de kalan kolona bağlı */
   if(!A.prof&&B.prof&&!ol(A,'gen')&&!ol(A,'der')){/* basamaklı okunan kalır, dişler kaybolmaz */if(ol(A,'yuk')&&!ol(B,'yuk')){B.yuk=A.yuk;bosSil(B,'yuk')}o.items.splice(o.items.indexOf(A),1);delete B.kose;return 1}else if(A.prof){}else if(ol(B,'gen')||!ol(A,'der')){A.der=B.gen;if(ol(B,'gen'))bosSil(A,'der')}
   if(!A.prof&&ol(B,'der')&&!ol(A,'gen')){A.gen=B.der;A.off=Math.max(0,LA-A.gen);bosSil(A,'gen')}
   if(ol(B,'yuk')&&!ol(A,'yuk')){A.yuk=B.yuk;bosSil(A,'yuk')}
