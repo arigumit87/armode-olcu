@@ -184,7 +184,7 @@ var KOR={pool_edge:'tavan havuzu',above_cabinet:'dolap üstü',wall_top:'duvar �
 function kolBas(s){var L=(s||[]).map(function(q){return q&&+q.width_cm>=3&&+q.width_cm<=300&&+q.depth_cm>=3&&+q.depth_cm<=300?{w:Math.round(q.width_cm)*10,d:Math.round(q.depth_cm)*10}:null}).filter(Boolean).slice(0,6);for(var i=L.length-1;i>0;i--)if(Math.abs(L[i].d-L[i-1].d)<20){L[i-1].w+=L[i].w;L.splice(i,1)}return L.length>1?L:null}
 function kirBas(s){return (s||[]).map(function(q){return q&&+q.drop_cm>=2&&+q.drop_cm<=150&&+q.width_cm>=2&&+q.width_cm<=200?{dy:q.dir==='down'?'as':'yu',yon:'sag',a:Math.round(q.drop_cm)*10,g:Math.round(q.width_cm)*10}:null}).filter(Boolean).slice(0,6)}
 /* basamaklı kolon: genişlikler toplamı gen, en derin basamak der olur; kayıtta it.prof */
-function profOl(it,ks,gen,der){var t=0,m=0;ks.forEach(function(q){t+=q.w;m=Math.max(m,q.d)});var son=gen;it.prof=ks.map(function(q,i){var w=i===ks.length-1?son:Math.max(10,Math.round(q.w*gen/t/10)*10);son-=w;return {w:w,d:Math.max(10,Math.round(q.d*der/m/10)*10)}});if(it.prof.some(function(q){return !(q.w>0)})){it.prof=null;it.der=der;return}it.gen=gen;it.der=Math.min.apply(null,it.prof.map(function(q){return q.d}));it.dis=[]}
+function profOl(it,ks,gen,der){var t=0,m=0;ks.forEach(function(q){t+=q.w;m=Math.max(m,q.d)});/* ölçüler birebirse yuvarlanmaz */if(t===gen&&m===der&&ks.every(function(q){return q.w>0&&q.d>0})){it.prof=ks.map(function(q){return {w:q.w,d:q.d}});it.gen=gen;it.der=Math.min.apply(null,it.prof.map(function(q){return q.d}));it.dis=[];return}var son=gen;it.prof=ks.map(function(q,i){var w=i===ks.length-1?son:Math.max(10,Math.round(q.w*gen/t/10)*10);son-=w;return {w:w,d:Math.max(10,Math.round(q.d*der/m/10)*10)}});if(it.prof.some(function(q){return !(q.w>0)})){it.prof=null;it.der=der;return}it.gen=gen;it.der=Math.min.apply(null,it.prof.map(function(q){return q.d}));it.dis=[]}
 function cevir(j){var duv=[],esle={},ana=-1;(j.walls||[]).forEach(function(w,i){var P=cizgiP(w);if(!P)return;esle[i]=duv.length;if(w.main&&ana<0)ana=duv.length;duv.push({P:P,donus:w.turn||'flat'})});
   if(!duv.length)return null;if(ana<0){var en=0;duv.forEach(function(d,i){var a=alan(d.P)*(d.donus==='flat'?2:1);if(a>en){en=a;ana=i}})}
   perspektif(duv,ana);
@@ -360,7 +360,7 @@ function koseBirlestir(o,a,b){ /* b, a duvarının içeriden bakınca sağında 
   if(A)A.off=Math.max(0,LA-A.gen);
   if(B)B.off=0;if(!A||!B)return 0;
   var ol=function(i,f){return i[f]!=null&&!(i.bos&&i.bos[f])};
-  if(!A.prof&&B.prof&&!ol(A,'gen')&&!ol(A,'der')){A.gen=Math.max.apply(null,B.prof.map(function(q){return q.d}));A.der=B.gen}else if(A.prof){}else if(ol(B,'gen')||!ol(A,'der')){A.der=B.gen;if(ol(B,'gen'))bosSil(A,'der')}
+  if(!A.prof&&B.prof&&!ol(A,'gen')&&!ol(A,'der')){/* basamaklı okunan kalır, dişler kaybolmaz */if(ol(A,'yuk')&&!ol(B,'yuk')){B.yuk=A.yuk;bosSil(B,'yuk')}o.items.splice(o.items.indexOf(A),1);delete B.kose;return 1}else if(A.prof){}else if(ol(B,'gen')||!ol(A,'der')){A.der=B.gen;if(ol(B,'gen'))bosSil(A,'der')}
   if(!A.prof&&ol(B,'der')&&!ol(A,'gen')){A.gen=B.der;A.off=Math.max(0,LA-A.gen);bosSil(A,'gen')}
   if(ol(B,'yuk')&&!ol(A,'yuk')){A.yuk=B.yuk;bosSil(A,'yuk')}
   o.items.splice(o.items.indexOf(B),1);delete A.kose;return 1}
